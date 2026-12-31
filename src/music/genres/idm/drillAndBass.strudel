@@ -1,0 +1,39 @@
+const harmony = chosen('harmony', ["<0 0 1 0>", "<0 0 6 5 0 0 1 1>", "<0 1 3 1>"])
+const beat = drummer(kitOf('kickBreak', 'snareBreak', .75))
+const echoed = (part, gap = .1875, level = .45) => stack(part, part.late(gap).velocity(level), part.late(gap * 2).velocity(level * .4))
+
+const frame = beat('K.K. S..g .gK. S..g', 'K..k S.g. K.K. .gSg', '.gK. S..K .kg. S.g.')
+const drill = (part) => part.bite(16, "<[0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15] [0 1 2 3 4 5 6 7 8 9 [4 4 4 4] 11 12 13 [14 14] 15] [0 1 2 3 0 1 2 3 8 9 10 11 [12 12 12] 13 [4 4 4 4 4 4] 7] [4 5 6 7 4 5 6 7 [0 0] 1 [2 2 2] 3 12 13 14 15] [0 [0 0] 2 [2 2 2] 4 [4 4 4 4] 6 [6 6] 8 9 10 11 4 [4 4] [12 12 12 12] [15 15 15 15 15 15 15 15]]>")
+const fills = [beat('K.S. S.SS .SSS SSSS'), beat('K..S .S.S S.gS gSSS'), beat('K.K. .... S.S. SSSS'), stack(beat('K... .... .... ....'), beat('.... gSgS .... SgSS'))]
+const needles = s("hatTight*16").gain("[.55 .2 .32 .2]*4").ply("<1 [1 1 2 1] 1 [2 1 1 1] [1 3] 1 [1 1 1 4]>")
+const shards = beat('hhoh h.hh ohhh hhoh', 'hdhh dhhd hhdh hdoh', 'hhhd .hhh hdhh hohh')
+
+const bassline = chosen('bass', [
+  "<[0@5 ~ 0@2 1@4 ~@4] [0@5 ~ 0@2 6@4 4@4] [0@5 ~ 0@2 1@4 ~@4] [7@3 6@3 4@2 3@2 1@2 0@4]>",
+  "<[0 ~ 0 ~ ~ 0 7 ~ ~ 0 ~ 8 7 ~ 4 ~] [0 ~ 0 ~ ~ 0 3 ~ ~ 1 ~ 0 ~ ~ ~ ~]>",
+  "<[0@8 1@4 3@4] [0@8 6@4 5@4]>",
+])
+const otherBass = chosen('bass', [
+  "<[0 7 ~ 0 1 ~ 8 ~ 0 7 ~ 0 5 ~ 4 ~] [0 7 ~ 0 1 ~ 8 ~ 3 10 ~ 3 1 ~ 0 ~]>",
+  "<[0@3 0@3 0@2 ~ ~ 1@2 ~ ~ 3@2] [0@3 0@3 0@2 ~ ~ 6@2 ~ ~ 5@2]>",
+  "<[0@6 ~@2 0@3 4@3 1@2] [~@2 0@6 3@4 1@4]>",
+])
+const tune = chosen('hook', [
+  "<[7@3 8@3 7@2] [4@6 ~@2] [7@3 8@3 10@2] [8@6 ~@2] [7@3 8@3 7@2] [4@6 3@2] [1@3 3@3 4@2] [7@6 ~@2]>",
+  "<[0 ~ 4 ~ 7 ~ 8 ~] [7 ~ ~ 4 ~ ~ 3 ~] [0 ~ 4 ~ 7 ~ 11 ~] [10 ~ ~ 8 ~ ~ 7 ~]>",
+  "<[4 4 ~ 1 ~ ~ 0 ~] [3 ~ 4 ~ ~ ~ ~ ~] [4 4 ~ 7 ~ ~ 8 ~] [7 ~ 5 ~ 4 ~ 1 ~]>",
+])
+const chatter = arpeggio("<[0 2 4 1 3 5 2 4]*2 [6 4 2 0 5 3 1 ~]*2 [0 3 1 4 2 5 3 6]*2>", harmony, seventh, 5)
+const vibes = (line) => struck('vibraphone', line, 4)
+const glock = (line, octave = 5) => struck('glockenspiel', line, octave).gain(.45)
+const veil = voiced(harmony, ninth, 58)
+
+$: drums({ 'drop finale': withFills(byFury(frame, drill(frame)), fills), second: withFills(drill(frame), fills), frenzy: withFills(stack(drill(frame), beat('K... .... .... ....', '.... .... K... ....').velocity(.7)), fills), rampage: withFills(drill(beat('K.K. S.K. .KK. S.S.', 'KK.. S.gg K.gK .SgS', '.K.K .S.K K.S. gSgS')), fills), switchUp: withFills(beat('K... .... S..g ....', '.... K... .gS. ..g.', 'K.k. .... .... S.gg'), fills), breakdown: beat('.... r... ..r. ....').velocity(.55), rise: shortRoll('snareBreak'), gasp: roll('rimClick', .45), breath: beat('.... .... SSSS SSSS') })
+$: tops({ 'drop second finale': byMotion(needles, shards), 'frenzy rampage': stack(byMotion(needles, shards), beat('..w. ...w .w.. w...', '.... w.w. .... ..ww', 'w... .w.. ..w. ....').velocity(.55)), switchUp: needles })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.85), 'second switchUp': subTone(bassOver(otherBass, harmony)).gain(.85), 'frenzy rampage': subDropped(bassOver(chosen('bass', [otherBass, bassline]), harmony)).gain(.85), 'breakdown afterglow': subTone(bassOver("0@14 ~ ~", harmony)).gain(.5) })
+$: bass({ drop: roundBass(bassOver(bassline, harmony, 1), "<450 700 550 900>"), second: acid(bassOver(otherBass, harmony, 1), "<300 800 500 1200>").velocity(.65), switchUp: roundBass(bassOver(otherBass, harmony, 1), 600), finale: stack(roundBass(bassOver(bassline, harmony, 1), 600), acid(bassOver(bassline, harmony, 2), 380).velocity(.3)), frenzy: reese(bassOver(otherBass, harmony, 1), "<600 1200 800 1600>"), rampage: stack(acid(bassOver(otherBass, harmony, 1), saw.range(300, 1600).slow(4)).velocity(.6), reese(bassOver(otherBass, harmony, 1), 400).velocity(.5)) })
+$: hook({ drop: stack(vibes(tune), echoed(playedOn('glockenspiel', chatter).gain(.4).velocity(.6)), flowing(glock(tune, 4).late(.5))), second: stack(vibes(tune), vibes(tune).late(1).velocity(.55), flowing(playedOn('glockenspiel', chatter).gain(.4))), frenzy: stack(vibes(tune), glock(tune).late(.25), playedOn('harpsichord', chatter).gain(.5)), 'finale rampage': stack(vibes(tune), playedOn('glockenspiel', chatter).gain(.35), struck('tubularBells', tune, 3).gain(.45), flowing(chopped('violinsShort', tune, 5).gain(.6))), breakdown: echoed(sung('choir', tune, 4).gain(.6), .5), switchUp: echoed(vibes(tune).ply("<[1 2] 1 [3 1] 4>"), .125), gasp: playedOn('glockenspiel', chatter).gain(.35),
+  flourish: victory('choir', 'glockenspiel'), afterglow: stack(vibes(tune).slow(2).gain(.8), playedOn('harp', arpeggio("0 2 1 3 2 4 3 1", "<0 5 3 6>", ninth, 4)).gain(.6)) })
+$: pads({ 'drop finale': warmPad(veil, 800).velocity(.7), second: stack(warmPad(veil, 700).velocity(.6), sawStab(memorised(harmony, minorStab, 3).struct("<[x ~ ~ ~ ~ ~ ~ x ~ ~ ~ ~ ~ ~ ~ ~] ~ [~ ~ ~ x ~ ~ ~ ~ ~ ~ x ~ ~ ~ ~ ~]>"), 900).velocity(.7)), 'frenzy rampage': stack(warmPad(veil, 1200), bowedPad('violinsLong', veil).gain(.5)), breakdown: bowedPad('choir', veil), switchUp: bowedPad('violinsLong', voiced(harmony, fifths, 55)), afterglow: bowedPad('violinsLong', voiced("<0 5 3 6>", seventh, 56)) })
+$: during('walk', walkUp({ kick: 'kickBreak', snare: 'snareBreak', hint: struck('vibraphone', "<[7@3 8@3 7@2] ~ [4@6 ~@2] ~>", 4) }))
+$: transitions()

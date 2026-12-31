@@ -1,0 +1,43 @@
+const harmony = chosen('harmony', ["<0 5 2 6>", "<0 0 5 5 6 6 0 0>", "<0 6 5 6>"])
+const beat = drummer(kitOf('kickHouse', 'clapWide', .95))
+
+const club = stack(beat('K... K... K... K...'), beat('.... S... .... S...'))
+const hype = stack(beat('K... K... K... K...'), beat('.... S... .... S..s', '.... S..s .... S.s.'), beat('.... x... .... x...', '.... x... .... x.xx').velocity(.45))
+const fills = [stack(beat('K... K... K... K...'), beat('.... S... s.s. ssss')), beat('K... K... K... SSSS'), stack(beat('K... K... K... ....'), beat('.... S... xxxx XXXX')), beat('K... .... K... S.SS')]
+const hats = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOh hOOh')
+const rave = beat('hhOh hhOh hhOO hhOh', 'hOOh hhOh hhOh OOOO')
+
+const pulse = chosen('bass', [
+  "<[~ ~ 0 0 ~ ~ 0 0 ~ ~ 0 0 ~ ~ 0 7] [~ ~ 0 0 ~ ~ 0 0 ~ ~ 0 0 ~ ~ 4 6]>",
+  "<[~ ~ 0@2 ~ ~ 0@2 ~ ~ 0@2 ~ ~ 7@2] [~ ~ 0@2 ~ ~ 0@2 ~ ~ 4@2 ~ ~ 6@2]>",
+  "<[~ 0 0 0 ~ 0 0 0 ~ 0 0 0 ~ 7 0 7] [~ 0 0 0 ~ 0 0 0 ~ 4 4 4 ~ 6 6 6]>",
+])
+const lift = chosen('bass', [
+  "<[~ ~ 0 7 ~ ~ 0 7 ~ ~ 0 7 ~ ~ 4 11] [~ ~ 0 7 ~ ~ 0 7 ~ ~ 2 9 ~ ~ 4 6]>",
+  "<[~ ~ 7@2 ~ ~ 0@2 ~ ~ 7@2 ~ ~ 4 6] [~ ~ 7@2 ~ ~ 0@2 ~ ~ 4@2 ~ ~ 2 1]>",
+  "<[~ 0 7 0 ~ 0 7 0 ~ 0 7 0 ~ 4 9 6] [~ 0 7 0 ~ 0 7 0 ~ 2 9 2 ~ 4 11 4]>",
+])
+
+const riff = chosen('hook', [
+  "<[7 ~ 7 4 ~ 7 ~ 9] [~ 9 ~ 7 4 ~ ~ ~] [6 ~ 6 4 ~ 6 ~ 8] [~ 8 ~ 6 8 ~ 9 ~] [7 ~ 7 4 ~ 7 ~ 11] [~ 11 ~ 9 7 ~ ~ ~] [8 ~ 8 6 ~ 8 ~ 11] [9 ~ 8 ~ 7 ~ ~ ~]>",
+  "<[4 7 ~ 4 7 ~ 9 ~] [11 ~ 9 ~ 7 ~ ~ ~] [4 7 ~ 4 7 ~ 9 ~] [8 ~ 6 ~ 4 ~ ~ ~]>",
+  "<[0 ~ 2 ~ 4 4 ~ 2] [5 ~ 4 ~ 2 ~ ~ ~] [0 ~ 2 ~ 4 4 ~ 7] [6 ~ 4 ~ 6 ~ ~ ~]>",
+])
+const anthem = chosen('hook', [
+  "<[7@8] [9@4 7@4] [6@8] [4@4 6@4] [7@8] [11@4 9@4] [8@8] [6@4 8@4]>",
+  "<[4@4 7@4] [9@6 ~@2] [8@4 6@4] [4@6 ~@2]>",
+  "<[0@3 2@3 4@2] [5@8] [6@3 4@3 2@2] [4@8]>",
+])
+const stabs = voiced(harmony, triad, 60).struct("<[~ ~ x ~ x ~ ~ x ~ ~ x ~ x ~ x ~] [x ~ ~ x ~ ~ x ~ ~ ~ x x ~ ~ x ~]>")
+const lead = stack(superLead(tuned(riff, 4), 4200).velocity(.7), pluck(tuned(riff, 3), 1800).velocity(.6))
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), roll('snarePop', .45)), drop: withFills(byFury(club, hype), fills), breakdown: beat('.... p... .... p...'), rise: shortRoll('snarePop', .5),
+  second: withFills(hype, fills), switchUp: withFills(beat('K... K... S.K. ..K.', 'K..K ..K. K... S.S.'), fills), lull: beat('.... p... .... p.pp'), finale: withFills(hype, fills) })
+$: tops({ 'intro build': hats, 'drop finale': byMotion(hats, rave), second: byMotion(rave, stack(rave, beat('..M. ..M. ..M. ..MM').velocity(.45))), switchUp: beat('..O. ..O. ..O. ..O.'), 'breakdown lull': beat('j.j. j.j. j.j. j.jj').velocity(.5) })
+$: sub({ 'drop finale': subTone(bassOver(pulse, harmony)).velocity(.85), 'second switchUp': subTone(bassOver(lift, harmony)).velocity(.85), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.5) })
+$: bass({ 'intro build': offbeatBass(bassOver(pulse, harmony, 1)).velocity(.6), drop: stack(offbeatBass(bassOver(pulse, harmony, 1)), organBass(bassOver(pulse, harmony, 1)).velocity(.5)), second: stack(offbeatBass(bassOver(lift, harmony, 1)), organBass(bassOver(lift, harmony, 1)).velocity(.5)),
+  switchUp: donk(bassOver(lift, harmony, 1)).velocity(.8), finale: stack(offbeatBass(bassOver(lift, harmony, 1)), roundBass(bassOver(lift, harmony, 1), 500).velocity(.6)) })
+$: hook({ 'intro lull': struck('piano', riff, 4), build: pluck(tuned(riff, 4), saw.range(500, 3500).slow(4)), drop: stack(lead, flowing(sung('choir', anthem, 4).gain(.8))), breakdown: stack(sung('choir', anthem, 4), struck('piano', riff, 4).gain(.7)), rise: pluck(tuned(riff, 4).fast(2), 2600),
+  second: stack(lead.velocity(.8), sung('choir', anthem, 4), flowing(struck('glockenspiel', riff, 5).gain(.35))), switchUp: struck('marimba', riff, 4).gain(1.1), finale: stack(lead, sung('choir', anthem, 4).gain(.8), flowing(chopped('violinsShort', riff, 5).gain(.5))) })
+$: pads({ 'drop second finale': sampled('piano', stabs, .55), 'intro build': sampled('piano', stabs, .4).gain(.6), 'breakdown lull': bowedPad('violinsLong', voiced(harmony, triad, 60)), switchUp: sawStab(stabs, 1000) })
+$: transitions()

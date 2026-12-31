@@ -1,0 +1,32 @@
+const harmony = chosen('harmony', ["<0 0 0 0 6 6 6 6>", "<0 0 2 2 3 3 2 2>", "<5 5 3 3 0 0 4 4>"])
+const beat = drummer(kitOf('kickDeep', 'snareDub', .6))
+
+const tail = (bars) => bars.room(.8)
+const orbiting = stack(beat('K... .... K... ....'), tail(beat('.... S... .... S...')), beat('.... .... ...w ....', '.... .... .... ..w.').velocity(.5))
+const floating = stack(beat('K... .... .... ....', 'K... .... ..k. ....'), tail(beat('.... .... S... ....')), beat('.... t... .... T...', '.... ..t. .... ..T.').velocity(.5))
+const burning = stack(beat('K... .... K... ....', 'K... .... K... .k..'), tail(beat('.... S... .... S...', '.... S... ..g. S...')), beat('..t. .... ..T. ..T.').velocity(.55))
+const fills = [beat('K... S... t.t. T.T.'), beat('K... .... S... ttTT'), beat('K... S... .ttt .TTT'), beat('K... .... t... T.S.')]
+const dust = beat('..h. ..h. ..h. ..h.', '..h. ..h. ..h. .hh.')
+const comet = beat('..hh ..hh ..hh ..hh', '..hh ..hh ..hh ..oh').velocity(.8)
+
+const thrust = chosen('bass', ["<[~ ~ 0 0]*4>", "<[~ ~ 0 0 ~ ~ 0 0] [~ ~ 0 0 ~ ~ 4 4]>", "<[~ ~ 0 7 ~ ~ 0 7] [~ ~ 0 7 ~ ~ 6 4]>"])
+const nebula = arpeggio("<[0 2 4 6 4 2 0 2 4 6 8 6 4 2 4 6] [6 4 2 0 2 4 6 4 8 6 4 2 4 6 8 10]>", harmony, triad, 3)
+
+const signal = chosen('hook', [
+  "<[11@6 9@2] [7@8] ~ [~@4 4@4] [9@6 7@2] [6@8] ~ [~@4 7@4]>",
+  "<[4 ~ ~ 11 ~@4] [9@2 7@6] [4 ~ ~ 12 ~@4] [11@2 7@6]>",
+  "<[7@4 11@4] [9@8] [6@4 9@4] [7@8] [7@4 14@4] [12@8] [11@4 9@4] [7@8]>",
+])
+const probe = chosen('hook', ["<[~@4 14 ~ 14 ~] ~ ~ ~>", "<~ [~@6 11 14] ~ [~@6 16 11]>", "<~ ~ [~@3 9 ~@2 11 ~] ~>"])
+
+$: drums({ intro: tail(beat('.... .... .... S...', '.... .... .... ....')), build: stack(beat('K... .... K... ....', 'K... .... K... K...'), roll('snareDub', .3)), 'drop finale': withFills(byFury(orbiting, burning), fills), breakdown: tail(beat('.... .... S... ....')).velocity(.5), rise: shortRoll('tomLow', .45),
+  second: withFills(floating, fills), switchUp: withFills(stack(beat('K... .... K... ....'), tail(beat('.... .... .... S...'))), fills), lull: beat('K... .... .... ....').velocity(.6) })
+$: tops({ 'intro build lull': dust.velocity(.6), 'drop finale': byMotion(dust, comet), second: dust, switchUp: comet })
+$: sub({ 'drop second finale': subTone(bassOver("0 ~ ~ ~", harmony)).gain(.6), 'switchUp breakdown intro': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ 'drop finale': gallopSaw(bassOver(thrust, harmony, 1), 620), second: roundBass(bassOver(thrust, harmony, 1), 560), switchUp: gallopSaw(bassOver(thrust, harmony, 1), sine.range(300, 1400).slow(8)), build: sweptOpen(gallopSaw(bassOver(thrust, harmony, 1), 300), 180, 900).velocity(.65) })
+$: hook({ intro: struck('fmKeys', probe, 3).gain(.5), 'build rise': playedOn('fmKeys', nebula).gain(.4), drop: stack(sung('choir', signal, 3).vowel("u").gain(.6), struck('fmKeys', signal, 3).gain(.8), playedOn('glockenspiel', pitched(probe, 5)).gain(.3)), breakdown: stack(sung('flute', signal, 4).gain(.6), playedOn('fmKeys', nebula).gain(.3)),
+  second: stack(sung('violinsLong', signal, 4).gain(.6), struck('fmKeys', signal, 3).gain(.7), flowing(struck('glockenspiel', probe, 5).gain(.35))), switchUp: stack(playedOn('fmKeys', nebula).gain(.55), struck('glockenspiel', probe, 5).gain(.35)), lull: sung('choir', signal, 3).gain(.5),
+  finale: stack(struck('fmKeys', signal, 3), sung('choir', signal, 3).vowel("a").gain(.6), struck('glockenspiel', signal, 5).gain(.3)) })
+$: pads({ 'intro breakdown rise lull': bowedPad('choir', voiced(harmony, fifths, 53)).gain(.5), 'build drop finale': bowedPad('violinsLong', voiced(harmony, seventh, 60)).gain(.3), 'second switchUp': warmPad(voiced(harmony, ninth, 55), 1300) })
+$: windVoice()
+$: transitions()

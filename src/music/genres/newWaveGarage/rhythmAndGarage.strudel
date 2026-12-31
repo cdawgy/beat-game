@@ -1,0 +1,39 @@
+const harmony = chosen('harmony', ["<0 5 2 6>", "<3 3 4 4 5 5 6 6>", "<5 6 0 0>"])
+const beat = drummer(handKitOf('kickDeep', 'clapWide', .65))
+
+const slink = beat('K... S..K ..K. S...', 'K... S..K ..K. S..s', 'K..g S..K ..K. S...', 'K... S.gK ..K. S.ss')
+const strut = beat('K..g S..K .gK. S..s', 'K... S..K ..Kk S.g.', 'K.k. S..K ..K. S..g', 'K..g S.sK .gK. Ss..')
+const fills = [beat('K... S..K ..K. SS.S'), beat('K... S..K QqQq S...'), beat('K... ...K ..K. S.UU'), beat('K..K S.K. .... S.ss')]
+const silk = beat('h.oh h.h. hh.h h.o.', 'h.oh h.hh .h.h h.oh')
+const sugar = beat('..m. m.m. ..m. m.mm')
+
+const bassline = chosen('bass', [
+  "<[0@3 ~@4 4@2 ~ 0@4 ~@2] [0@3 ~@4 7@2 ~ 6@4 4@2] [0@3 ~@4 4@2 ~ 0@4 ~@2] [~@2 2@3 ~@2 3@2 ~ 4@6]>",
+  "<[0 ~ ~ ~ ~ ~ ~ 0@3 ~ 9@2 ~ 7 ~] [0 ~ ~ ~ ~ ~ ~ 0@3 ~ 4@2 ~ 2 ~]>",
+  "<[0@6 ~ 7@3 6@2 ~@4] [~ ~ 0@4 ~ 4@3 ~ ~ 2@2 ~ ~]>",
+])
+const pushing = chosen('bass', ["<[0@2 ~ 0 ~ ~ 4 7@3 ~ 6 ~ 4 2 ~] [0@2 ~ 0 ~ ~ 4 9@3 ~ 7 ~ 6 4 ~]>", "<[~ ~ 0@2 ~ 0 0 0@3 ~ ~ 3 4 ~ ~] [~ ~ 0@2 ~ 0 0 7@3 ~ ~ 6 4 ~ ~]>"])
+
+const belt = chosen('hook', [
+  "<[4@3 7@3 6@2] [~@4 4 6 7@2] [9@3 8@3 7@2] [6@6 ~@2] [4@3 7@3 6@2] [~@4 7 9 11@2] [10@3 9@3 7@2] [8@4 7@4]>",
+  "<[~ 2 2 4@2 ~ 0@2] [~ 2 2 5@2 ~ 4@2] [~ 2 2 6@2 ~ 7@2] [6 4@2 ~@5] [~ 2 2 4@2 ~ 0@2] [~ 3 3 5@2 ~ 7@2] [~ 4 4 7@2 ~ 9@2] [8 7@2 ~@5]>",
+  "<[7 ~ ~ 9 ~ ~ 4@2] [~@2 2 4 ~@4] [7 ~ ~ 9 ~ ~ 11@2] [~@2 9 7 ~@4]>",
+])
+const reply = chosen('hook', [
+  "<~ [~ ~ ~ ~ 11 9 7 ~] ~ [~ ~ ~ ~ 9 11 14 ~]>",
+  "<~ [~ ~ 7 ~ 4 ~ 2 4] ~ [~ ~ 9 ~ 7 ~ 4 7]>",
+  "<~ [~ ~ ~ 4 ~ 7 9 11] ~ [~ ~ ~ 8 ~ 6 4 2]>",
+])
+const sing = sung('choir', belt, 3).vowel("<a o e a>")
+const silkKeys = voiced(harmony, seventh, 58).struct("<[~ ~ ~ x ~ ~ ~ ~ ~ ~ x ~ ~ ~ ~ ~] [~ ~ ~ x ~ ~ ~ ~ ~ ~ x ~ ~ x ~ ~]>")
+
+$: drums({ intro: beat('.... S... .... S...'), build: stack(slink.velocity(.7), roll('clapWide', .35)), drop: withFills(byFury(slink, strut), fills), 'breakdown lull': beat('.... U... .... U...').velocity(.7),
+  rise: shortRoll('clapWide', .35), second: withFills(strut, fills), switchUp: withFills(beat('K... ...K S... ....', 'K... ...K S... ..K.'), fills), finale: withFills(strut, fills) })
+$: tops({ 'intro build': silk, 'drop finale': byMotion(silk, stack(silk, sugar.velocity(.6))), second: stack(silk, sugar, secondHalf(beat('.q.. ..q. .q.Q ..q.')).velocity(.6)), switchUp: sugar, breakdown: silk.velocity(.5) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subTone(bassOver(pushing, harmony)), breakdown: subTone(bassOver("0@8 ~@8", harmony)).gain(.45) })
+$: bass({ 'drop finale': roundBass(bassOver(bassline, harmony, 1), 480), second: warpedBass(bassOver(pushing, harmony, 1), "<2 -2>").velocity(.65), switchUp: organBass(bassOver(pushing, harmony, 1)).velocity(.7) })
+$: hook({ 'intro build': sing.lpf(2200), drop: stack(sing, struck('harp', reply, 4), struck('vibraphone', reply, 4).gain(.7)), breakdown: stack(sing.velocity(.8), playedOn('harp', arpeggio("0 1 2 3 2 1 4 3", harmony, seventh, 4)).gain(.55)),
+  second: stack(sing, struck('vibraphone', belt, 4).gain(.6), flowing(struck('harp', reply, 5).gain(.8))), switchUp: stack(struck('vibraphone', belt, 4), struck('harp', reply, 4)), lull: struck('vibraphone', belt, 4).gain(.6), finale: stack(sing, struck('harp', belt, 4).gain(.8), flowing(struck('vibraphone', reply, 5))) })
+$: pads({ 'drop finale': sampled('piano', silkKeys, .7).gain(.45), second: stack(sampled('piano', silkKeys, .7).gain(.4), bowedPad('violinsLong', voiced(harmony, seventh, 62)).gain(.45)), 'intro breakdown lull switchUp': bowedPad('violinsLong', voiced(harmony, ninth, 62)), build: sampled('piano', silkKeys, .5).gain(.4) })
+$: effects({ 'drop second': oneAndDone(s('windChimes').gain(.25), 8), rise: s('bellTree').gain(.25) })
+$: transitions()

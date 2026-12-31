@@ -1,0 +1,33 @@
+const harmony = "<0 -2 2 -1>"
+const beat = drummer(kitOf('kickHouse', 'snareSoft', .9))
+
+const fourFloor = beat('K... K... K... K...')
+const clapped = stack(fourFloor, beat('.... p... .... p...'))
+const lifted = stack(beat('K... K... K... K...', 'K... K... K... K..k'), beat('.... p... .... p..g', '.... p..g .... p.g.'), beat('..r. .... ..r. ....').velocity(.6))
+const fills = [stack(fourFloor, beat('.... p... .... pppp')), stack(fourFloor, beat('.... p... g.g. gggg')), stack(beat('K... K... K... ....'), beat('.... p... ..pp p.pp')), stack(fourFloor, beat('.... p... ..t. T.tT'))]
+const openHats = beat('..O. ..O. ..O. ..O.')
+const shimmer = beat('Jjjj Jjjj Jjjj Jjjj').velocity(.4)
+const glinting = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOh hhOO').velocity(.8)
+
+const rollingLine = chosen('bass', ["[~ 0 0 0]*4", "<[~ 0 0 0]*4 [~ 0 0 0 ~ 0 0 0 ~ 0 0 0 ~ 0 0 7]>", "<[~ 0 0 0]*4 [~ 0 0 0 ~ 0 0 0 ~ 0 0 4 ~ 0 7 0]>"])
+const climbing = chosen('hook', [
+  "[0 2 4 7 2 4 7 9 4 7 9 11 9 7 4 2]",
+  "<[0 2 4 7 2 4 7 9 4 7 9 11 9 7 4 2] [0 2 4 7 2 4 7 9 4 7 9 11 14 11 9 7]>",
+  "<[0 2 4 7 2 4 7 9 4 7 9 11 9 7 4 2] [11 9 7 4 9 7 4 2 7 4 2 0 2 4 7 9]>",
+])
+const anthem = "<[7@3 6@3 4@2] [5@6 4 5] [6@3 7@3 9@2] [8@8] [7@3 9@3 11@2] [12@6 11 9] [11@3 9@3 8@2] [8@4 6@4]>"
+const echo = "<~ [~@6 7@2] ~ [~@4 11@4] ~ [~@6 14@2] ~ [13@4 11@4]>"
+const harpArp = playedOn('harp', rooted(climbing, 3))
+const psalteryArp = playedOn('psaltery', rooted(climbing, 4))
+const stringAnthem = asWritten('violinsLong', anthem, 4).attack(.03).release(.2)
+const gatedChoir = sampled('choir', rooted("[0,2,4]", 3).struct("x ~ x x ~ x x ~ x ~ x x ~ x x ~"), .7)
+const cloud = bowedPad('violinsLong', rooted("[0,2,4,7]", 3))
+
+$: drums({ rise: shortRoll('snareSoft', .35), 'lull build': stack(fourFloor, eightBarRoll('snareSoft', .45)), 'drop finale': withFills(byFury(clapped, lifted), fills), second: stack(withFills(lifted, fills), everyOtherPhrase(beat('.... .... .... ..t.', '.... .... ..t. T...').velocity(.7))), switchUp: stack(fourFloor.velocity(.9), beat('.... r... .... r...', '.... r... .... r.r.')) })
+$: tops({ 'intro breakdown rise': shimmer, 'lull build switchUp': stack(shimmer, openHats.velocity(.8)), 'drop finale': stack(openHats, byMotion(shimmer, glinting)), second: stack(openHats, byMotion(shimmer, glinting), secondHalf(beat('d... d... d... d...').velocity(.5))) })
+$: sub({ 'drop second finale': shortSub(bassOver("[~ 0]*4", harmony), .18), switchUp: shortSub(bassOver("[~ 0]*4", harmony), .18).gain(.7) })
+$: bass({ 'lull build': sweptOpen(rollingSaw(bassOver("[~ 0 0 0]*4", harmony, 1)), 120, 420), 'drop finale': rollingSaw(bassOver(rollingLine, harmony, 1), 420), second: rollingSaw(bassOver(rollingLine, harmony, 1), sine.range(380, 900).slow(8)), switchUp: rollingSaw(bassOver("[~ 0 0 0]*4", harmony, 1), 280).velocity(.8) })
+$: hook({ 'intro breakdown rise': harpArp.gain(.6), 'lull build': sweptOpen(stack(harpArp.gain(.75), psalteryArp.gain(.35)), 600, 9000), 'drop finale': stack(harpArp.gain(.5), psalteryArp.gain(.32), stringAnthem.gain(.8), asWritten('handChimes', anthem, 4).gain(.42)),
+  second: stack(harpArp.gain(.5), psalteryArp.gain(.32), stringAnthem.gain(.75), asWritten('handChimes', anthem, 4).gain(.4), everyOtherPhrase(asWritten('flute', anthem, 5).attack(.02).release(.15).gain(.4)), flowing(asWritten('glockenspiel', echo, 5).gain(.3))), switchUp: stack(harpArp.gain(.65), psalteryArp.gain(.3)) })
+$: pads({ 'intro breakdown rise': cloud.gain(.45), 'lull build': stack(cloud.gain(.45), swelling(gatedChoir, .25, .9)), 'drop second finale': gatedChoir, switchUp: stack(cloud.gain(.35), gatedChoir.velocity(.5)) })
+$: softTransitions()

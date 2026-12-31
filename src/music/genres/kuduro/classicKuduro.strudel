@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 4 4>", "<0 5 4 0>", "<0 0 0 0 5 5 4 4>"])
+const beat = drummer(handKitOf('kickHouse', 'snarePop', .7))
+
+const jolt = stack(beat('K... K... K... K...'), beat('...S ..S. ...S ..S.'), beat('q.q. .q.. Q.q. .q..', 'q.q. .q.. Q.q. .qQQ').velocity(.6))
+const thrash = stack(beat('K... K... K... K...', 'K... K... K... K..k'), beat('...S ..S. ...S ..S.', '...S ..S. ...S ..SS', '...S ..S. ...S ..S.', '...S ..S. ..sS .sS.'), beat('qq.Q .qq. QQ.q .qQ.', 'qq.Q .qq. QQ.q QQQ.').velocity(.7), beat('.... u... .... u...').velocity(.55))
+const fills = [beat('K... K... qqQQ qqQQ'), beat('K..S ..S. SS.S SSSS'), beat('K... K... TtTt TTTT'), beat('K... .... UUUU UUUU')]
+const sizzle = beat('h.h. h.h. h.h. h.hh')
+const gravel = beat('jjjJ jjjJ jjjJ jjjJ')
+const jaw = s('vibraslap').struct("<~ [~ ~ ~ x]>").gain(.3)
+
+const kick = chosen('bass', [
+  "<[0 ~ ~ 0 ~ ~ 4 ~ 0 ~ ~ 4 ~ ~ 1 ~] [0 ~ ~ 0 ~ ~ 4 ~ 0 ~ ~ 6 ~ ~ 4 ~]>",
+  "<[0@3 0@3 4@2 0@3 6@3 4@2] [0@3 0@3 4@2 1@3 2@3 1@2]>",
+  "<[0 ~ 7 ~ 0 ~ 4 ~ 0 ~ 7 ~ 0 ~ 6 4] [0 ~ 7 ~ 0 ~ 4 ~ 1 ~ 8 ~ 1 ~ 4 2]>",
+])
+const shove = chosen('bass', ["<[0 0 ~ 4 ~ ~ 0 0 ~ ~ 5 ~ 4 ~ 2 ~] [0 0 ~ 4 ~ ~ 0 0 ~ ~ 1 ~ 2 ~ -1 ~]>", "<[~ ~ 4 4 ~ ~ 0 ~ ~ ~ 5 5 ~ ~ 4 ~] [~ ~ 4 4 ~ ~ 0 ~ ~ ~ 2 2 ~ ~ 1 ~]>"])
+
+const party = chosen('hook', [
+  "<[0 ~ 0 2 ~ 4 ~ ~] [5 4 ~ 2 ~ 0 ~ ~] [0 ~ 0 2 ~ 4 ~ ~] [6 4 ~ 6 7 ~ ~ ~] [0 ~ 0 2 ~ 4 ~ ~] [5 4 ~ 2 ~ 0 ~ ~] [7 7 ~ 6 ~ 5 ~ 4] [2 1 0 ~ ~ ~ ~ ~]>",
+  "<[4 4 ~ 7 ~ ~ 4 ~] [5 ~ 4 ~ 2 ~ ~ ~] [4 4 ~ 7 ~ ~ 9 ~] [8 ~ 7 ~ 4 ~ ~ ~]>",
+  "<[7 ~ 6 ~ 7 ~ 4 ~] [~ 2 4 ~ 5 4 ~ ~] [7 ~ 6 ~ 7 ~ 9 ~] [~ 5 4 ~ 2 0 ~ ~]>",
+])
+const yelp = chosen('hook', ["<~ [~@4 11 ~ 11 9] ~ [~@4 9 11 12 11]>", "<~ [~ ~ 7 ~ 7 9 ~ ~] ~ [~@3 6 7 ~ 4 ~]>"])
+const chords = voiced(harmony, triad, 57)
+const chop = chords.struct("[~ ~ ~ x ~ ~ x ~]*2")
+
+$: drums({ intro: beat('q.q. .q.. Q.q. .q..').velocity(.7), build: stack(beat('K... K... K... K...'), roll('snarePop', .35)), drop: stack(withFills(byFury(jolt, thrash), fills), jaw), 'breakdown lull': beat('..qq ...Q ..qq .qQQ').velocity(.6),
+  rise: shortRoll('snarePop', .45), second: stack(withFills(thrash, fills), jaw), switchUp: withFills(stack(beat('K..K ..K. K..K ..K.'), beat('...S ..S. ...S ..S.').velocity(.7), beat('b.bB .bB. b.bB .Bbb')), fills), finale: stack(withFills(thrash, fills), jaw) })
+$: tops({ 'intro build': sizzle, 'drop finale': byMotion(sizzle, stack(sizzle, gravel)), second: stack(sizzle, gravel), switchUp: gravel, breakdown: sizzle.velocity(.5) })
+$: bass({ 'drop finale': roundBass(bassOver(kick, harmony, 1), 600), 'second switchUp': octaveSaw(bassOver(shove, harmony, 1), 700), build: roundBass(bassOver("0 ~ ~ 0 ~ ~ ~ ~", harmony, 1), 400) })
+$: sub({ 'drop finale': subDropped(bassOver(kick, harmony)).gain(.45), 'second switchUp': subDropped(bassOver(shove, harmony)).gain(.45), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.35) })
+$: hook({ 'intro build': struck('marimba', party, 4).gain(.5), drop: stack(struck('marimba', party, 4), whistle(party, 4), flowing(chopped('saxophone', yelp, 3).gain(.5))),
+  breakdown: stack(struck('marimba', party.slow(2), 4), whistle(yelp, 4).gain(.22)), second: stack(chopped('organ', party, 4).gain(.55), struck('marimba', party, 3), flowing(whistle(yelp, 4))),
+  switchUp: stack(struck('marimba', yelp, 4), chopped('saxophone', yelp, 3).late(1)), lull: struck('marimba', party, 3).gain(.45), finale: stack(struck('marimba', party, 4), whistle(party, 4), chopped('saxophone', yelp, 3).gain(.6)) })
+$: pads({ 'intro breakdown lull': bowedPad('organ', chords).gain(.28), 'build drop finale': sampled('piano', chop, .25).gain(.4), 'second switchUp': sampled('organ', chop, .4).gain(.4) })
+$: transitions()

@@ -1,0 +1,34 @@
+const harmony = chosen('harmony', ["<0 5 2 6>", "<0 0 5 5 3 3 4 4>", "<0 6 5 4>"])
+const beat = drummer(kitOf('kickHouse', 'clapWide', .8))
+
+const drive = stack(beat('K... K... K... K...'), beat('.... S... .... S...'))
+const surge = stack(beat('K... K... K... K...', 'K... K... K... K.K.'), beat('.... S... .... S..s', '.... S... .g.. S.gg'))
+const fills = [beat('K... K... K.K. SSSS'), beat('K... K... S.SS SSSS'), beat('K... K... TtTt SSSS'), beat('K... K... .... SSSS')]
+const offs = beat('..o. ..o. ..o. ..o.', '..o. ..o. ..o. .ooo')
+const sixteenths = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOh hOOO')
+
+const bassline = chosen('bass', [
+  "<[~ 0 0 0]*4>",
+  "<[~ 0 0 7]*4>",
+  "<[~ 0 0 0 ~ 0 0 0 ~ 0 0 0 ~ 0 4 6]>",
+])
+const banner = chosen('hook', [
+  "<[4@6 7@2 6@4 4@4] [5@8 4@4 2@4] [4@6 7@2 9@4 7@4] [8@12 ~@4]>",
+  "<[7 ~ 7 6 ~ 4 7 ~] [5@3 4@3 2@2] [7 ~ 7 6 ~ 9 8 ~] [6@6 ~@2]>",
+  "<[0@4 4@4 7@6 6@2] [7@8 9@8] [11@6 9@2 8@4 7@4] [8@16]>",
+])
+const ostinato = arpeggio("<[0 2 1 2 0 2 1 2 0 2 1 2 3 2 1 2] [0 1 2 3 2 1 0 1 2 3 4 3 2 1 2 3]>", harmony, triad, 4)
+const ripple = arpeggio("<[0 1 2 3 4 5 6 7] [7 6 5 4 3 2 1 0]>", harmony, triad, 4)
+const spiccato = playedOn('violinsShort', ostinato).attack(.002).release(.05).gain(.6)
+const lead = (line) => superLead(tuned(line, 4), 3200).gain(.3)
+const stabs = voiced(harmony, triad, 57).struct("<[~ ~ x ~ ~ ~ x ~] [~ ~ x ~ ~ x ~ x]>")
+const thunder = struck('timpani', "<[0 ~ ~ ~] [0 ~ 4 4]>", 1).gain(.8)
+
+$: drums({ intro: thunder, build: stack(beat('K... K... K... K...'), roll('fieldSnare', .4)), 'drop finale': stack(withFills(byFury(drive, surge), fills), oneAndDone(thunder, 4)), second: stack(withFills(surge, fills), thunder), breakdown: struck('timpani', "<0 ~ 4 ~>", 1), rise: shortRoll('fieldSnare', .55), switchUp: withFills(stack(beat('K... K... K... K...'), beat('.... .... S... ....')), fills), lull: struck('timpani', "<0 ~>", 1).gain(.5) })
+$: tops({ 'intro build': offs.velocity(.6), 'drop finale': byMotion(offs, sixteenths), second: stack(byMotion(offs, sixteenths), beat('..d. ..d. ..d. ..d.').velocity(.5)), switchUp: sixteenths })
+$: sub({ 'drop finale second switchUp': subTone(bassOver(bassline, harmony)).velocity(.6), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.45) })
+$: bass({ 'intro build': pluckedCello(bassOver(bassline, harmony, 1)).velocity(.6), 'drop finale': stack(sampled('cellosShort', bassOver(bassline, harmony, 1), .8), roundBass(bassOver(bassline, harmony, 1), 380).velocity(.6)), second: stack(sampled('cellosShort', bassOver(chosen('bass', [bassline], 1), harmony, 1), .8), roundBass(bassOver(chosen('bass', [bassline], 1), harmony, 1), 620).velocity(.7)), switchUp: sampled('cellosShort', bassOver("0 0 0 0 0 0 0 0", harmony, 1), .8) })
+$: hook({ intro: playedOn('harp', ripple).gain(.7), build: spiccato, drop: stack(sung('violinsLong', banner, 4), lead(banner).gain(.2), flowing(struck('glockenspiel', banner, 5).gain(.35))), breakdown: stack(sung('choir', banner, 3), struck('piano', banner, 4).gain(.8)), rise: playedOn('harp', ripple).gain(.8),
+  second: stack(sung('violinsLong', banner, 4), sung('horns', banner, 3).gain(.7), lead(banner).gain(.2), flowing(struck('tubularBells', banner, 4).gain(.35))), switchUp: stack(spiccato, struck('harp', banner, 4)), lull: playedOn('harp', ripple).gain(.6), finale: stack(sung('violinsLong', banner, 4), sung('trumpets', banner, 4).gain(.6), sung('choir', banner, 3).gain(.6), struck('glockenspiel', banner, 5).gain(.35)) })
+$: pads({ 'intro lull': bowedPad('violinsLong', voiced(harmony, triad, 57)), breakdown: stack(bowedPad('violinsLong', voiced(harmony, triad, 60)), bowedPad('cellosLong', voiced(harmony, fifths, 45))), build: bowedPad('violinsTremolo', voiced(harmony, fifths, 60)), 'drop finale': stack(spiccato, sampled('choir', voiced(harmony, fifths, 52).struct("x"), .95).gain(.5)), second: stack(spiccato, sampled('choir', voiced(harmony, triad, 52).struct("x"), .95).gain(.5), sawStab(stabs, 1400).velocity(.5)), switchUp: bowedPad('cellosTremolo', voiced(harmony, fifths, 45)) })
+$: transitions()

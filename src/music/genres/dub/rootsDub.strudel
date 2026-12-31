@@ -1,0 +1,38 @@
+const harmony = chosen('harmony', ["<0 0 0 0 0 0 0 0>", "<0 0 0 0 3 3 0 0>", "<0 0 0 0 6 6 0 0>"])
+const beat = drummer(handKitOf('kickDeep', 'snareDub', .5))
+
+const slack = stack(beat('k... .... K... ....', '.... .... K... ....'), beat('.... .... .... ....', '.... .... .... ....'))
+const crack = thrown(beat('.... .... S... ....', '.... .... .... ....'))
+const rimTalk = beat('.... .... .... ....', '.... .... R... ....', '.... .... .... ....', '.... .... R... ..r.')
+const deep = stack(slack, crack, rimTalk)
+const deeper = stack(beat('k... .... K... ...k', '.... ..k. K... ....'), thrown(beat('.... .... S... ....', '.... .... .... ..s.'), .6), rimTalk, beat('.... .... .... .... ', '.... .... .... ....', '.... .... .... ....', '..n. .... .... N...'))
+const fills = [stack(beat('.... .... K... ....'), thrown(beat('.... .... S... ...S'))), beat('.... .... K... tTt.'), thrown(beat('.... S... .... S...'), .7), stack(beat('k... .... .... ....'), beat('.... .... y.Y. yYyY'))]
+const ticks = beat('..h. ..h. ..h. ..h.', '..h. ..h. .... ....', '..h. ..h. ..h. ..hh', '.... .... ..h. ..h.')
+const rustle = beat('j..j .j.. j..j .j..').velocity(.6)
+const echoes = beat('.... ..w. .... ....', '.... .... .... ....', '..w. .... .... ....', '.... .... .... ....')
+
+const bassline = chosen('bass', [
+  "<[0@6 0@2 4@4 3@2 2@2] [0@8 ~@4 -3@4] [0@6 0@2 5@4 4@2 3@2] [4@8 ~@8]>",
+  "<[0@3 0@3 ~@2 2@2 3@2 4@4] [~@4 6@4 4@4 ~@4] [0@3 0@3 ~@2 2@2 3@2 7@4] [6@4 4@4 3@4 2@4]>",
+  "<[~@4 7@6 6@2 4@4] [3@4 2@4 0@8] [~@4 7@6 9@2 7@4] [6@4 4@4 0@8]>",
+])
+const tremor = chosen('bass', ["<[0 ~ 0 ~ 7@4 ~@2 6@2 4@4] [3@2 4@2 ~@4 0@4 ~@4]>", "<[4@3 4@3 3@2 2@3 2@3 0@2] [-3@6 -1@2 0@8]>"])
+
+const haze = chosen('hook', [
+  "<[~@8 4@2 ~@6] [~@12 2@4] [~@8 6@2 ~@6] [~@12 7@4] [~@8 4@2 3@2 ~@4] [~@12 2@4] [~@6 9@2 7@4 ~@4] [~@12 0@4]>",
+  "<[7@2 ~@14] [~@10 6@2 ~@4] [~@6 9@2 ~@8] [~@12 4@4]>",
+  "<[~@12 0@4] [~@4 2@2 4@2 ~@8] [~@12 6@4] [~@10 0@2 ~@4]>",
+])
+const chords = voiced(harmony, seventh, 55)
+const skankThrows = chords.struct("<[~ ~ ~ ~ x ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~] ~ [~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ x ~ ~ ~] ~>")
+
+$: drums({ intro: slack, build: stack(slack, roll('rimClick', .35)), drop: withFills(byFury(deep, deeper), fills), 'breakdown lull': crack,
+  rise: shortRoll('snareDub', .35), second: withFills(deeper, fills), switchUp: withFills(stack(beat('.... .... K... ....'), thrown(beat('.... ..s. S... ....', '.... .... .... ....'), .65)), fills), finale: withFills(deeper, fills) })
+$: tops({ 'intro build': echoes, 'drop finale': byMotion(ticks, stack(ticks, rustle)), second: stack(ticks, echoes, byMotion(silence, rustle)), switchUp: thrown(echoes), breakdown: rustle.velocity(.6) })
+$: sub({ 'intro drop finale': subTone(bassOver(bassline, harmony)).gain(.9), 'second switchUp': subTone(bassOver(tremor, harmony)).gain(.9), build: subTone(bassOver("0@8 0@4 0@2 0@2", harmony)).gain(.6), breakdown: subTone(bassOver("0@16", harmony)).gain(.55) })
+$: bass({ 'intro drop finale': roundBass(bassOver(bassline, harmony, 1), 340), 'second switchUp': roundBass(bassOver(tremor, harmony, 1), 460) })
+$: hook({ 'intro build': thrown(struck('vibraphone', haze, 4)).gain(.5), drop: stack(thrown(struck('fmKeys', haze, 4)), flowing(thrown(struck('vibraphone', haze, 4).late(2)).gain(.5))), breakdown: stack(sung('choir', haze, 3).vowel("o").gain(.6), thrown(struck('harp', haze, 4))),
+  second: stack(thrown(struck('vibraphone', haze, 4)), sung('cellosLong', haze, 3).gain(.6)), switchUp: thrown(struck('marimba', haze, 4), .65), lull: thrown(struck('harp', haze, 4)).gain(.6), finale: stack(thrown(struck('fmKeys', haze, 4)), thrown(struck('vibraphone', haze, 4).late(1))) })
+$: pads({ 'drop second finale': thrown(sampled('organ', skankThrows, .2), .6).gain(.5), 'intro breakdown lull': bowedPad('cellosLong', voiced(harmony, fifths, 44)).gain(.4), 'build switchUp': thrown(sampled('strumstick', skankThrows, .3), .65).gain(.5) })
+$: effects({ 'breakdown switchUp': oneAndDone(s('gong').gain(.18), 8), second: thrown(s('siren').struct("<~ ~ ~ ~ ~ ~ ~ x>").gain(.08).clip(.3)) })
+$: transitions()

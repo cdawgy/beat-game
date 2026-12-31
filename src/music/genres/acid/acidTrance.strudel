@@ -1,0 +1,34 @@
+const harmony = chosen('harmony', ["<0 0 5 5 6 6 0 0>", "<0 5 3 6>", "<0 0 3 3 5 5 4 4>"])
+const beat = drummer(kitOf('kickHard', 'snarePop', .95))
+
+const four = beat('K... K... K... K...')
+const back = beat('.... P... .... P...')
+const lift = beat('.... P... .... P..g', '.... P..g .... P.gg')
+const fills = [stack(four, beat('.... S... S.S. SSSS')), stack(four, beat('.... S.S. S.S. SSSS')), beat('K... K... K... SSSS'), beat('K... K... .... SgSS')]
+const opens = beat('..O. ..O. ..O. ..O.')
+const full = beat('hhOh hhOh hhOh hhOh')
+const rides = beat('..d. ..d. ..d. ..d.', '..d. ..d. ..d. d.dd')
+
+const bassline = chosen('bass', [
+  "<[~ 0 0 0 ~ 0 0 0 ~ 0 0 0 ~ 0 0 7]>",
+  "<[~ ~ 0 0 ~ ~ 0 7 ~ ~ 0 0 ~ ~ 4 7]>",
+  "<[~ 0 7 0 ~ 0 7 0 ~ 0 7 0 ~ 4 7 4]>",
+])
+const climb = chosen('hook', [
+  "<[0 2 4 7 4 2 0 2 4 7 9 7 4 2 4 7] [0 2 4 7 4 2 0 2 4 7 11 9 7 4 2 4]>",
+  "<[7 ~ 4 7 ~ 4 9 ~ 7 ~ 4 7 ~ 11 9 ~] [7 ~ 4 7 ~ 4 9 ~ 11 ~ 9 7 ~ 4 2 ~]>",
+  "<[0 0 7 0 2 2 9 2 4 4 11 4 2 2 9 2] [0 0 7 0 4 4 11 4 7 7 14 7 4 4 11 4]>",
+])
+const anthem = chosen('hook', ["<[7@6 9@2] [11@4 9@4] [7@6 4@2] [2@8]>", "<[4@4 7@4] [9@6 7@2] [11@4 14@4] [9@8]>", "<[0@3 4 7@4] [6@3 4 2@4] [4@3 7 9@4] [7@8]>"])
+const soar = (line, brightness) => acid(line, brightness).velocity("[1 .7 .8]*16/3").decay(.2).sustain(.3)
+const chords = voiced(harmony, triad, 55)
+
+$: drums({ intro: four.velocity(.8), build: stack(four, roll('snarePop', .4)), 'drop finale': withFills(byFury(stack(four, back), stack(four, lift)), fills), second: withFills(stack(four, lift), fills), breakdown: beat('.... .... .... P...').velocity(.4), rise: shortRoll('snarePop', .55),
+  switchUp: withFills(stack(four, back), fills), lull: beat('K... .... .... ....').velocity(.5) })
+$: tops({ 'intro build': opens, 'drop finale': byMotion(opens, stack(opens, full.velocity(.6))), second: stack(byMotion(full, stack(full, rides.velocity(.6))), opens.velocity(.5)), switchUp: rides, lull: beat('..h. ..h. ..h. ..h.').velocity(.5) })
+$: sub({ 'drop finale second switchUp': subTone(bassOver("[~ 0@3]*4", harmony)).velocity(.55) })
+$: bass({ intro: acid(bassOver(bassline, harmony, 1), 180).velocity(.55), build: acid(bassOver(bassline, harmony, 1), saw.range(160, 700).slow(4)), 'drop finale': acid(bassOver(bassline, harmony, 1), "<280 340 460 380>"), second: acid(bassOver(bassline, harmony, 1), "<360 500 700 500>"), switchUp: acid(bassOver(bassline, harmony, 1), sine.range(200, 900).slow(4)) })
+$: hook({ intro: soar(tuned(climb, 4), 300).velocity(.4), build: soar(tuned(climb, 4), saw.range(300, 2600).slow(4)), drop: soar(tuned(climb, 4), "<900 1200 1800 1400 2200 1600 2800 3400>"), breakdown: stack(sung('violinsLong', anthem, 4).gain(.55), soar(tuned(climb, 4), saw.range(200, 1400).slow(6)).velocity(.5)), rise: soar(tuned(climb, 5), saw.range(800, 3200).slow(2)),
+  second: stack(soar(tuned(climb, 4), sine.range(900, 3200).slow(8)), flowing(superLead(tuned(anthem, 4), 2600).gain(.3))), switchUp: soar(tuned(climb, 3), "<700 2000>"), lull: sung('violinsLong', anthem, 4).gain(.5), finale: stack(soar(tuned(climb, 4), "<1800 2600 3400 2200>"), superLead(tuned(anthem, 4), 3000).gain(.3)) })
+$: pads({ 'drop finale': warmPad(chords, 1400).gain(.2), second: superChord(chords.struct("[~ x]*4"), 1800).gain(.22), 'intro breakdown lull': warmPad(chords, 900).gain(.26), 'build switchUp': warmPad(chords, 700).gain(.22) })
+$: transitions()

@@ -1,0 +1,6 @@
+const squelchBass = (line, brightness = 320) => stack(
+  line.s('sawtooth').attack(.003).decay(.18).sustain(.3).release(.04).lpf(brightness).lpenv(3.6).lpdecay(.11).lpq(9).ftype('24db').distort(.9).gain(.72),
+  line.s('square').attack(.003).decay(.14).sustain(.2).release(.03).lpf(reify(brightness).mul(.8)).gain(.3),
+)
+const octaveSaw = (line, brightness = 620) => line.s('sawtooth').attack(.002).decay(.11).sustain(.3).release(.02).clip(.8).lpf(brightness).lpenv(2.2).lpdecay(.08).lpq(4).ftype('24db').gain(.82)
+const logBass = (line, bend = 10) => line.s('sine').fmi(2.2).fmh(1).fmdecay(.09).fmsustain(.1).penv(bend).pdecay(.035).attack(.002).decay(.34).sustain(.15).release(.05).distort(.7).gain(.95)

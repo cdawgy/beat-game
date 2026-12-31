@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 0 0 0 0 1 1>", "<0 0 5 5 0 0 1 1>", "<0 0 0 0 3 3 1 1>"])
+const beat = drummer(handKitOf('kickDeep', 'snareSteel', .6))
+
+const booming = stack(beat('K..K ..k. ..K. ....'), beat('.... S... .... S...'), beat('.... U... .... U...'))
+const shaking = stack(beat('K..K ..k. ..K. ....', 'K..K ..k. ..K. .k..'), beat('.... S... .... S...', '.... S... .... S.S.'), beat('.... U... ..U. U...'))
+const empty = stack(beat('.... S... .... S...'), beat('.... U... ..U. U...'))
+const party = slowcatPrime(booming, booming, booming, shaking, booming, booming, booming, empty)
+const fills = [beat('K..K ..k. SSSS SSSS'), beat('K..K S.S. K.K. S.S.'), beat('.... U.U. U.U. UUUU'), beat('K..K ..K. tTtT SSSS')]
+const rattle = beat('hhhh hhhh hhhh hhhh', 'hhhh hhhh hhhh hHhH')
+const buzz = beat('hhhh hhhh hhhh hhhh', 'hhhh Hhhh hhOh HHHH')
+const whistles = beat('.... ..L. .... ..L.', '.... ..L. .... L.L.')
+
+const thud = chosen('bass', [
+  "<[~@8 0@6 4@2] [~@8 0@6 1@2]>",
+  "<[~@8 0@3 0@3 3@2] [~@8 7@3 6@3 4@2]>",
+  "<[~@8 0@4 ~@2 0@2] [~@8 1@4 ~@2 -1@2]>",
+])
+
+const chant = chosen('hook', [
+  "<[4 ~ 4 ~ 4 ~ 3 1] [0@4 ~@4] [4 ~ 4 ~ 4 ~ 5 7] [4@4 ~@4]>",
+  "<[7 7 ~ 4 ~@4] [8 8 ~ 7 ~@4] [7 7 ~ 4 ~@4] [3 1 ~ 0 ~@4]>",
+  "<[0 0 3 ~ 0 0 4 ~] [~@2 7@2 5 4 3 1] [0 0 3 ~ 0 0 5 ~] [~@2 8@2 7 4 3@2]>",
+])
+const shout = chosen('hook', ["<~ [~@10 7 ~ 7 ~@3]>", "<[~@12 4 ~ 4 ~] ~ [~@8 7 ~@3 7 ~@3] ~>"])
+const hits = voiced(harmony, fifths, 52).struct("<[x ~ ~ ~ ~ ~ ~ ~] ~ [~ ~ ~ ~ x ~ ~ ~] ~>")
+
+$: drums({ intro: beat('K..K ..k. .... ....').velocity(.8), build: stack(beat('K..K .... ..K. ....').gone(2), roll('snareSteel', .4)), 'drop finale': withFills(byFury(party, shaking), fills), breakdown: beat('.... U... .... U...'), rise: shortRoll('handClap', .5), second: withFills(shaking, fills), switchUp: withFills(empty, fills), lull: beat('K..K .... .... ....').velocity(.7) })
+$: tops({ 'intro build lull': beat('h.h. h.h. h.h. h.h.'), 'drop finale': stack(byMotion(rattle, buzz).velocity(.75), whistles), second: stack(buzz.velocity(.75), whistles), switchUp: rattle.velocity(.6), breakdown: beat('..j. ..j. ..j. ..j.') })
+$: sub({ 'drop second finale': subBoom(bassOver(thud, harmony)), switchUp: subBoom(bassOver("~@8 0@8", harmony)), 'breakdown lull': subTone(bassOver("0@8 ~@8", harmony)).gain(.4) })
+$: bass({ 'drop second finale': roundBass(bassOver(thud, harmony, 1), 380).velocity(.7), switchUp: roundBass(bassOver("~@8 0@4 7@4", harmony, 1), 500), build: sweptOpen(roundBass(bassOver("~@8 0@8", harmony, 1), 200), 150, 700).velocity(.6) })
+$: hook({ intro: struck('marimba', shout, 4).gain(.6), 'build rise': chopped('choir', shout, 3).vowel("e"), drop: stack(chopped('choir', chant, 3).vowel("<a o>").gain(.9), struck('marimba', chant, 4).gain(.65), flowing(struck('vibraphone', shout, 4).gain(.4))), breakdown: stack(struck('vibraphone', chant, 4).gain(.7), chopped('choir', shout, 3).vowel("o")),
+  second: stack(struck('marimba', chant, 4), struck('vibraphone', chant, 3).gain(.65), flowing(chopped('choir', shout, 4).vowel("e").gain(.6))), switchUp: stack(chopped('choir', chant, 3).vowel("i").gain(.8), struck('marimba', shout, 4).gain(.6)), lull: struck('vibraphone', chant, 4).gain(.55),
+  finale: stack(chopped('choir', chant, 3).vowel("a"), struck('marimba', chant, 4).gain(.7), struck('vibraphone', chant, 4).gain(.5)) })
+$: pads({ 'intro breakdown rise lull': warmPad(voiced(harmony, fifths, 52), 600), 'build drop second finale': sawStab(hits, 1100), switchUp: bowedPad('choir', voiced(harmony, fifths, 55)).gain(.35) })
+$: windVoice()
+$: transitions()

@@ -1,0 +1,34 @@
+const harmony = chosen('harmony', ["<0 0 0 0 3 3 0 0>", "<0 0 6 6 5 5 6 6>", "<0 3>"])
+const beat = drummer(handKitOf('kickHouse', 'snareSoft', .5))
+
+const limp = stack(beat('K... ..K. ..K. ....'), beat('.... s... .... s...'), beat('...w ..w. .... .w..', '...w ..w. ..w. ....'))
+const crooked = stack(beat('K... ..K. ..K. ..k.', 'K..k ..K. ..K. ....'), beat('.... s... .... s..g'), beat('.w.w ..w. w... .w..', '...w w.w. .... ww..'))
+const fills = [stack(beat('K... ..K. ..K. ....'), beat('.... r... n.n. nNnN')), beat('K... w.w. K.ww wwww'), stack(beat('K... ..K. .... ....'), beat('.... r... .... r.rr')), beat('n..n ..n. N.N. NNNN')]
+const seeds = beat('j..j ..j. j..j ..j.')
+const grains = beat('jjJj j.Jj jjJj j.Jj')
+
+const low = chosen('bass', [
+  "[0 ~ ~ ~ ~ ~ 0 ~ ~ ~ 4 ~ ~ ~ ~ ~]",
+  "<[0 ~ ~ 0 ~ ~ ~ ~ 6 ~ ~ ~ 4 ~ ~ ~] [0 ~ ~ 0 ~ ~ ~ ~ 2 ~ ~ ~ 4 ~ ~ ~]>",
+  "[0@2 ~ ~ ~ ~ 7 ~ ~ ~ 0 ~ ~ 3 ~ ~]",
+])
+const walking = chosen('bass', [
+  "[0 ~ ~ 4 ~ ~ 7 ~ ~ ~ 4 ~ 6 ~ ~ ~]",
+  "[0 ~ 0 ~ ~ ~ 4 ~ 4 ~ ~ ~ 2 ~ 3 ~]",
+  "<[~ ~ 0 ~ ~ 0 ~ ~ 0 ~ ~ 7 ~ ~ 6 ~] [~ ~ 0 ~ ~ 0 ~ ~ 4 ~ ~ 3 ~ ~ 2 ~]>",
+])
+const cell = chosen('hook', [
+  "{0 ~ 2 4 ~ 0 ~ 4 2 ~ 7 ~}%16",
+  "{4 7 ~ 4 2 ~ 4 ~ 0 ~ 2 ~}%16",
+  "{0 4 ~ 2 6 ~ 4 7 ~ 2 4 ~}%16",
+])
+const shifting = cell.iter(16)
+
+$: drums({ intro: beat('k... .... k... ....'), build: stack(beat('K... ..K. ..K. ....'), beat('.... r... .... r...')), 'drop finale': withFills(byFury(limp, crooked), fills), second: withFills(crooked, fills), breakdown: beat('...w .... .... .w..'), rise: shortRoll('woodblock', .5), switchUp: withFills(stack(beat('K... ..K. K... ..K.'), beat('n..N ..n. .n.N ..n.')), fills), lull: beat('...w .... ..w. ....') })
+$: tops({ 'intro build': seeds, 'drop finale': byMotion(seeds, grains), second: stack(byMotion(seeds, grains), beat('..i. .... .... ....', '.... .... ..I. ....')), switchUp: beat('e..e ..e. e.e. ..e.'), 'breakdown lull': beat('.... ..j. .... ..j.') })
+$: sub({ 'drop finale': subTone(bassOver(low, harmony)).decay(.14).sustain(.1), 'second switchUp': subDropped(bassOver(walking, harmony)).decay(.14).sustain(.1), 'breakdown lull': subTone(bassOver("0@16", harmony)).gain(.35) })
+$: bass({ 'drop finale': doubleBass(bassOver(low, harmony)).clip(.6), second: doubleBass(bassOver(walking, harmony)).clip(.6), switchUp: pluckedCello(bassOver(walking, harmony, 1)).velocity(.7) })
+$: hook({ intro: struck('marimba', cell, 4).velocity(.7), build: stack(struck('marimba', cell, 4), struck('marimba', shifting, 4).velocity(saw.range(0, .7).slow(4))), drop: stack(struck('marimba', cell, 4).gain(.9), struck('marimba', shifting, 3).gain(.8), flowing(struck('glockenspiel', cell, 6).gain(.18))), breakdown: stack(struck('marimba', shifting, 4).gain(.8), sung('flute', "<[4@8] [6@8] [3@8] [2@8]>", 4).gain(.45)), rise: struck('marimba', "0 2 4 7 0 2 4 7", 4).gain(.7),
+  second: stack(struck('marimba', cell, 4).gain(.85), struck('vibraphone', shifting, 4).gain(.7), flowing(struck('marimba', cell.iter(8), 5).gain(.4))), switchUp: stack(struck('marimba', shifting, 3).gain(1), struck('harp', cell, 4).gain(.5)), lull: struck('marimba', cell, 3).gain(.7), finale: stack(struck('marimba', cell, 4).gain(.9), struck('marimba', shifting, 3).gain(.8), struck('vibraphone', cell.iter(8), 4).gain(.4), flowing(struck('glockenspiel', cell, 6).gain(.18))) })
+$: pads({ 'second finale': bowedPad('cellosLong', voiced(harmony, fifths, 50)).velocity(.5), 'breakdown lull': bowedPad('violinsLong', voiced(harmony, ninth, 57)).velocity(.5), 'drop switchUp': sampled('organ', voiced(harmony, fifths, 52).struct("<[x ~ ~ ~] [~ ~ x ~]>"), .3).gain(.3) })
+$: softTransitions()

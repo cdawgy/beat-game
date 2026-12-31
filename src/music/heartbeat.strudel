@@ -1,0 +1,2 @@
+$: s('warDrumMuted').struct("[x x ~ ~]*2").gain("[1 .7 0 0]*2").lpf(420)
+$: s('sbd').struct("x ~ x ~").decay(.22).gain(.7)

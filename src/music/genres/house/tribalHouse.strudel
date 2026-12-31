@@ -1,0 +1,54 @@
+const harmony = chosen('harmony', ["<0 0 3 4>", "<0 0 0 4 0 0 5 4>", "<0 3 0 4>"])
+const beat = drummer(handKitOf('kickHouse', 'snareSoft', .9))
+
+const stomp = stack(beat('K... K... K... K...'), beat('.... U..y ..y. U...', '.... U... .y.. U.y.', '..y. U..y .... U..y'))
+const stampede = stack(beat('K... K... K... K...', 'K... K... K.k. K..k'), beat('.y.. U.y. ..Y. U..y', '..y. U..Y .y.. U.yy', '.y.y U... Y..y U.y.'))
+const parade = stack(beat('K..K ..K. U... ..K.', 'K..K ..K. U..y .K.K', 'K..K .K.. U... K.K.'), beat('A... .... A... ..A.', 'A... ..A. .... A...').velocity(.8))
+const circle = beat('V..v .vV. ..Vv .v..', '..v. V..v V.v. .vV.', 'V.v. ..Vv .v.. V.vv', '.vV. .v.. V..v ..V.', 'V..v ..v. .vV. v.v.')
+const frenzied = stack(beat('VvvW VvvW vvVv WvVv', 'VvWv vVvv WvVv vWVv', 'vvVv WvvV vvWv VvVv'), beat('q..Q ..q. Q..q .Q..', '..Q. q..Q .q.. Q.q.', 'Q..q .Q.. ..q. Q..Q', '.q.Q ..q. q.Q. ..q.', 'q.Q. .q.. Q..q ..Q.').velocity(.75))
+const logs = beat('n..N ..n. ..N. n...', '..n. N..n .n.. N.n.', 'N..n ..N. n..n ..N.').velocity(.8)
+const giants = beat('z... .... ..z. ....', 'z... ..z. .... z...', '.... z... z... ..z.').velocity(.8)
+const fills = [stack(beat('K... K... K... K...'), beat('.... U... U.UU UUUU')), beat('K... K... T.Yy TyTt'), beat('K..K ..K. YyYy VvVv'), beat('K... K... .... UUU.')]
+const tin = beat('..m. ..M. ..m. ..Mm', '..m. .mM. ..m. ..M.', '..M. ..m. m.M. ..m.')
+const rattle = beat('jjMj jjMj jjMj jmMj', 'jjMj jmMj jjMj jjMm', 'jmMj jjMj jjMm jjMj')
+
+const bassline = chosen('bass', [
+  "<[0 ~ ~ 0 ~ ~ 0 ~ ~ ~ 4 ~ 2 ~ ~ ~] [0 ~ ~ 0 ~ ~ 0 ~ 7 ~ 5 ~ 4 ~ ~ ~] [0 ~ ~ 0 ~ ~ 0 ~ ~ ~ 4 ~ 5 ~ 4 ~] [0 ~ ~ 0 ~ ~ 4 ~ 4 ~ 2 ~ 0 ~ ~ ~]>",
+  "<[0@2 ~ ~ ~ ~ 0 0 ~ ~ 4@2 ~ ~ 2 ~] [0@2 ~ ~ ~ ~ 0 0 4@2 ~ ~ 5 ~ 7 ~] [0@2 ~ ~ ~ ~ 0 0 ~ ~ 7@2 ~ ~ 4 ~]>",
+  "<[0 ~ 0 ~ ~ ~ 0 ~ 4 ~ ~ 4 ~ ~ 2 ~] [0 ~ 0 ~ ~ ~ 0 ~ 5 ~ ~ 4 ~ ~ 2 ~] [0 ~ 0 ~ ~ ~ 0 ~ 7 ~ ~ 7 ~ ~ 4 ~] [4 ~ 4 ~ ~ ~ 2 ~ 0 ~ ~ ~ 0 ~ ~ ~]>",
+])
+const huntBass = chosen('bass', [
+  "<[0 ~ 0 0 ~ ~ 7 ~ 0 ~ 0 ~ 4 ~ 5 ~] [0 ~ 0 0 ~ ~ 4 ~ 7 ~ 5 ~ 4 ~ 2 ~]>",
+  "<[0 0 ~ 0 ~ 0 ~ ~ 0 0 ~ 4 ~ 2 ~ ~] [0 0 ~ 0 ~ 0 ~ ~ 7 7 ~ 5 ~ 4 ~ ~] [0 0 ~ 0 ~ 0 ~ ~ 4 4 ~ 2 ~ 0 ~ ~]>",
+  "<[0 ~ ~ 0 ~ 0 ~ 0 7 ~ ~ 7 ~ 4 ~ ~] [0 ~ ~ 0 ~ 0 ~ 0 5 ~ 4 ~ 2 ~ 4 ~]>",
+])
+
+const chant = chosen('hook', [
+  "<[4 ~ 4 5 4 ~ 2 ~] [3 ~ 2 ~ 0 ~ ~ ~] [4 ~ 4 5 7 ~ 5 ~] [4 ~ 3 2 4 ~ ~ ~] [4 ~ 4 5 4 ~ 2 ~] [3 ~ 2 ~ 0 ~ 2 3] [5 ~ 5 7 5 ~ 3 ~] [4 ~ ~ 2 0 ~ ~ ~]>",
+  "<[0 ~ 0 ~ 2 ~ 3 2] [4 ~ ~ ~ 4 ~ ~ ~] [5 ~ 4 ~ 3 ~ 2 ~] [1 ~ -1 ~ 0 ~ ~ ~] [0 ~ 0 ~ 2 ~ 3 4] [7 ~ ~ ~ 7 ~ ~ ~] [5 ~ 7 5 4 ~ 3 ~] [4 ~ 6 ~ 7 ~ ~ ~]>",
+  "<[7 ~ 7 ~ 6 ~ 7 ~] [5 ~ 4 ~ ~ ~ 4 5] [7 ~ 7 ~ 8 ~ 6 ~] [7 ~ ~ ~ 4 ~ ~ ~] [7 ~ 7 ~ 9 ~ 8 7] [5 ~ 4 ~ ~ ~ 2 3] [4 ~ 5 ~ 4 ~ 3 2] [4 ~ ~ ~ 0 ~ ~ ~]>",
+])
+const jig = chosen('hook', [
+  "<[4 5 4 2 3 2 0 2] [4 ~ 7 ~ 4 ~ ~ ~] [4 5 4 2 3 2 0 -1] [0 ~ 4 ~ 0 ~ ~ ~]>",
+  "<[7 6 7 9 7 5 4 5] [4 2 3 4 2 ~ ~ ~] [7 6 7 9 10 9 7 6] [7 ~ ~ ~ 4 ~ ~ ~]>",
+  "<[0 4 0 4 2 4 2 4] [3 5 3 5 4 ~ ~ ~] [0 4 0 4 2 4 5 7] [6 ~ 8 ~ 7 ~ ~ ~]>",
+])
+const pipes = stack(chopped('ocarina', chant, 4), chopped('recorder', chant, 4).gain(.7))
+const strings = stack(struck('violinsPluck', chant, 4), struck('strumstick', chant, 3).gain(.9))
+const stabs = voiced(harmony, triad, 55).struct("<[~ ~ x ~ ~ x ~ ~] [~ ~ x ~ ~ ~ x ~] [~ x ~ ~ x ~ ~ x]>")
+
+$: drums({ 'drop finale': stack(withFills(byFury(stomp, stampede), fills), circle, everyOtherPhrase(logs)), second: stack(withFills(stampede, fills), circle, logs), breakdown: circle.velocity(.7), rise: shortRoll('darbuka', .5), switchUp: stack(withFills(parade, fills), logs),
+  frenzy: stack(withFills(stampede, fills), frenzied), rampage: stack(withFills(stampede, fills), frenzied, giants), gasp: roll('darbuka', .5), flourish: beat('U.U. U... U.U. U...', 'V..v .V.v ..V. ....', 'U... U..v ..V. ....', '..v. V..v .v.V vvVv'), breath: beat('V..v .V.v VvVv ....') })
+$: tops({ 'drop finale': byMotion(tin, rattle), second: stack(byMotion(tin, rattle), beat('..e. .E.. e..e ..E.').velocity(.7)), 'frenzy rampage': stack(rattle, beat('..O. ..O. ..O. ..O.').velocity(.6)), switchUp: beat('Z.jj Z.jj Z.jj ZjZj', 'Z.jj Zjj. Z.jj Z.jZ') })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subTone(bassOver(huntBass, harmony)), 'frenzy rampage': subDropped(bassOver(huntBass, harmony)), 'breakdown afterglow': subTone(bassOver("0@14 ~ ~", harmony)).gain(.5) })
+$: bass({ 'drop finale': pluckedCello(bassOver(bassline, harmony, 1)), 'second switchUp': stack(pluckedCello(bassOver(huntBass, harmony, 1)), roundBass(bassOver(huntBass, harmony, 1), 320).velocity(.6)), 'frenzy rampage': stack(pluckedCello(bassOver(huntBass, harmony, 1)), roundBass(bassOver(huntBass, harmony, 1), 560).velocity(.8)) })
+$: hook({ drop: stack(pipes, flowing(struck('strumstick', jig, 3).gain(.6))), breakdown: stack(sung('ocarina', chant, 4).gain(.8), struck('harp', jig, 3).gain(.5)), second: stack(strings, everyOtherPhrase(pipes.velocity(.7)), flowing(struck('marimba', jig, 4).gain(.5))), switchUp: struck('marimba', chant, 4), finale: stack(pipes, strings.velocity(.7)),
+  frenzy: stack(strings, pipes.velocity(.7), flowing(chopped('violinsShort', jig, 4).gain(.5))), rampage: stack(pipes, strings.velocity(.8), struck('strumstick', jig, 3).gain(.6), flowing(chopped('recorder', jig, 4).gain(.45))), gasp: struck('violinsPluck', "0*4", 4),
+  flourish: victory('strumstick', 'harp'), afterglow: stack(sung('flute', chant, 4).slow(2).gain(.6), playedOn('harp', arpeggio("0 2 1 3 2 4 3 1", "<0 5 3 4>", seventh, 4)).gain(.6)) })
+$: pads({ 'drop second finale': sampled('fmKeys', stabs, .6), 'frenzy rampage': stack(sampled('fmKeys', stabs, .6), chopped('violinsShort', harmony, 4).struct("<[~ ~ x ~ ~ x ~ ~] [~ ~ x ~ ~ ~ x ~] [~ x ~ ~ x ~ ~ x]>").gain(.4)), breakdown: bowedPad('cellosTremolo', voiced(harmony, fifths, 45)), afterglow: bowedPad('cellosLong', voiced("<0 5 3 4>", triad, 50)) })
+$: during('walk', stack(
+  walkUp({ kick: 'kickHouse', snare: 'snareSoft', clap: 'handClap', hint: chopped('ocarina', "<[4 ~ 4 5 4 ~ 2 ~] ~ [4 ~ 4 5 7 ~ 5 ~] ~>", 4) }),
+  circle.near(.2).gone(.7).orbit(1),
+  frenzied.near(.7).orbit(1),
+))
+$: softTransitions()

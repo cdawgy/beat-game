@@ -1,0 +1,41 @@
+const harmony = chosen('harmony', ["<0 0 0 6 0 0 6 0>", "<0 6 0 3 0 6 4 0>", "<2 2 6 6 0 0 3 4>"])
+const beat = drummer(handKitOf('kickDeep', 'snareSoft', .35))
+
+const rolling = beat('fy.y Fy.y fy.y Fy.y', 'fy.y Fy.y fy.y FY.Y')
+const bouncing = beat('f..y F..y f..y Fy.y', 'f..y Fy.y f..y F..y')
+const floor = beat('K..k u... K.kg u..u', 'K..g u.uk K..k u.g.')
+const heavy = beat('K.k. u.gg .kK. u.g.', 'K..k u.g. K.kg .kug')
+const fills = [beat('K... u... yy.y yy.y'), beat('K... u... YY.Y FF.F'), beat('K... yy.y YY.Y YY.Y'), beat('K... .... F..F F...')]
+const taps = beat('...w ...w ...w ...w', '...w ...w ...w w..w')
+const shakes = beat('e..E e..E e..E e..E', 'e..E e..E e..E eE.E')
+
+const bassline = chosen('bass', [
+  "<[[0 ~ ~ 0] [0 ~ ~ ~] [4 ~ ~ 4] [4 ~ ~ ~]] [[0 ~ ~ 0] [0 ~ ~ ~] [6 ~ ~ 6] [4 ~ ~ 2]]>",
+  "<[[0 0 0 ~] [7 ~ ~ ~] [0 ~ 0 0] [6 ~ ~ ~]] [[0 0 0 ~] [4 ~ ~ ~] [3 ~ ~ 2] [1 ~ ~ -1]]>",
+  "<[[0 ~ ~ 4] [7 ~ ~ 4] [0 ~ ~ 4] [7 ~ ~ 4]]>",
+])
+const deep = chosen('bass', [
+  "<[[0 ~ 0 0] [4 4 4 ~] [0 ~ 0 0] [7 7 7 ~]] [[0 ~ 0 0] [4 4 4 ~] [6 ~ 6 6] [4 4 4 ~]]>",
+  "<[[0 ~ ~ 0] [2 ~ ~ 2] [4 ~ ~ 4] [2 ~ ~ 2]] [[0 ~ ~ 0] [2 ~ ~ 2] [6 ~ ~ 6] [4 ~ ~ -1]]>",
+  "<[[0 ~ ~ ~] [0 ~ ~ 7] [6 ~ ~ ~] [4 ~ ~ 3]]>",
+])
+const jig = chosen('hook', [
+  "<[[4 ~ 0 0] [1 0 0 ~] [4 ~ 0 4] [6 4 2 ~]] [[4 ~ 0 0] [1 0 0 ~] [2 ~ 3 4] [3 1 -1 ~]] [[4 ~ 0 0] [1 0 0 ~] [4 ~ 0 4] [6 7 8 ~]] [[9 ~ 7 4] [6 4 1 ~] [2 ~ 0 0] [0 ~ ~ ~]]>",
+  "<[[7 8 9 ~] [7 ~ 4 4] [7 4 4 ~] [9 ~ 7 4]] [[6 7 8 ~] [6 ~ 3 3] [6 3 3 ~] [8 ~ 6 3]] [[7 8 9 ~] [7 ~ 4 4] [11 9 7 ~] [10 ~ 8 6]] [[9 7 4 ~] [6 ~ 4 1] [2 0 0 ~] [0 ~ ~ ~]]>",
+  "<[[0 ~ ~ 2] [4 ~ ~ 7] [6 ~ 4 2] [1 ~ ~ -1]] [[0 ~ ~ 2] [4 ~ ~ 7] [9 7 4 ~] [7 ~ ~ ~]]>",
+])
+const slow = chosen('hook', ["<[4@2 7@2] [6@2 4@2] [3@3 4] [0@4]>", "<[7@3 9] [8@4] [6@3 4] [7@4]>", "<[0@2 4@2] [3@2 6@2] [4@2 2@2] [1@4]>"])
+const harps = arpeggio("<[[0 ~ 1 2] [3 2 1 ~] [2 ~ 3 4] [5 4 3 ~]]>", harmony, triad, 4)
+const drone = voiced(harmony, fifths, 46)
+const strum = voiced(harmony, triad, 55).struct("<[[x ~ ~ x] [x ~ ~ x] [x ~ ~ x] [x ~ x x]]>")
+const low = (line) => sampled('cellosShort', bassOver(line, harmony, 1), .9)
+
+$: drums({ intro: rolling.velocity(.6), build: stack(beat('K... K... K... K...').velocity(.8), rolling, s('frameDrumSmall*32').gain(saw.range(.1, .45).slow(4))), 'drop finale': stack(withFills(byFury(floor, heavy), fills), byFury(rolling, bouncing)), second: stack(withFills(heavy, fills), rolling), breakdown: bouncing.velocity(.45),
+  rise: s('frameDrumSmall*32').gain(saw.range(.2, .65).slow(2)), switchUp: stack(withFills(beat('K... .... u... ....'), fills), bouncing), lull: beat('f... .... f... y..y').velocity(.6) })
+$: tops({ 'intro build': taps, 'drop finale': stack(byMotion(shakes, stack(shakes, taps))), second: byMotion(taps, shakes), 'breakdown lull': taps.velocity(.5), switchUp: beat('m..m m..m m..m mm.m') })
+$: sub({ 'drop finale second': subTone(bassOver("0@4 ~ 0@4 ~", harmony)).velocity(.55) })
+$: bass({ intro: low("0@8").velocity(.5), build: low("0*16").gain(saw.range(.3, .9).slow(4)), 'drop finale': low(bassline), second: stack(low(deep), doubleBass(bassOver(deep, harmony)).velocity(.55)), switchUp: pluckedCello(bassOver(deep, harmony, 1)), 'breakdown lull': low("0@8").velocity(.5) })
+$: hook({ intro: struck('harp', jig, 4).gain(.7), build: struck('strumstick', jig, 3).lpf(saw.range(1200, 8000).slow(4)), drop: stack(struck('violinsPluck', jig, 4), sung('recorder', jig, 4).gain(.6), flowing(struck('harp', slow, 5).gain(.4))), breakdown: stack(sung('recorder', slow, 4).gain(.8), playedOn('harp', harps).gain(.55)), rise: playedOn('harp', harps),
+  second: stack(sung('recorder', jig, 5).gain(.5), struck('strumstick', jig, 3).gain(1), flowing(sung('violinsLong', slow, 4).gain(.4))), switchUp: struck('psaltery', jig, 4).gain(.8), lull: sung('ocarina', slow, 4).gain(.55), finale: stack(struck('violinsPluck', jig, 4), sung('recorder', jig, 4).gain(.6), sung('violinsLong', slow, 4).gain(.45)) })
+$: pads({ 'drop finale': stack(sampled('strumstick', strum, .9).gain(.3), bowedPad('cellosLong', drone).gain(.35)), second: stack(sampled('strumstick', strum, .9).gain(.3), bowedPad('violinsLong', voiced(harmony, triad, 60)).gain(.3)), 'intro breakdown lull': bowedPad('cellosLong', drone).gain(.55), 'build switchUp': bowedPad('cellosTremolo', drone).gain(.55) })
+$: softTransitions()

@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 3 3>", "<0 0 6 6 3 3 4 4>", "<0 3 0 4 0 3 6 4>"])
+const beat = drummer(kitOf('kickDeep', 'snareDub', .55))
+
+const oneDrop = beat('k... .... S... ....', 'k... .... S... ..K.')
+const steppers = beat('K... .... S... K...', 'K..k .... S... k.K.')
+const fills = [beat('k... .... S... TtTt'), beat('k... ..S. S.g. SgSS'), beat('k... .... S... ..qQ'), beat('k... R.R. S.R. RRRR')]
+const skank = beat('..h. ..h. ..h. ..o.', '..h. .hh. ..h. ..o.')
+const shuffled = beat('hhHh hhHh hhHh hhOh', 'hhHh hhHh HhHh hhOh')
+const rims = beat('...r ..r. .... .r..', '...r ..r. ...r ....')
+
+const bassline = chosen('bass', [
+  "<[0@6 ~ ~ 2@2 4@4 ~ ~] [0@4 ~ ~ 7@2 4@2 2@2 ~ ~ ~ ~] [0@6 ~ ~ 2@2 4@4 ~ ~] [6@6 ~ ~ 4@4 ~ ~ 2 1]>",
+  "<[~ ~ 0@2 0@2 ~ ~ 4@3 ~ 3@3 ~] [~ ~ 0@2 0@2 ~ ~ 6@3 ~ 4@3 ~] [~ ~ 0@2 0@2 ~ ~ 4@3 ~ 3@3 ~] [~ ~ 2@2 ~ 1 0@4 ~ ~ -1@4]>",
+  "<[0 ~ 0 ~ 7@4 ~ ~ 6 ~ 4@3 ~] [0 ~ 0 ~ 7@4 ~ ~ 2 ~ 3@3 ~]>",
+])
+const deeper = chosen('bass', [
+  "<[0@3 0@3 4@2 ~ ~ 7@2 6@2 4@2] [0@3 0@3 2@2 ~ ~ 3@2 2@2 ~ ~]>",
+  "<[0@2 ~ 4 0@2 ~ 7 0@2 ~ 4 2@4] [0@2 ~ 4 0@2 ~ 6 4@4 2@4]>",
+  "<[0@8 4@3 3@3 2@2] [0@8 6@3 4@3 ~ ~]>",
+])
+const call = chosen('hook', [
+  "<[~ 4 ~ 4 7@4] [~ ~ 6 4 2@4] [~ 4 ~ 4 7 9 7@2] [6 4 ~ ~ ~ ~ ~ ~] [~ 4 ~ 4 7@4] [~ ~ 9 7 6@4] [~ 4 ~ 6 7 6 4@2] [2 0 ~ ~ ~ ~ ~ ~]>",
+  "<[7@2 ~ 7 ~ 9@3] [~ ~ 7@2 6@2 4@2] [7@2 ~ 7 ~ 11@3] [~ ~ 9@2 7@4] >",
+  "<[~ ~ 0 2 4@2 ~ 4] [3@2 ~ ~ ~ ~ ~ ~] [~ ~ 0 2 6@2 ~ 6] [4@2 ~ ~ ~ ~ ~ ~] >",
+])
+const skankedChords = voiced(harmony, seventh, 60).struct("[~ x]*4")
+
+$: drums({ intro: beat('.... .... R... ....').velocity(.8), build: stack(beat('k... k... k... k...').velocity(.8), roll('snareDub', .35)), 'drop finale': withFills(byFury(oneDrop, steppers), fills), breakdown: beat('.... .... S... ....', '.... .... .... ..R.').velocity(.6), rise: shortRoll('tomHigh', .5),
+  second: stack(withFills(byFury(steppers, steppers), fills), byFury(rims, stack(rims, beat('.... ..g. ...g ..g.')))), switchUp: withFills(beat('K... .... S... ....', 'K... ..K. S..k ....'), fills), lull: beat('k... .... R... ....').velocity(.6) })
+$: tops({ 'intro build': skank, drop: byMotion(skank, shuffled), 'second finale': stack(byMotion(shuffled, stack(shuffled, beat('..j. ..j. ..j. ..j.').velocity(.7))), beat('..e. ..e. ..e. ..ee').velocity(.5)), breakdown: skank.velocity(.6), switchUp: beat('h.hh h.hh h.hh h.oh'), lull: beat('..h. .... ..h. ....') })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), second: subTone(bassOver(deeper, harmony)), 'switchUp build': subTone(bassOver("0@6 ~ ~ 4@6 ~ ~", harmony)).velocity(.7), 'breakdown lull': subTone(bassOver("0@12 ~ ~ ~ ~", harmony)).velocity(.6) })
+$: bass({ 'intro': doubleBass(bassOver("0@6 ~ ~ 4@6 ~ ~", harmony)).velocity(.7), 'drop finale': doubleBass(bassOver(bassline, harmony)), second: stack(doubleBass(bassOver(deeper, harmony)), roundBass(bassOver(deeper, harmony, 1), 220).velocity(.4)), switchUp: pluckedCello(bassOver(bassline, harmony, 1)), 'build lull': doubleBass(bassOver("0@4 ~ ~ 0 ~ 4@4 ~ ~ 3 2", harmony)) })
+$: hook({ intro: struck('vibraphone', call, 4).delay(.4).delayfeedback(.4).gain(.6), build: struck('vibraphone', call, 4).lpf(saw.range(1000, 6000).slow(4)), drop: stack(struck('vibraphone', call, 4).delay(.3).delayfeedback(.35), flowing(sung('violinsShort', call, 3).late(.25).gain(.3))), breakdown: stack(sung('flute', call, 4).gain(.55), playedOn('vibraphone', arpeggio("0 2 1 3", harmony, seventh, 4), 4).gain(.4)), rise: struck('vibraphone', "0 2 4 6", 4),
+  second: stack(sung('violinsLong', call, 4).gain(.55), struck('vibraphone', call, 5).gain(.6), flowing(playedOn('marimba', arpeggio("0 1 2 3 4 3 2 1", harmony, seventh, 4), 4).gain(.4))), switchUp: sung('flute', call, 4).delay(.4).delayfeedback(.45).gain(.6), lull: struck('vibraphone', "<[0@8] [4@8] [2@8] [6@8]>", 4), finale: stack(struck('vibraphone', call, 4), sung('violinsLong', call, 4).gain(.45)) })
+$: pads({ 'drop second finale': sampled('organ', skankedChords, .35).gain(.42), 'intro breakdown lull': bowedPad('violinsLong', voiced(harmony, seventh, 60)).gain(.55), build: sampled('organ', skankedChords, .3).lpf(1200).gain(.4), switchUp: sampled('fmKeys', voiced(harmony, ninth, 58), 1).gain(.6) })
+$: softTransitions()

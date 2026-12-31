@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 3 4 3>", "<3 4>", "<0 0 3 4 0 0 4 3>"])
+const beat = drummer({ ...handKitOf('kickHouse', 'snareSoft', .6), 1: { s: 'sideStick', gain: .7 } })
+
+const cavacha = stack(beat('K... K... K... K...'), beat('1..1 ..1. ..1. 1...'), beat('.gS. .gS. .gS. .gS.', '.gS. .gS. .gS. .gSg', '.gS. .gS. .gS. .gS.', '.gS. .gS. .gSg S.SS'))
+const fever = stack(beat('K... K... K... K...', 'K... K... K... Kk..'), beat('1..1 ..1. ..1. 1...'), beat('.gSg .gS. .gSg .gS.', '.gSg .gSg .gS. SgSg', '.gSg .gS. .gSg .gS.', '.gSg .gS. ggSg SSSS'), beat('.... u... .... u...').velocity(.6))
+const fills = [beat('K... SSSS .SSS SSSS'), beat('K..1 ..1. BBbb BBBB'), beat('K.K. K.K. SSSS SSSS'), beat('K... .... S.sS sSSS')]
+const sizzle = beat('h.Oh h.hh h.Oh h.hh')
+const jingle = beat('mm.M mm.M mm.M mm.M')
+
+const run = chosen('bass', [
+  "<[0 ~ 4 7 ~ 4 ~ 0 ~ 4 7 ~ 9 7 4 ~] [0 ~ 4 7 ~ 4 ~ 0 ~ 2 4 ~ 5 4 2 ~]>",
+  "<[0 0 ~ 4 ~ ~ 2 4 ~ 0 ~ 4 ~ 7 ~ 4] [0 0 ~ 4 ~ ~ 2 4 ~ 7 ~ 8 ~ 7 ~ 4]>",
+  "<[7 ~ ~ 4 2 ~ 0 ~ 7 ~ ~ 4 2 ~ 4 ~] [7 ~ ~ 4 2 ~ 0 ~ -3 ~ ~ -1 0 ~ 2 ~]>",
+])
+const sprint = chosen('bass', ["<[0 4 ~ 7 0 4 ~ 7 2 4 ~ 7 4 2 0 -1] [0 4 ~ 7 0 4 ~ 7 9 7 ~ 4 7 4 2 1]>", "<[0 ~ 0 4 ~ 4 7 ~ 7 4 ~ 4 2 ~ 2 1] [3 ~ 3 4 ~ 4 7 ~ 7 8 ~ 7 4 ~ 2 0]>"])
+
+const solo = chosen('hook', [
+  "<[7 4 9 4 7 4 9 4 8 4 9 4 7 4 2 4] [6 3 8 3 6 3 8 3 7 3 8 3 6 3 1 3] [7 4 9 4 7 4 9 4 8 4 9 4 7 4 2 4] [9 ~ 8 7 ~ 4 ~ 2 4 ~ 7 ~ 4 ~ ~ ~]>",
+  "<[4 7 ~ 9 7 ~ 4 7 ~ 9 7 ~ 4 2 4 ~] [4 8 ~ 9 8 ~ 4 8 ~ 9 8 ~ 6 4 6 ~]>",
+  "<[9 9 7 ~ 9 9 7 ~ 4 7 9 7 4 ~ ~ ~] [8 8 6 ~ 8 8 6 ~ 3 6 8 6 3 ~ ~ ~]>",
+])
+const holler = chosen('hook', ["<~ [~@4 7 7 ~ 9] ~ [~@4 9 9 7 ~]>", "<~ [~@3 4 ~ 4 7 ~] ~ [~ ~ 9 ~ 7 ~ 4 7]>"])
+const chords = voiced(harmony, triad, 57)
+const answerGuitar = chosen('hook', ["<[~ 4 ~ 4 2 ~ 4 2 ~ 4 ~ 4 2 ~ 0 2]>", "<[0 ~ 2 4 ~ 2 0 ~ 0 ~ 2 4 ~ 7 4 2]>"])
+const second = sampled('strumstick', rooted(answerGuitar, 3), .5)
+
+$: drums({ intro: beat('1..1 ..1. ..1. 1...', '.gS. .gS. .gS. .gS.'), build: stack(beat('K... K... K... K...'), roll('snareSoft', .4)), drop: withFills(byFury(cavacha, fever), fills), 'breakdown lull': beat('1..1 ..1. ..1. 1...').velocity(.8),
+  rise: shortRoll('snareSoft', .5), second: withFills(fever, fills), switchUp: withFills(stack(beat('K... K... K... K...'), beat('.S.. S..S .S.. S.S.'), beat('b.bB .bB. b.bB .Bbb').velocity(.6)), fills), finale: withFills(fever, fills) })
+$: tops({ 'intro build': sizzle.velocity(.7), 'drop finale': byMotion(sizzle, stack(sizzle, jingle)), second: stack(sizzle, jingle), switchUp: jingle, breakdown: sizzle.velocity(.4) })
+$: bass({ 'drop finale': uprightBass(bassOver(run, harmony, 1)), 'second switchUp': uprightBass(bassOver(sprint, harmony, 1)), 'build lull': uprightBass(bassOver("0 ~ 4 ~ 7 ~ 4 ~", harmony, 1)) })
+$: sub({ 'drop finale': subTone(bassOver("0 ~ ~ ~", harmony)).gain(.35), 'second switchUp': subTone(bassOver("0 ~ 4 ~", harmony)).gain(.35) })
+$: hook({ 'intro build': struck('strumstick', solo.slow(2), 3).gain(.6), drop: stack(struck('strumstick', solo, 3), flowing(sung('choir', holler, 3).vowel("e").gain(.65))),
+  breakdown: stack(struck('harp', solo.slow(2), 3).gain(.7), sung('choir', holler, 3).vowel("a").gain(.55)), second: stack(struck('strumstick', solo, 3), struck('vibraphone', holler, 4).gain(.6), flowing(chopped('saxophone', holler, 3).gain(.7))),
+  switchUp: stack(struck('strumstick', holler, 3), struck('marimba', solo, 3).gain(.6)), lull: struck('harp', solo, 3).gain(.45), finale: stack(struck('strumstick', solo, 3), struck('marimba', solo, 4).gain(.35), chopped('saxophone', holler, 3), sung('choir', holler, 3).vowel("a").gain(.55)) })
+$: pads({ 'intro breakdown lull': second.gain(.35), 'build drop finale': second.gain(.45), 'second switchUp': stack(sampled('strumstick', rooted(answerGuitar.rev(), 3), .5).gain(.45), bowedPad('organ', chords).velocity(.25)) })
+$: transitions()

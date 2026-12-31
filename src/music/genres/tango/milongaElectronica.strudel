@@ -1,0 +1,37 @@
+const harmony = chosen('harmony', ["<0 4 4 0>", "<0 0 4 4 3 0 4 0>", "<3 0 4 0>"])
+const beat = drummer(handKitOf('kickHouse', 'snarePop', .8))
+
+const habanera = stack(beat('K..K K.K. K..K K.K.'), beat('.... p... .... p...', '.... p... .... p..p', '.... p... ...g p...'))
+const candombe = stack(beat('K..K K.K. K..K K.K.', 'K..K K.K. K..K KKK.'), beat('..g. s..g ..g. s.g.', '.g.. s..g .g.. s.gg'), beat('...r ..r. ...r ..r.').velocity(.6))
+const fills = [beat('K..K K.K. SSSS S.S.'), beat('K..K K.K. p.pp pppp'), beat('K... K... S..S ..S.'), beat('K..K K.K. .... SSSS')]
+const woods = beat('..w. w.w. ..w. w.w.', '..w. w.w. ..ww w.ww')
+const scrape = beat('j.jJ j.J. j.jJ j.J.', 'j.jJ j.J. jjjJ jjJ.')
+
+const bassline = chosen('bass', [
+  "<[0@3 4 7@2 4@2 0@3 4 7@2 4@2] [0@3 4 6@2 4@2 0@3 2 4@2 -1@2]>",
+  "<[0@3 0 4@2 2@2 0@3 0 4@2 5@2] [0@3 0 4@2 2@2 4@3 2 0@2 -1@2]>",
+  "<[0@3 7 ~@2 4@2 -3@3 4 ~@2 0@2] [0@3 7 ~@2 4@2 2@3 4 ~@2 6@2]>",
+])
+const walking = chosen('bass', [
+  "<[0 ~ ~ 0 4 ~ 4 ~ 2 ~ ~ 2 4 ~ 6 ~] [7 ~ ~ 7 4 ~ 4 ~ 2 ~ ~ 2 0 ~ -1 ~]>",
+  "<[0@4 2@4 4@4 5@4] [4@4 2@4 0@4 -1@4]>",
+  "<[0 ~ 0 4 ~ ~ 7 ~ 0 ~ 0 4 ~ ~ 6 ~] [0 ~ 0 3 ~ ~ 5 ~ 4 ~ 4 2 ~ ~ -1 ~]>",
+])
+
+const skipping = chosen('hook', [
+  "<[4 4 ~ 2 4 ~ 7 ~ 6 6 ~ 4 2 ~ ~ ~] [1 1 ~ 4 6 ~ 8 ~ 7 ~ ~ 6 4 ~ ~ ~] [4 4 ~ 2 4 ~ 7 ~ 9 9 ~ 7 5 ~ ~ ~] [8 ~ 6 4 6 ~ 8 ~ 7@4 ~@4]>",
+  "<[7 ~ ~ 7 8 ~ 7 ~ 4 ~ ~ 4 5 ~ 4 ~] [6 ~ ~ 6 7 ~ 6 ~ 4@4 ~@4] [7 ~ ~ 7 9 ~ 7 ~ 5 ~ ~ 5 7 ~ 5 ~] [4 ~ 6 ~ 8 ~ 6 ~ 7@4 ~@4]>",
+  "<[0 2 4 7 ~ 7 6 4 0 2 4 7 ~ ~ ~ ~] [1 4 6 8 ~ 8 6 4 2 ~ 4 ~ 0 ~ ~ ~] [3 5 7 10 ~ 10 9 7 4 6 7 11 ~ ~ ~ ~] [8 6 4 1 ~ 4 6 8 7 ~ ~ ~ ~ ~ ~ ~]>",
+])
+const whips = chosen('hook', ["<~ [~@12 7 ~ 4 0]>", "<~ [~@8 4 5 6 7 ~@4]>", "<[~@12 11 9 7 ~] ~>"])
+const chordsNow = voiced(harmony, triad, 57)
+const skip = chordsNow.struct("<[~ ~ x x ~ ~ x ~]*2 [~ ~ x ~ x ~ x ~]*2>")
+
+$: drums({ intro: beat('K..K K.K. .... ....', 'K..K K.K. K..K K.K.'), build: stack(beat('K..K K.K. K..K K.K.').velocity(.8), roll('clapWide', .4)), 'drop finale': withFills(byFury(habanera, candombe), fills), second: withFills(candombe, fills), breakdown: beat('...r ..r. .... r.r.'), rise: shortRoll('snareSoft', .5), switchUp: withFills(beat('K... ..K. K... ..K.'), fills), lull: woods.velocity(.6) })
+$: tops({ 'intro build': woods, 'drop finale': byMotion(woods, scrape), second: stack(byMotion(woods, scrape), beat('..o. ..o. ..o. ..o.')), switchUp: scrape, breakdown: woods.velocity(.6) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subTone(bassOver(walking, harmony)), 'breakdown lull': subTone(bassOver("0@3 0 4@4 ~@8", harmony)).gain(.5) })
+$: bass({ 'intro build': doubleBass(bassOver(bassline, harmony)).velocity(.8), 'drop finale': stack(doubleBass(bassOver(bassline, harmony)), roundBass(bassOver(bassline, harmony, 1), 340).velocity(.6)), second: stack(doubleBass(bassOver(walking, harmony)), roundBass(bassOver(walking, harmony, 1), 420).velocity(.55)), switchUp: pluckedCello(bassOver(walking, harmony, 1)), lull: pluckedCello(bassOver(bassline, harmony, 1)).velocity(.6) })
+$: hook({ intro: struck('strumstick', skipping, 3).lpf(2200), build: struck('piano', skipping, 4).lpf(saw.range(1100, 7000).slow(4)), drop: stack(chopped('violinsShort', skipping, 4).gain(.85), struck('piano', skipping, 4).gain(.5), flowing(struck('harp', whips, 4).gain(.6))), breakdown: stack(struck('piano', skipping, 4), sung('violinsLong', "<4@16 6@16 7@16 4@16>", 3).slow(1).gain(.4)), rise: struck('piano', whips, 4),
+  second: stack(struck('piano', skipping, 4), struck('strumstick', skipping, 3).gain(.7), flowing(chopped('violinsShort', skipping, 5).gain(.45))), switchUp: struck('marimba', skipping, 4), lull: struck('harp', skipping, 4), finale: stack(chopped('violinsShort', skipping, 4), struck('piano', skipping, 5).gain(.5), flowing(struck('harp', whips, 4).gain(.6))) })
+$: pads({ 'drop finale': sampled('piano', skip, .5).gain(.8), second: sampled('fmKeys', skip, .6), 'breakdown lull': bowedPad('violinsLong', voiced(harmony, triad, 60)).gain(.5), 'build switchUp': sampled('strumstick', skip, .5).gain(.6) })
+$: softTransitions()

@@ -1,0 +1,37 @@
+const harmony = chosen('harmony', ["<0 3 6 2>", "<0 0 3 3 5 5 4 4>", "<5 6 4 0>"])
+const beat = drummer(kitOf('kickGarage', 'snareSoft', .6))
+
+const floor = stack(beat('K... K... K... K...'), beat('.... S... .... S...', '.... S... .... S..g'))
+const lift = stack(beat('K... K... K... K...'), beat('.... S... .... S...', '.... S..g .g.. S.gg'), beat('.... p... .... p...').velocity(.6))
+const fills = [stack(beat('K... K... K... K...'), beat('.... S... S.SS SSSS')), beat('K... K... T.T. tTtT'), stack(beat('K... K... K... K...'), beat('.... S... .... SSSS')), beat('K... K... S.S. S...')]
+const openHat = beat('h.O. h.Oh h.O. h.Oh')
+const shimmer = beat('mmOm mmOm mmOm mmOM', 'mmOm mmOM mmOm mMOm')
+
+const bassline = chosen('bass', [
+  "<[0 ~ 7 ~ ~ 6 7 ~ 0 ~ 7 ~ 4 ~ 6 ~] [0 ~ 7 ~ ~ 6 7 ~ 0 ~ 2 ~ 3 4 ~ ~]>",
+  "<[0@3 0 ~ ~ 7 ~ 4@2 ~ 6 7 ~ 4 ~] [0@3 0 ~ ~ 7 ~ 2@2 ~ 3 4 ~ 6 ~]>",
+  "<[0 ~ 0 7 ~ 0 7 ~ 4 ~ 4 7 ~ 4 6 ~] [0 ~ 0 7 ~ 0 7 ~ 2 ~ 3 ~ 4 ~ 6 7]>",
+])
+const soaring = chosen('bass', ["<[0 7 ~ 6 ~ 4 ~ 7 0 7 ~ 4 ~ 3 2 ~] [0 7 ~ 6 ~ 4 ~ 7 0 ~ 2 3 4 6 7 ~]>", "<[0@2 7@2 ~ 0 4@2 ~ 0 7@2 6@2 4@2] [0@2 7@2 ~ 0 4@2 ~ 0 2@2 3@2 4@2]>"])
+
+const strings = chosen('hook', [
+  "<[4@2 7@2 ~ 6 7@2] [9@6 ~@2] [8@2 7@2 ~ 5 7@2] [4@6 ~@2] [4@2 7@2 ~ 6 7@2] [9@4 11@4] [10@2 9 8 ~ 7 8 ~] [7@6 ~@2]>",
+  "<[~ 9 ~ 9 8 7 ~ 4] [6@3 7 ~@4] [~ 8 ~ 8 7 6 ~ 3] [4@3 6 ~@4] [~ 7 ~ 7 6 5 ~ 2] [3@3 5 ~@4] [4 ~ 6 ~ 7 ~ 9 ~] [11@5 ~@3]>",
+  "<[7 ~ 9 7 ~ 4 ~ ~] [2 ~ 4 2 ~ 0 ~ ~] [7 ~ 9 7 ~ 11 ~ ~] [9@3 7 9@4]>",
+])
+const flicks = chosen('hook', ["<~ [~ ~ ~ ~ 7 9 11 14] ~ [~ ~ ~ ~ 14 11 9 7]>", "<~ [~ ~ ~ ~ ~ 11 9 11] ~ [~ ~ 7 8 9 ~ 11 ~]>"])
+const comp = voiced(harmony, seventh, 57).struct("<[~ ~ x ~ x ~ x ~ ~ ~ x ~ x ~ ~ ~] [x ~ ~ x ~ ~ x ~ ~ x ~ x ~ ~ x ~]>")
+const punch = voiced(harmony, triad, 60).struct("<~ ~ ~ [~ ~ ~ ~ ~ ~ x ~ ~ ~ ~ ~ x ~ ~ ~]>")
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), roll('snareSoft', .45)), drop: withFills(byFury(floor, lift), fills), 'breakdown lull': beat('.... p... .... p...').velocity(.6),
+  rise: shortRoll('snareSoft', .45), second: withFills(lift, fills), switchUp: withFills(stack(beat('K... K... K... K...'), beat('.... S.g. ..g. S...', '.... S.g. ..g. SgSg')), fills), finale: withFills(lift, fills) })
+$: tops({ 'intro build': openHat, 'drop finale': byMotion(openHat, shimmer), second: stack(byMotion(openHat, shimmer), secondHalf(beat('..q. ..q. ..Q. .qQ.')).velocity(.6)), switchUp: shimmer })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.55), 'second switchUp': subTone(bassOver(soaring, harmony)).gain(.55), breakdown: subTone(bassOver("0@12 ~@4", harmony)).gain(.45) })
+$: bass({ 'drop finale': uprightBass(bassOver(bassline, harmony, 1)), second: stack(uprightBass(bassOver(soaring, harmony, 1)), roundBass(bassOver(soaring, harmony, 1), 360).velocity(.5)), switchUp: uprightBass(bassOver("0 ~ 7 ~ 0 ~ 7 ~ 0 ~ 7 ~ 0 6 7 ~", harmony, 1)) })
+$: hook({ 'intro build': sung('violinsLong', strings, 4).gain(.6).lpf(2600), drop: stack(sung('violinsLong', strings, 4), struck('violinsPluck', strings, 4).gain(.7), flowing(chopped('violinsShort', flicks, 4))),
+  breakdown: stack(struck('piano', strings, 3).gain(.8), sung('flute', strings, 5).gain(.45)), second: stack(chopped('violinsShort', strings, 4), sung('violinsLong', strings, 4).gain(.6), flowing(struck('piano', flicks, 3).gain(.7)), everyOtherPhrase(chopped('trumpetsShort', flicks, 3).gain(.5))),
+  switchUp: stack(struck('piano', flicks, 3), chopped('violinsShort', flicks, 4).late(1).gain(.8)), lull: struck('piano', strings, 3).gain(.6), finale: stack(sung('violinsLong', strings, 4), chopped('violinsShort', strings, 4).gain(.8), struck('piano', strings, 3).gain(.5)) })
+$: pads({ 'drop finale': stack(sampled('piano', comp, .5).gain(.65), sampled('strumstick', comp, .35).gain(.35)), second: stack(sampled('piano', comp, .5).gain(.55), sampled('trumpetsShort', punch, .7).gain(.4)),
+  'intro breakdown lull': bowedPad('cellosLong', voiced(harmony, seventh, 52)), 'build switchUp': sampled('strumstick', comp, .4).gain(.55) })
+$: effects({ 'drop finale': oneAndDone(s('bellTree').gain(.25), 8), lull: s('windChimes').gain(.3) })
+$: transitions()

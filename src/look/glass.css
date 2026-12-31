@@ -1,0 +1,101 @@
+.glass, .m-entry, .m-button, .m-back {
+  --lead-colour: var(--lead);
+  --lead-width: 4px;
+  --lead-reach: 0px;
+  --pane: var(--night);
+  --glow: 0;
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+:is(.glass, .m-entry, .m-button, .m-back)::before, :is(.glass, .m-entry, .m-button, .m-back)::after {
+  content: '';
+  position: absolute;
+  clip-path: var(--shape);
+  pointer-events: none;
+}
+:is(.glass, .m-entry, .m-button, .m-back)::before { inset: calc(var(--lead-reach) * -1); z-index: -2; background: var(--lead-colour); }
+:is(.glass, .m-entry, .m-button, .m-back)::after { inset: var(--lead-width); z-index: -1; background: var(--pane); filter: brightness(calc(1 + var(--pulse, 0) * var(--glow))); }
+
+.glass-hex { --shape: var(--hex); }
+.glass-cut {
+  --cut: 1.1rem;
+  --shape: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 calc(100% - var(--cut)), 0 var(--cut));
+}
+.glass-arch {
+  --rise: 6.4rem;
+  --shape: polygon(50% 0, 82% calc(var(--rise) * 0.32), 100% var(--rise), 100% 100%, 0 100%, 0 var(--rise), 18% calc(var(--rise) * 0.32));
+}
+.glass-slant {
+  --cut: 0.7rem;
+  --shape: polygon(var(--cut) 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+}
+.glass-ribbon, .m-entry {
+  --cut: 1rem;
+  --shape: polygon(0 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, 0 100%, var(--cut) 50%);
+}
+.glass-pointer, .m-back {
+  --cut: 1rem;
+  --shape: polygon(var(--cut) 0, 100% 0, 100% 100%, var(--cut) 100%, 0 50%);
+}
+.glass-long, .m-button {
+  --cut: 1rem;
+  --shape: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%, calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%);
+}
+
+.window {
+  display: block;
+  clip-path: var(--shape);
+  background:
+    radial-gradient(circle at 50% 58%, #ffffff59, #fff0 46%),
+    conic-gradient(from 0deg at 50% 62%,
+      color-mix(in srgb, var(--glass) 60%, #fff) 0 26deg,
+      var(--glass) 26deg 62deg,
+      color-mix(in srgb, var(--glass) 70%, #1a0c30) 62deg 104deg,
+      color-mix(in srgb, var(--glass) 45%, #1a0c30) 104deg 180deg,
+      color-mix(in srgb, var(--glass) 60%, #1a0c30) 180deg 252deg,
+      var(--glass) 252deg 296deg,
+      color-mix(in srgb, var(--glass) 75%, #fff) 296deg 332deg,
+      color-mix(in srgb, var(--glass) 85%, #1a0c30) 332deg);
+  filter: brightness(calc(1 + var(--pulse, 0) * 0.16));
+}
+.window.unlit { --glass: #4a3580; }
+.window.golden { --glass: #d9921f; }
+
+.m-button, .m-back, .action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 2.9rem;
+  max-width: 100%;
+  padding: 0.4rem 1.9rem;
+  font: 700 1.125rem/1.15 var(--words);
+  cursor: pointer;
+}
+.m-button, .m-back, .action.quiet { --pane: var(--lit-violet); }
+.m-back { padding: 0.4rem 1.2rem 0.4rem 1.7rem; }
+.action { --pane: var(--lit-amber); --glow: 0.16; min-height: 3.6rem; padding: 0.5rem 2.8rem; color: var(--ink); font: 700 1.7rem/1 var(--lettering); }
+.action.quiet { --glow: 0; color: var(--cream); }
+:is(.m-button, .m-back, .m-entry, .action):hover { --lead-colour: var(--dim); }
+:is(.glass, .m-entry, .m-button, .m-back):focus-visible { --lead-colour: var(--cream); --lead-reach: 3px; outline: 3px solid transparent; outline-offset: 3px; }
+
+.facets { display: flex; gap: 4px; width: 100%; padding-inline: 0.2rem; }
+.facets i { position: relative; flex: 1; height: 0.7rem; background: var(--unlit); transform: var(--slash); overflow: hidden; }
+.facets .filled { background: var(--facet-colour, var(--glass)); }
+.facets .gained { background: #fff; box-shadow: 0 0 12px #fffc; overflow: visible; }
+
+.leaded { position: relative; overflow: hidden; background: var(--night); }
+.leaded::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(114deg, var(--lead) 0 3px, #0000 3px 3.2rem); }
+
+kbd { display: inline-block; padding: 0.05rem 0.55rem; background: #0e081899; color: var(--dim); font: 700 0.875rem/1.4 var(--words); clip-path: polygon(0.35rem 0, 100% 0, calc(100% - 0.35rem) 100%, 0 100%); }
+.action kbd { background: #3a160533; color: inherit; }
+.spoken { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rune, .m-rune { font-family: var(--runic); font-weight: 400; line-height: 1; }
+
+.still :is(#display, .screen, .menus) *, .still :is(#display, .screen, .menus) *::before, .still :is(#display, .screen, .menus) *::after { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  :is(#display, .screen, .menus) *, :is(#display, .screen, .menus) *::before, :is(#display, .screen, .menus) *::after { animation: none !important; transition: none !important; }
+}

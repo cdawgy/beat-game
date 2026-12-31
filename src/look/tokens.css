@@ -1,0 +1,38 @@
+:root {
+  --lead: #0e0818;
+  --night: #1d1330;
+  --unlit: #3a2b55;
+  --cream: #fff3d6;
+  --dim: #c9b8ea;
+  --amber-light: #ffdf8a;
+  --amber: #ffc84a;
+  --amber-deep: #ee9a2c;
+  --ink: #3a1605;
+  --ruby-text: #ffb3b8;
+  --better: #8dff9e;
+
+  --lettering: 'Grenze Gotisch', 'Palatino Linotype', Georgia, serif;
+  --words: 'Alegreya Sans', 'Trebuchet MS', system-ui, sans-serif;
+  --runic: 'Noto Sans Runic', 'Segoe UI Historic', sans-serif;
+
+  --lit-amber: linear-gradient(105deg, var(--amber-light) 0 28%, var(--amber) 28% 64%, var(--amber-deep) 64%);
+  --lit-violet: linear-gradient(105deg, #4b2f80 0 24%, #3b2466 24% 62%, #2c1b50 62%);
+  --lit-ruby: linear-gradient(105deg, #a8264a 0 24%, #8c1838 24% 62%, #661434 62%);
+
+  --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  --slash: skewX(-24deg);
+
+  color: var(--cream);
+  background: #0b0616;
+  font: 500 clamp(100%, min(0.99vw, 1.76vh), 125%)/1.4 var(--words);
+  font-variant-numeric: lining-nums;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+body { font-size: 1.0625rem; --pulse: calc(var(--beat, 0) * var(--flash, 1)); }
+.still body { font-size: 1.0625rem; --pulse: 0; }
+
+.glazed { --glass: oklch(from var(--item-colour) calc(l * 0.72) min(c * 1.5, 0.17) h); }
+@supports not (color: oklch(from red l c h)) {
+  .glazed { --glass: color-mix(in srgb, var(--item-colour) 72%, var(--night)); }
+}

@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 0 0>", "<0 0 6 6>", "<0 0 3 3 0 0 6 6>"])
+const beat = drummer(handKitOf('kickDeep', 'snareGhost', .15))
+
+const thunder = stack(beat('k... .... K... ....'), beat('f... .... A... ....'), beat('.... .... S... ....'))
+const funde = beat('.... q... .... q...')
+const repeater = beat('..B. ..bb .b.. B.b.', '..B. .B.. ..bb .bBb', '.bB. ..b. B..b ..B.', '..bB b.B. .bb. BbBb')
+const gathered = stack(thunder, funde)
+const fervent = stack(beat('k... ..k. K... ....'), beat('f... ..A. A... ..y.'), beat('.... .... S... ....'), beat('.... q..q .... q.qq'))
+const fills = [stack(thunder, beat('.... BBBB .... BBBB')), stack(thunder, beat('..Y. Y..Y ..Y. YYYY')), stack(beat('k... .... K... k.k.'), beat('f.f. f... A... ffff')), stack(thunder, beat('qqQ. qqQ. BbBb BbBB'))]
+const seed = beat('j.J. j.J. j.J. j.JJ')
+const handsHigh = beat('.... u... .... u...', '.... u... .... u.u.').velocity(.5)
+
+const bassline = chosen('bass', [
+  "<[0@6 ~@2 -3@4 ~@4] [0@6 ~@2 2@4 ~@4]>",
+  "<[0@2 ~@2 0@2 ~@2 4@6 ~@2] [~@8 3@2 2@2 0@4]>",
+  "<[~@4 0@4 ~@4 -1@4] [~@4 0@4 2@4 3@4]>",
+])
+const groundswell = chosen('bass', ["<[0@3 0 2@4 0@3 0 -3@4] [0@3 0 4@4 3@4 2@4]>", "<[0@4 7@4 6@4 4@4] [2@4 3@4 4@8]>"])
+
+const psalm = chosen('hook', [
+  "<[0@4 0@2 2@2] [4@6 2@2] [3@4 2@4] [0@6 ~@2] [4@4 4@2 6@2] [7@6 6@2] [4@4 2@2 3@2] [0@6 ~@2]>",
+  "<[7@3 7 6@4] [4@6 ~@2] [7@3 7 8@4] [6@3 4 ~@4]>",
+  "<[4@2 3@2 2@2 0@2] [2@6 ~@2] [4@2 3@2 2@2 3@2] [4@6 ~@2]>",
+])
+const echoed = chosen('hook', ["<~ [~@4 7@2 4@2] ~ [~@4 9@2 7@2]>", "<~ [~ ~ 11 ~ 9 7 ~ ~] ~ [~ ~ 7 ~ 6 4 ~ ~]>"])
+const chords = voiced(harmony, triad, 56)
+
+$: drums({ intro: thunder, build: stack(gathered, roll('frameDrumSmall', .45)), drop: withFills(byFury(stack(gathered, repeater.velocity(.55)), stack(fervent, repeater.velocity(.7))), fills), 'breakdown lull': stack(beat('f... .... A... ....'), repeater.velocity(.35)),
+  rise: shortRoll('frameDrumSmall', .45), second: withFills(stack(fervent, repeater.velocity(.75)), fills), switchUp: stack(thunder, repeater, beat('n..N ..n. n..N .n.N').velocity(.7)), finale: stack(withFills(stack(fervent, repeater.velocity(.75)), fills), handsHigh) })
+$: tops({ 'intro build': seed, 'drop finale': byMotion(seed, stack(seed, handsHigh)), second: stack(seed, handsHigh, byMotion(silence, beat('.ee. .ee. .ee. .eeE').velocity(.6))), switchUp: beat('Z..Z ..Z. Z..Z .Z.Z'), breakdown: seed.velocity(.5) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.65), 'second switchUp': subTone(bassOver(groundswell, harmony)).gain(.65), 'intro breakdown': subTone(bassOver("0@16", harmony)).gain(.35) })
+$: bass({ 'drop finale': uprightBass(bassOver(bassline, harmony, 1)), 'second switchUp': uprightBass(bassOver(groundswell, harmony, 1)) })
+$: hook({ 'intro build': sung('flute', psalm, 4).gain(.5), drop: stack(sung('choir', psalm, 3).vowel("<o a>"), flowing(struck('psaltery', echoed, 4).gain(.6))), breakdown: stack(sung('flute', psalm, 4).gain(.7), struck('harp', echoed, 4)),
+  second: stack(sung('choir', psalm, 3).vowel("a"), sung('flute', psalm, 4).gain(.8), flowing(struck('harp', echoed, 4))), switchUp: stack(chopped('choir', echoed, 3).vowel("o"), struck('danTranh', echoed, 4).late(1)), lull: struck('harp', psalm, 4).gain(.7), finale: stack(sung('choir', psalm, 3).vowel("<a e>"), sung('flute', psalm, 4), struck('psaltery', echoed, 4)) })
+$: pads({ 'intro breakdown lull': bowedPad('cellosLong', voiced(harmony, fifths, 45)).gain(.45), 'build drop': skanked('strumstick', chords, .4).gain(.3), 'second finale': stack(skanked('strumstick', chords, .4).gain(.35), bowedPad('violinsLong', voiced(harmony, triad, 62)).gain(.25)), switchUp: bowedPad('cellosLong', voiced(harmony, fifths, 45)).gain(.4) })
+$: transitions()

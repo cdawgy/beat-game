@@ -1,0 +1,38 @@
+const harmony = chosen('harmony', ["<0 0 5 6>", "<0 0 0 0 3 3 4 4>", "<0 6 5 4>"])
+const beat = drummer(handKitOf('kickHouse', 'snarePop', .85))
+
+const jacking = stack(beat('K..K ..K. K..K ..K.'), beat('.... .... .... P...'))
+const jacked = stack(beat('K..K ..K. K..K ..K.', 'K..K ..K. K.KK ..KK'), beat('.... .... .... P...', '.... .... .... P..p'))
+const stripped = stack(beat('K... .... K... ....'), beat('.... .... .... P...'))
+const twoAndTwo = slowcatPrime(jacking, jacked, stripped, stripped)
+const driven = slowcatPrime(jacked, jacked, jacking, stripped)
+const fills = [beat('K..K ..K. K..K PPPP'), beat('K..K ..K. TTTT tttt'), beat('K..K ..K. S.S. SSSS'), beat('KKKK .... .... P.P.')]
+const rimRun = s('rimClick').struct("<[~ ~ ~ ~ ~ ~ [x x x] ~] [~ ~ x x ~ ~ [x x x] [x x x]] ~ [~ ~ ~ ~ ~ ~ ~ [x*6]]>").gain(.4)
+const triplets = s('tomHigh tomHigh tomLow').struct("<[~ ~ ~ [x x x]] [~ [x x x] ~ [x x x]] ~ ~>").gain(.5)
+const ticks = beat('h.h. ..h. h.h. ..h.', 'h.h. ..h. h.h. h.hh')
+const hiss = beat('hhOh hhOh .hOh hhOh')
+
+const stomp = chosen('bass', [
+  "<[0@3 0@3 0@2 0@3 0@3 0@2] [0@3 0@3 0@2 4@3 3@3 1@2]>",
+  "<[0@3 0@3 7@2 0@3 0@3 6@2] [0@3 0@3 5@2 0@3 4@3 2@2]>",
+  "<[0@3 7@3 0@2 0@3 7@3 4@2] [0@3 7@3 0@2 6@3 5@3 4@2]>",
+])
+
+const chop = chosen('hook', [
+  "<[4 ~ ~ 4 ~ ~ 3 ~ 4 ~ ~ 7 ~@4] [4 ~ ~ 4 ~ ~ 3 ~ 2 ~ ~ 0 ~@4] [~@8 4 ~ ~ 3 ~ ~ 2 ~] [0 ~ ~ 0 ~ ~ 2 ~ 4@4 ~@4]>",
+  "<[7 7 ~ 9 ~@4 7 ~@3 4 ~@3] [7 7 ~ 9 ~@4 11 ~@3 9 ~@3] [~@8 4 4 ~ 6 ~@4] [7@4 ~@4 4@4 ~@4]>",
+  "<[0 ~ 2 ~ ~ 3 ~ ~ 4 ~ ~ 2 ~@3 0] [~@8 0 ~ 2 ~ 3 ~@3] [0 ~ 2 ~ ~ 3 ~ ~ 7 ~ ~ 6 ~@3 4] [~@8 4 ~ 3 ~ 2@3 ~]>",
+])
+const shout = chosen('hook', ["<~ ~ [~@10 11 ~ 9 ~@3] ~>", "<~ [~@12 7 7 ~ ~] ~ [~@8 9 ~ 7 ~@5]>"])
+const jab = voiced(harmony, seventh, 55).struct("<[x ~ ~ x ~ ~ ~ ~ ~ ~ ~ x ~ ~ ~ ~] [~ ~ ~ ~ ~ ~ x ~ x ~ ~ ~ ~ ~ ~ ~]>")
+
+$: drums({ intro: beat('.... .... .... P...'), build: stack(beat('K..K ..K. K..K ..K.'), roll('snarePop', .35)), 'drop finale': stack(withFills(byFury(twoAndTwo, driven), fills), rimRun, triplets), breakdown: stack(beat('.... .... .... P...'), rimRun), rise: shortRoll('rimClick', .5), second: stack(withFills(driven, fills), rimRun, triplets), switchUp: stack(withFills(stripped, fills), triplets), lull: beat('K... .... .... P...').velocity(.7) })
+$: tops({ 'intro breakdown lull': ticks.velocity(.6), 'build switchUp': ticks, 'drop finale': byMotion(ticks, hiss.velocity(.7)), second: stack(byMotion(ticks, hiss.velocity(.7)), beat('..O. .... ..O. ....').velocity(.6)) })
+$: sub({ 'drop second finale': subBoom(bassOver(stomp, harmony)).decay(.3).gain(.8), switchUp: subBoom(bassOver("0@8 0@8", harmony)), 'breakdown lull': subTone(bassOver("0@16", harmony)).gain(.45) })
+$: bass({ 'drop second finale': roundBass(bassOver(stomp, harmony, 1), 420).velocity(.6), switchUp: roundBass(bassOver("0@3 0@3 ~@10", harmony, 1), 600), build: sweptOpen(roundBass(bassOver("0@3 0@3 0@2 0@3 0@3 0@2", harmony, 1), 300), 180, 900).velocity(.6) })
+$: hook({ intro: chopped('choir', shout, 3).vowel("a"), 'build rise': chopped('choir', "<[4 ~ ~ 4 ~ ~ 4 ~] [4 ~ 4 ~ 4 4 4 4]>", 3).vowel("e").gain(.7), drop: stack(chopped('choir', chop, 3).vowel("<a o e a>"), struck('piano', chop, 4).gain(.55), flowing(chopped('saxophone', shout, 3).gain(.55))), breakdown: stack(sung('choir', chop, 3).vowel("o").gain(.7), struck('piano', shout, 4).gain(.6)),
+  second: stack(chopped('choir', chop, 3).vowel("<e a i o>"), chopped('saxophone', chop, 3).gain(.6), flowing(struck('piano', shout, 4).gain(.6))), switchUp: stack(chopped('saxophone', shout, 3).gain(.8), struck('piano', chop, 3).gain(.6)), lull: struck('piano', chop, 4).gain(.5),
+  finale: stack(chopped('choir', chop, 3).vowel("a"), struck('piano', chop, 4).gain(.6), chopped('saxophone', chop, 3).gain(.55)) })
+$: pads({ 'intro breakdown rise lull': warmPad(voiced(harmony, fifths, 52), 600), 'build drop finale': sampled('piano', jab, .5).gain(.35), 'second switchUp': sampled('piano', jab, .5).gain(.45) })
+$: windVoice()
+$: transitions()

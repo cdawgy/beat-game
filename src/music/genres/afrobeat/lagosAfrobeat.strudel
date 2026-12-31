@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 0 0 0 0 3 3>", "<0 6>", "<0 0 4 3>"])
+const beat = drummer(handKitOf('kickHouse', 'snareSoft', .5))
+
+const allen = stack(beat('K... ...K ..K. ....', 'K... ...K ..K. ....', 'K... ...K ..K. ....', 'K... ...K ..K. ..kk'), beat('.... S.g. .g.g ..S.', '..g. S..g .g.. g.S.', '.... S.g. g..g ..S.', '..g. S..g .gg. ..S.'))
+const sweat = stack(beat('K..k ...K ..K. ....', 'K... ..kK ..K. ...k'), beat('g.g. S.gg .g.g g.Sg', '.gg. S..g g.gg ..S.', '..gg S.g. .gg. g.S.', 'g... S.gg .g.g g.SS'), beat('..Z. ...Z ..Z. Z...').velocity(.6))
+const fills = [beat('K..g .g.g S..g SSSS'), beat('K... S..g .gSg S.SS'), beat('K... ...K YyYY yYYY'), beat('K.gS .gS. gS.g SSSS')]
+const footHat = beat('h.h. O.h. h.h. O.hh', 'h.h. O.hh h.h. O.h.')
+const cabasa = beat('e.Ee e.Ee e.Ee e.Ee')
+
+const snake = chosen('bass', [
+  "<[0 ~ ~ 4 ~ ~ 0 ~ ~ 6 ~ 7 ~ ~ 4 ~] [0 ~ ~ 4 ~ ~ 0 ~ ~ 3 ~ 2 ~ 0 ~ ~]>",
+  "<[0 ~ 3 4 ~ ~ ~ 7 ~ ~ 6 ~ 4 ~ 3 ~] [0 ~ 3 4 ~ ~ ~ 2 ~ ~ 1 ~ 0 ~ -1 ~]>",
+  "<[7 ~ ~ 7 ~ 4 6 ~ ~ ~ 0 ~ ~ 3 4 ~] [7 ~ ~ 7 ~ 4 9 ~ ~ ~ 7 ~ ~ 4 3 ~]>",
+])
+const climb = chosen('bass', ["<[0 ~ 2 ~ 3 ~ 4 ~ 6 ~ 7 ~ 6 4 3 ~] [7 ~ 6 ~ 4 ~ 3 ~ 2 ~ 0 ~ -1 0 2 ~]>", "<[0 0 ~ 4 ~ ~ 3 ~ ~ 0 ~ 7 ~ 6 4 ~] [0 0 ~ 4 ~ ~ 3 ~ ~ 9 ~ 8 ~ 7 4 ~]>"])
+
+const weave = chosen('hook', ["<[0 4 ~ 0 3 ~ 4 ~ 0 4 ~ 7 6 ~ 4 ~]>", "<[7 ~ 4 6 ~ 4 3 ~ 7 ~ 4 6 ~ 8 7 ~]>"])
+const speech = chosen('hook', [
+  "<[4@3 3 4 ~ ~ ~] [~ ~ 0 2 3 4 ~ ~] [6@3 4 6 ~ ~ ~] [~ ~ 7 6 4 3 ~ ~] [4@3 3 4 ~ ~ ~] [~ ~ 0 2 3 4 ~ ~] [7 7 7 ~ 9 9 9 ~] [8@2 7@2 4@4]>",
+  "<[0 0 ~ 4 ~ 3 ~ 0] [2@6 ~@2] [0 0 ~ 4 ~ 3 ~ 6] [7@6 ~@2]>",
+  "<[11 ~ 9 ~ 10 ~ 9 7] [~ ~ ~ ~ ~ ~ 4 6] [7 ~ 6 ~ 4 ~ 3 4] [0@4 ~@4]>",
+])
+const shout = chosen('hook', ["<~ [~@4 7 ~ 7 ~] ~ [~@4 9 9 9 ~]>", "<~ [~ ~ 4 ~ 6 7 ~ ~] ~ [~@3 3 4 ~ 6 7]>"])
+const chords = voiced(harmony, ninth, 57)
+const stab = chords.struct("<[~ ~ ~ x ~ ~ x ~ ~ ~ ~ x ~ ~ ~ ~] [~ ~ x ~ ~ ~ ~ x ~ ~ ~ x ~ ~ x ~]>")
+const picking = sampled('strumstick', rooted(weave, 3), .5)
+
+$: drums({ intro: beat('.... S.g. .g.g ..S.'), build: stack(beat('K... ...K ..K. ....'), roll('snareSoft', .45)), drop: withFills(byFury(allen, sweat), fills), 'breakdown lull': beat('..y. ...y ..y. y.yy').velocity(.6),
+  rise: shortRoll('snareSoft', .5), second: withFills(sweat, fills), switchUp: withFills(stack(beat('K... ...K ..K. ....'), beat('.... S... .... ..S.'), beat('V.vv ..v. V.v. .vv.')), fills), finale: withFills(sweat, fills) })
+$: tops({ 'intro build': footHat, 'drop finale': byMotion(footHat, stack(footHat, cabasa)), second: stack(footHat, cabasa), switchUp: cabasa, breakdown: footHat.velocity(.6) })
+$: bass({ 'intro drop finale': roundBass(bassOver(snake, harmony, 1), 450), 'second switchUp': roundBass(bassOver(climb, harmony, 1), 540), 'build lull': roundBass(bassOver("0 ~ ~ 4 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~", harmony, 1), 360) })
+$: hook({ 'intro build': struck('organ', weave, 4).gain(.3), drop: stack(sung('saxophone', speech, 3), struck('organ', speech, 4).gain(.4), flowing(sung('choir', shout, 3).vowel("a").gain(.6))),
+  breakdown: stack(struck('organ', speech, 4).gain(.6), sung('choir', shout, 3).vowel("e").gain(.6)), second: stack(chopped('organ', speech, 3), sung('saxophone', shout, 3).gain(.9), secondHalf(chopped('saxophone', speech, 3).late(.25).gain(.35))),
+  switchUp: stack(struck('piano', speech, 3).gain(.7), chopped('saxophone', shout, 3)), lull: struck('organ', speech, 3).gain(.4), finale: stack(sung('saxophone', speech, 3), struck('organ', speech, 4).gain(.5), sung('choir', shout, 3).vowel("a").gain(.65)) })
+$: pads({ 'intro breakdown lull': picking.gain(.45), 'build drop finale': stack(picking.gain(.45), sampled('strumstick', stab, .25).gain(.45)), 'second switchUp': stack(picking.gain(.4), sampled('strumstick', stab, .2).gain(.4), sampled('organ', stab, .5).gain(.3)) })
+$: transitions()

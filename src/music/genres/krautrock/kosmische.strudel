@@ -1,0 +1,35 @@
+const harmony = chosen('harmony', ["<0 0 0 0 0 0 6 6>", "<0 0 0 0 5 5 6 6>", "<0 0 3 3 0 0 0 0>"])
+const beat = drummer(kitOf('kickDeep', 'snareSoft', .7))
+
+const glide = stack(beat('K... .... K.k. ....'), beat('.... S... .... S...'))
+const lift = stack(beat('K... ..k. K.k. ....', 'K... .... K.k. ..k.'), beat('.... S... .... S..g'))
+const fills = [stack(beat('K... .... K.k. ....'), beat('.... S... .... SgSg')), beat('K... S... t.t. T.T.'), stack(beat('K... .... K... k.k.'), beat('.... S... .... S.S.')), beat('K... S... K... ttTT')]
+const pulsing = beat('h.h. h.h. h.h. h.h.')
+const ticking = beat('hhhj hhhj hhhj hhjj')
+
+const sequence = chosen('bass', [
+  "0 0 7 0 0 7 0 4 0 0 7 0 6 0 4 0",
+  "0 7 0 0 4 0 7 0 0 7 0 0 6 0 3 4",
+  "<[0 0 4 0 0 4 0 0 7 0 4 0 0 4 6 4] [0 0 4 0 0 4 0 0 9 0 7 0 6 4 3 2]>",
+])
+const longSequence = chosen('bass', [
+  "0 4 7 4 0 4 7 4 0 4 9 4 0 4 7 6",
+  "0 0 0 7 0 0 6 0 0 0 4 0 0 3 2 0",
+  "0 7 4 7 0 7 4 7 2 9 4 9 3 10 6 4",
+])
+const steps = (order) => playedOn('harp', arpeggio(order, harmony, triad, 4))
+const building = slowcatPrime(steps("0 ~ ~ ~ 2 ~ ~ ~"), steps("0 ~ 1 ~ 2 ~ ~ ~"), steps("0 ~ 1 ~ 2 ~ 3 ~"), steps("0 1 1 ~ 2 4 3 ~"))
+const voyage = chosen('hook', [
+  "<[0@4 4@4] [6@3 4@5] [7@4 9@4] [8@3 6@5]>",
+  "<[4@6 6 7] [9@8] [7@6 6 4] [2@4 4@4]>",
+  "<[~ 2@3 4@4] [3@4 2@4] [~ 4@3 7@4] [6@4 4@4]>",
+])
+
+$: drums({ intro: beat('k... .... k... ....'), build: beat('K... .... K... ....', 'K... .... K... ....', 'K... .... K.k. ....', 'K... S... K.k. S...'), 'drop finale': withFills(byFury(glide, lift), fills), second: withFills(lift, fills), breakdown: beat('k... .... .... ....'), rise: shortRoll('tomLow', .4), switchUp: withFills(beat('K.k. S... K.k. S...'), fills), lull: beat('k... .... .... ....') })
+$: tops({ 'intro build': beat('h... h... h... h...'), 'drop finale': byMotion(pulsing, ticking), second: stack(byMotion(pulsing, ticking), beat('d... d... d... d...')), switchUp: beat('e.e. e.ee e.e. eeee'), 'breakdown lull': beat('.... ..o. .... ....') })
+$: sub({ 'drop finale': subTone(bassOver("0@7 ~ 0@6 ~ ~", harmony)).gain(.6), 'second switchUp': subTone(bassOver("0@3 ~ 0@3 ~ 0@3 ~ 0@3 ~", harmony)).gain(.55), 'breakdown intro': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ 'intro build': pluck(bassOver(sequence, harmony, 1), 500).lpf(saw.range(220, 900).slow(4)), 'drop finale': stack(roundBass(bassOver(sequence, harmony, 1), 380), pluck(bassOver(sequence, harmony, 2), 1200).velocity(.4)), second: stack(roundBass(bassOver(longSequence, harmony, 1), 460), pluck(bassOver(longSequence, harmony, 2), 1500).velocity(.45)), switchUp: acid(bassOver(longSequence, harmony, 1), 320).velocity(.7), 'breakdown lull': pluck(bassOver(sequence, harmony, 2), 700).velocity(.45) })
+$: hook({ intro: building.gain(.5), build: building.gain(.7), drop: stack(sung('flute', voyage, 4).gain(.7), building.gain(.55), flowing(struck('handChimes', voyage, 4).gain(.35))), breakdown: stack(sung('choir', voyage, 3).gain(.6), building.gain(.45)), rise: steps("0 1 2 3 4 5 6 7").gain(.7),
+  second: stack(sung('choir', voyage, 4).gain(.55), sung('violinsLong', voyage, 4).gain(.5), steps("0 2 1 3 2 4 3 5").gain(.45), flowing(sung('flute', voyage, 5).gain(.45))), switchUp: stack(struck('fmKeys', voyage, 4).gain(.8), building.gain(.5)), lull: sung('flute', voyage, 4).gain(.55), finale: stack(sung('flute', voyage, 4).gain(.65), sung('violinsLong', voyage, 4).gain(.5), steps("0 2 4 2 3 5 4 2").gain(.55), flowing(struck('harp', voyage, 4).gain(.5))) })
+$: pads({ 'intro build': warmPad(voiced(harmony, fifths, 50), saw.range(400, 1400).slow(8)).velocity(.5), 'drop finale': bowedPad('cellosLong', voiced(harmony, fifths, 50)).velocity(.6), second: warmPad(voiced(harmony, triad, 55), 1200).velocity(.6), 'breakdown lull switchUp': stack(sung('organ', "[0,4]", 3).gain(.3), bowedPad('violinsLong', voiced(harmony, triad, 57)).velocity(.6)) })
+$: softTransitions()

@@ -1,0 +1,48 @@
+const harmony = chosen('harmony', ["<0 0 1 1>", "<0 0 0 0 5 5 4 4>", "<0 1 0 4>"])
+const beat = drummer(kitOf('kickHard', 'snarePop', .85))
+const halted = (part) => part.mask("<1 1 1 1 1 1 1 [1 1 1 0] 1 1 1 1 1 1 [1 0 1 0] [1 1 0 0]>")
+const kickTail = (line) => line.s('sine').penv(22).pdecay(.035).attack(.001).decay(.14).sustain(.5).release(.02).distort(3.6).gain(.4)
+
+const assault = stack(beat('K... K... K... K...', 'K... K... K... K.KK').distort(2).velocity(.75), beat('.... S... .... S...').velocity(.6))
+const mayhem = stack(beat('K... K.KK K... K.KK', 'K.K. K... K.K. KKKK', 'K..K K..K K... KKKK').distort(2.4).velocity(.7), beat('.... S... .... S..s').velocity(.6))
+const machinegun = stack(beat('K.K. K.K. K... KKKK', 'K... KKKK K... KKKK', 'K..K ..K. K..K KKKK').distort(2.6).velocity(.65), beat('..s. ..s. ..s. ..s.').velocity(.5))
+const fills = [beat('KKKK KKKK KKKK KKKK').distort(2).velocity(.6), beat('K... K... .... ....').distort(2.4).velocity(.8), stack(beat('K... K... K... K...').distort(2).velocity(.75), beat('SSSS SSSS SSSS SSSS').velocity(.5)), beat('K... .... K... ..KK').distort(2.4).velocity(.8)]
+const offs = beat('..O. ..O. ..O. ..O.', '..O. ..O. ..O. .OOO')
+const storm = beat('h.Oh h.Oh h.Oh h.Oh', 'hhOh hhOh hhOh hOOO')
+
+const hammering = chosen('bass', [
+  "<[0 0 0 0] [0 0 1 1]>",
+  "<[0 0 0 0] [0 0 0 7] [0 0 0 0] [1 1 6 6]>",
+  "<[0 0 0 0 1 1 0 0] [0 0 0 0 4 3 1 -1]>",
+])
+const thrashing = chosen('bass', [
+  "<[0 ~ 0 0 0 ~ 1 1] [0 ~ 0 0 4 ~ 3 1]>",
+  "<[0 0 0 ~ 7 7 ~ 0] [1 1 1 ~ 8 8 ~ 1]>",
+  "<[0 ~ 0 ~ 0 ~ 0 ~] [7 6 4 3 1 ~ 0 0]>",
+])
+
+const tyrant = chosen('hook', [
+  "<[0 ~ ~ 0 ~ ~ 1 ~] [4 ~ ~ 3 ~ ~ 1 ~] [0 ~ ~ 0 ~ ~ 4 ~] [5 ~ 4 ~ 1 ~ ~ ~]>",
+  "<[7 7 ~ 7 8 ~ 7 ~] [~ ~ 6 ~ 4 ~ ~ ~] [7 7 ~ 7 11 ~ 8 ~] [~ ~ 7 ~ 6 ~ ~ ~]>",
+  "<[4@6 5@2] [4@6 ~@2] [7@6 8@2] [6@4 4@4]>",
+])
+const court = chosen('hook', [
+  "<[7 4 2 4 7 4 2 4] [8 5 3 5 8 5 3 5] [7 9 11 9 7 4 2 0] [1 3 5 6 8 6 5 3]>",
+  "<[0 1 0 4 0 1 0 5] [0 1 0 7 6 4 3 1]>",
+  "<[11 8 7 8 11 8 7 4] [5 7 8 7 5 4 1 -1]>",
+])
+const stabTime = "<[x ~ ~ x ~ ~ x ~] [x ~ x ~ ~ x ~ ~]>"
+const crown = hoover(tuned(tyrant, 3)).velocity(.7)
+const stabs = memorised(harmony, ravePower, 4).struct(stabTime)
+
+$: drums({ drop: halted(withFills(byFury(assault, mayhem), fills)), breakdown: beat('K... .... .... ....').distort(2.4).velocity(.6), rise: shortRoll('snarePop', .55), second: halted(withFills(mayhem, fills)), switchUp: withFills(beat('K..K ..K. K..K ..K.').distort(2.4).velocity(.75), fills), finale: halted(withFills(mayhem, fills)),
+  frenzy: halted(withFills(machinegun, fills)), rampage: halted(stack(withFills(machinegun, fills), beat('F... .... F... ..F.').velocity(.6))), gasp: roll('snarePop', .6), flourish: beat('K.K. K... K.K. K...', 'S.S. S.S. SSSS SSSS', 'K... K..K ..K. ....', 'KKKK KKKK KKKK K...').distort(1.4).velocity(.7), breath: beat('.... .... KKKK KKKK').distort(1.6).velocity(.6) })
+$: tops({ 'drop finale': byMotion(offs, storm), second: stack(byMotion(offs, storm), beat('..d. ..d. ..d. ..d.').velocity(.45)), switchUp: beat('..c. ..O. ..c. ..O.').velocity(.5), 'frenzy rampage': stack(storm, everyOtherPhrase(beat('..c. .... ..c. ....').velocity(.45))) })
+$: sub({ 'drop second finale switchUp frenzy rampage': halted(subDropped(bassOver("0 0 0 0", harmony)).velocity(.5)), 'breakdown afterglow': subTone(bassOver("0@14 ~ ~", harmony)).gain(.45) })
+$: bass({ drop: halted(kickTail(bassOver(hammering, harmony, 1))), second: halted(kickTail(bassOver(thrashing, harmony, 1))), switchUp: kickTail(bassOver(thrashing, harmony, 1)), finale: halted(kickTail(bassOver(hammering, harmony, 1))), 'frenzy rampage': halted(kickTail(bassOver(chosen('bass', [thrashing, hammering]), harmony, 1))), breakdown: foghorn(bassOver("0@16", harmony, 1), -3).velocity(.5), gasp: kickTail(bassOver("0*8", harmony, 1)).velocity(.6) })
+$: hook({ drop: halted(stack(crown, struck('harpsichord', court, 4).gain(.6), flowing(sung('choir', tyrant, 4).gain(.6)))), breakdown: stack(sung('organ', court, 3), sung('choir', tyrant, 4)), rise: chopped('harpsichord', court, 4).fast(2), second: halted(stack(struck('harpsichord', court, 4), crown.velocity(.8), flowing(chopped('organ', court, 4).gain(.5)))),
+  switchUp: chopped('organ', court, 4), finale: halted(stack(crown, chopped('organ', court, 4).gain(.7), flowing(struck('harpsichord', court, 5).gain(.45)))), 'frenzy rampage': halted(stack(crown, struck('harpsichord', court, 4).gain(.8), flowing(chopped('violinsShort', court, 4).gain(.45)))), gasp: chopped('harpsichord', "0*16", 4),
+  flourish: victory('organ', 'harpsichord'), afterglow: stack(sung('organ', tyrant, 3).slow(2).gain(.7), playedOn('harpsichord', arpeggio("0 2 1 3 2 4 3 1", "<0 5 3 4>", seventh, 4)).gain(.6)) })
+$: pads({ 'drop second finale frenzy rampage': halted(sawStab(stabs, 1500).velocity(.6)), switchUp: sampled('organ', voiced(harmony, triad, 55).struct(stabTime), .5), breakdown: bowedPad('violinsTremolo', voiced(harmony, triad, 60)), afterglow: bowedPad('cellosLong', voiced("<0 5 3 4>", triad, 50)) })
+$: during('walk', walkUp({ kick: 'kickHard', snare: 'snarePop', hint: chopped('organ', "<[0 ~ ~ 0 ~ ~ 1 ~] ~ [0 ~ ~ 0 ~ ~ 4 ~] ~>", 3) }))
+$: transitions()

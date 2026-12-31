@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 0 0>", "<0 0 3 3>", "<0 0 0 0 5 5 4 4>"])
+const beat = drummer(handKitOf('kickDeep', 'snarePop', .5))
+
+const tribe = stack(beat('K... K... K... K...'), beat('...S ..S. .... S..S', '...S ..S. .... S..S', '...S ..S. .... S.S.', '...S ..S. .... S.S.'))
+const warparty = stack(beat('K... K... K... K..K'), beat('...S ..S. .S.. S...', '...S ..S. .S.. S..g', '...S ..S. ..S. S...', '...S .gS. ..S. S.g.'))
+const fills = [beat('K... K... NnNn tTtT'), stack(beat('K... K... K... K...'), beat('...S ..S. YyYy VVVV')), beat('K..K ..K. Q.qQ .QqQ'), beat('K... K... .... U.UU')]
+const circle = beat('qbQ. qb.Q qbQ. bBQq', 'qbQ. qb.Q .bQq bBqQ', 'q.Qb .qQ. bq.Q qbBQ')
+const drumline = beat('V..v ..W. V.v. .v..', '..v. V..W ..V. v.vv')
+const rustle = beat('j..j j..j j..j j.jj')
+
+const bassline = chosen('bass', [
+  "<[0@3 ~@3 0@3 ~@3 4@2 ~@2] [0@3 ~@3 0@3 ~@3 6@2 ~@2]>",
+  "<[0 ~ ~ 0 ~ ~ ~ ~ 7 ~ ~ 4 ~ ~ ~ ~] [0 ~ ~ 0 ~ ~ ~ ~ 3 ~ ~ 4 ~ ~ 2 ~]>",
+  "<[0@4 ~@2 0@2 ~@4 -1@4] [0@4 ~@2 4@2 ~@4 2@4]>",
+])
+const stomping = chosen('bass', ["<[0 0 ~ 0 ~ ~ 7 ~ ~ 0 0 ~ 4 ~ ~ ~] [0 0 ~ 0 ~ ~ 9 ~ ~ 7 7 ~ 6 ~ 4 ~]>", "<[0@3 0@3 7@2 0@3 0@3 4@2]>"])
+
+const calls = chosen('hook', [
+  "<[0 ~ 4 0 ~ 6 4 ~] [~ 7 ~ 6 4 ~ ~ ~] [0 ~ 4 0 ~ 6 4 ~] [~ 8 ~ 7 4 ~ ~ ~] [0 ~ 4 0 ~ 6 4 ~] [~ 7 ~ 9 11 ~ ~ ~] [10 ~ 9 ~ 8 ~ 7 ~] [6@2 4@2 ~@4]>",
+  "<[4 4 7 ~ 4 4 6 ~] [4 4 7 ~ 9 8 7 ~] [4 4 7 ~ 4 4 6 ~] [3 3 2 ~ 0 ~ ~ ~]>",
+  "<[7 ~ ~ 8 ~ ~ 7 ~] [4 ~ 6 ~ 7 ~ ~ ~] [11 ~ ~ 12 ~ ~ 11 ~] [8 ~ 6 ~ 7 ~ ~ ~]>",
+])
+const retort = chosen('hook', ["<~ [~ ~ ~ ~ 7 7 ~ 4] ~ [~ ~ ~ ~ 8 8 ~ 7]>", "<~ [~ ~ 4 ~ 6 ~ 7 ~] ~ [~ ~ 9 ~ 8 ~ 7 ~]>"])
+const shouts = chopped('choir', calls, 3).vowel("<a o a e>")
+const rung = voiced(harmony, fifths, 58).struct("<~ [~ ~ ~ x ~ ~ x ~ ~ ~ ~ ~ x ~ ~ ~]>")
+
+$: drums({ intro: stack(beat('K... K... K... K...'), drumline.velocity(.7)), build: stack(beat('K... K... K... K...'), circle, roll('darbuka', .45)), drop: stack(withFills(byFury(tribe, warparty), fills), circle.velocity(.75)),
+  'breakdown lull': stack(circle, drumline.velocity(.8)), rise: shortRoll('tomHigh', .45), second: stack(withFills(warparty, fills), circle, everyOtherPhrase(drumline).velocity(.7)), switchUp: stack(withFills(stack(beat('K..K ..K. K... ..K.'), beat('...S ..S. .... S...')), fills), drumline), finale: stack(withFills(warparty, fills), circle, drumline.velocity(.6)) })
+$: tops({ 'intro build': rustle, 'drop finale': byMotion(rustle, beat('jjJj jjJj jjJj jjJJ')), second: stack(rustle, beat('..o. ..o. ..o. ..o.'), secondHalf(beat('l..l ..l. .l.. l.l.')).velocity(.5)), switchUp: beat('ee.e e.ee ee.e e.ee') })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subBoom(bassOver(stomping, harmony)), breakdown: subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ 'drop finale': donk(bassOver(bassline, harmony, 1)).velocity(.7), second: stack(donk(bassOver(stomping, harmony, 1)).velocity(.7), roundBass(bassOver(stomping, harmony, 1), 380).velocity(.6)), switchUp: roundBass(bassOver(stomping, harmony, 1), 460) })
+$: hook({ 'intro build': struck('marimba', calls, 3).gain(.7), drop: stack(struck('marimba', calls, 4), struck('marimba', calls, 3).gain(.6), flowing(shouts.velocity(.6))), breakdown: stack(sung('choir', retort, 3).vowel("o"), struck('marimba', calls, 4).gain(.6)),
+  second: stack(shouts, struck('marimba', calls, 4).gain(.85), flowing(struck('violinsPluck', retort, 4))), switchUp: stack(struck('marimba', retort, 4), struck('marimba', retort, 3).late(.25).gain(.6)), lull: sung('ocarina', retort, 4).gain(.6), finale: stack(struck('marimba', calls, 4), shouts, chopped('violinsShort', retort, 4).gain(.7)) })
+$: pads({ 'drop finale': sampled('strumstick', rung, .5).gain(.5), second: sampled('violinsPluck', rung, .6).gain(.55), 'intro breakdown lull switchUp': bowedPad('cellosLong', voiced(harmony, fifths, 45)).gain(.55) })
+$: effects({ rise: s('vibraslap').gain(.3), 'drop second': oneAndDone(s('gong').gain(.2), 8) })
+$: transitions()

@@ -1,0 +1,33 @@
+.menus { position: fixed; inset: 0; z-index: 5; text-align: left; }
+:where(.menus) :is(p, ol, dl, dd, figure) { margin: 0; padding: 0; }
+:where(.menus) button { font: inherit; color: inherit; cursor: pointer; margin: 0; }
+.menus :focus { outline: none; }
+.m-screen { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #6b5a86 transparent; }
+
+.m-page { padding: clamp(0.8rem, 2.6vh, 2rem) clamp(0.8rem, 3vw, 2.5rem) 1.6rem; isolation: isolate; }
+.m-page::before { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(circle at 50% 40%, #2a1450cc, #0b0616e6); }
+.m-page-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; width: min(80rem, 100%); margin: 0 auto clamp(0.8rem, 2.4vh, 1.6rem); }
+.m-page-title { font-size: clamp(2.4rem, 5vw, 4rem); text-align: center; }
+.m-page-aside { justify-self: end; font-variant-numeric: tabular-nums lining-nums; }
+.m-page-body { width: min(80rem, 100%); margin: 0 auto; }
+.m-back { justify-self: start; }
+.m-back .m-rune { display: none; }
+.m-button[aria-disabled='true'] { --pane: #1d1330cc; color: var(--dim); cursor: default; }
+.m-button[aria-disabled='true']:hover { --lead-colour: var(--lead); }
+.m-tally { color: var(--dim); font-size: 1.125rem; }
+.m-tally strong { font: 700 2.2rem/1 var(--lettering); color: var(--cream); }
+.m-coin { display: inline-block; flex: none; width: 0.9em; height: 1.02em; clip-path: var(--hex); background: var(--lit-amber); }
+.m-silhouette { filter: brightness(0); opacity: 0.88; }
+
+@media (max-width: 640px) {
+  .m-page-header { grid-template-columns: auto 1fr; gap: 0.5rem 1rem; }
+  .m-page-title { font-size: 2.3rem; text-align: right; }
+  .m-page-aside { grid-column: 1 / -1; justify-self: center; }
+  .m-page-aside:empty { display: none; }
+}
+@media (pointer: coarse) { .m-back kbd { display: none; } }
+@media (min-width: 641px) and (max-height: 560px) {
+  .m-page { padding-top: 0.6rem; }
+  .m-page-header { margin-bottom: 0.6rem; }
+  .m-page-title { font-size: 2.2rem; }
+}

@@ -1,0 +1,33 @@
+const harmony = chosen('harmony', ["<0 0 5 5 2 2 6 6>", "<0 0 3 3 5 5 6 6>", "<5 5 6 6 0 0 0 0>"])
+const beat = drummer(kitOf('kickDeep', 'snarePop', .7))
+
+const tail = (bars) => bars.room(.7)
+const drifting = stack(beat('K... .... K... ....'), tail(beat('.... S... .... S...')))
+const lifting = stack(beat('K... .... K... ....', 'K... .... K..k ....'), tail(beat('.... S... .... S...', '.... S... .... S..g')))
+const weightless = stack(tail(beat('.... S... .... S...')), beat('t... .... T... ....', '..t. .... ..T. ....').velocity(.55))
+const sailing = slowcatPrime(drifting, drifting, drifting, lifting, drifting, drifting, drifting, lifting, weightless, weightless, weightless, weightless, lifting, lifting, drifting, lifting)
+const fills = [beat('K... S... K.t. tTTT'), beat('K... S... tt.. TT..'), beat('K... S.t. ..t. T.TT'), beat('K... .... ttTT TTTT')]
+const air = beat('h... h... h... h...', 'h... h... h... h.h.')
+const stars = beat('h.h. h.h. h.h. h.h.', 'h.h. h.h. h.h. h.o.')
+
+const glide = chosen('bass', ["<[~ 0 0 0 ~ 0 0 0] [~ 0 0 0 ~ 0 0 7]>", "<[~ 0 4 0 ~ 0 4 0] [~ 0 4 0 ~ 0 6 4]>", "<[~ 0 0 7 ~ 0 0 7] [~ 0 0 7 ~ 4 2 0]>"])
+const ripple = arpeggio("<[0 1 2 3 2 1 2 3] [1 2 3 4 3 2 1 0]>", harmony, seventh, 4)
+
+const dream = chosen('hook', [
+  "<[4@3 7 ~@2 9@2] [8@4 7@2 4@2] [6@3 9 ~@2 11@2] [9@8] [4@3 7 ~@2 9@2] [11@4 9@2 7@2] [8@3 7 ~@2 6@2] [4@8]>",
+  "<[7@2 ~ 4 9@4] [~@2 8 7 6@4] [7@2 ~ 4 11@4] [~@2 9 8 7@4]>",
+  "<[0@4 2@2 4@2] [6@6 4@2] [2@4 4@2 7@2] [9@6 ~@2] [0@4 2@2 4@2] [11@6 9@2] [7@4 6@2 4@2] [7@8]>",
+])
+const reply = chosen('hook', ["<~ [~@6 9 11] ~ [~@6 7 4]>", "<[~@6 11 ~] ~ [~@6 9 ~] ~>", "<~ [~@5 7 9 11] ~ [~@5 4 6 9]>"])
+
+$: drums({ intro: beat('K... .... .... ....'), build: stack(beat('K... .... K... ....'), roll('snarePop', .35)), 'drop finale': withFills(sailing, fills), breakdown: tail(beat('.... .... S... ....')).velocity(.6), rise: shortRoll('tomLow', .5), second: withFills(lifting, fills),
+  switchUp: stack(tail(beat('.... .... S... ....', '.... .... S... ..S.')), beat('K... .... .... ....', 'K... .... ..K. ....')), lull: beat('K... .... .... ....').velocity(.7) })
+$: tops({ 'intro build lull': air, 'drop finale': byMotion(air, stars), second: stack(byMotion(air, stars), beat('.... .... .... ..o.').velocity(.6)), switchUp: air.velocity(.7) })
+$: sub({ 'drop second finale': subTone(bassOver("0@8 0@8", harmony)).gain(.55), 'switchUp breakdown': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ 'drop finale': octaveSaw(bassOver(glide, harmony, 1), 560), second: octaveSaw(bassOver(glide, harmony, 1), 760), switchUp: roundBass(bassOver("[~ 0]*4", harmony, 1), 420), build: sweptOpen(octaveSaw(bassOver("[~ 0 0 0]*2", harmony, 1), 400), 180, 700).velocity(.6) })
+$: hook({ intro: struck('glockenspiel', reply, 5).gain(.35), 'build rise': playedOn('fmKeys', ripple).gain(.5), drop: stack(sung('fmKeys', dream, 3).gain(.9), struck('glockenspiel', reply, 5).gain(.4)), breakdown: stack(sung('choir', dream, 3).vowel("o").gain(.8), struck('glockenspiel', reply, 5).gain(.3)),
+  second: stack(sung('fmKeys', dream, 3).gain(.85), sung('violinsLong', dream, 4).gain(.45), flowing(struck('glockenspiel', reply, 5).gain(.45))), switchUp: playedOn('fmKeys', ripple).gain(.7), lull: sung('fmKeys', dream, 3).gain(.6),
+  finale: stack(sung('fmKeys', dream, 3), sung('choir', dream, 3).vowel("a").gain(.55), struck('glockenspiel', dream, 5).gain(.3)) })
+$: pads({ 'intro breakdown rise lull': warmPad(voiced(harmony, ninth, 53), 800), 'build drop finale': warmPad(voiced(harmony, triad, 55), 1200).velocity(.75), second: stack(warmPad(voiced(harmony, triad, 55), 1500).velocity(.7), bowedPad('choir', voiced(harmony, triad, 60)).gain(.25)), switchUp: bowedPad('choir', voiced(harmony, seventh, 55)).gain(.45) })
+$: windVoice()
+$: transitions()

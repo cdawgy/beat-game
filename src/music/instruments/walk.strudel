@@ -1,0 +1,14 @@
+const walkUp = ({ snare, clap = 'clapWide', kick, hint }) => stack(
+  s(kick).struct("x ~ ~ ~").gain(.8).pump(.6).gone(.5).orbit(1),
+  s(clap).struct("~ x ~ x").gain(.5).gone(.45).orbit(1),
+  s(snare).struct("x*4").gain(.34).near(.22).gone(.45).rises('speed').orbit(1),
+  s(snare).struct("x*8").gain(.38).near(.45).gone(.68).rises('speed').orbit(1),
+  s(snare).struct("x*16").gain("[.5 .34 .42 .34]*4").near(.68).gone(.9).rises('speed').orbit(1),
+  s(snare).struct("x*16").gain(.5).near(.9).rises('speed').orbit(1),
+  s(snare).struct("[~ x]*16").gain(.34).near(.9).rises('speed').orbit(1),
+  s('white').struct("x*8").attack(.05).decay(.1).sustain(.8).release(.12).bpf(420).bpq(1.2).gain(.34).near(.1).rises('filter').orbit(7),
+  tuned("0*8", 2).s('supersaw').unison(3).detune(.3).attack(.004).decay(.12).sustain(.3).release(.06).lpf(260).gain(.5).near(.12).rises('filter').orbit(6),
+  tuned("<0 0 0 0 4 4 0 0>*8", 4).s('supersaw').unison(4).detune(.35).attack(.004).decay(.1).sustain(.2).release(.04).lpf(900).gain(.3).near(.55).rises('pitch').orbit(6),
+  subTone(tuned("0", 1)).gain(.6).gone(.75).orbit(3),
+  hint.lpf(380).near(.3).rises('filter').orbit(5),
+)

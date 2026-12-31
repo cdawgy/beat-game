@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 3 4>", "<0 0 0 0 3 3 0 0>", "<0 4 3 0>"])
+const beat = drummer(handKitOf('kickDeep', 'fieldSnare', .5))
+const struckOut = (part) => part.mask("<1 1 1 1 1 1 1 [1 1 1 0]>")
+
+const festival = stack(beat('K... K... K... K...', 'K... K... K.K. K...'), beat('F..F F... F..F F.F.', 'F..F F... F.FF F...'), beat('S.sS s.sS s.sS s.sS'))
+const procession = stack(beat('K... K.K. K... K.K.', 'K..K ..K. K... K.K.'), beat('F.FF ..F. F.FF F.F.', 'F..F ..FF ..F. FFF.', 'FF.. FF.. F.FF ..F.'), beat('S.sS S.sS S.sS S.sS'), beat('z... .... z... ....').velocity(.7))
+const fills = [beat('F.F. F.F. FFFF z...'), beat('K... T.tT t.T. FFF.'), beat('z... .... F.F. FFFF'), beat('K... .... .... K...')]
+const bells = beat('L.ll L.ll L.ll L.ll', 'L.ll L.ll L.L. llll')
+const calls = beat('w.w. .... w.ww ....', '.... w.w. .... wwww', 'w..w .w.. w... ....', '.... ..w. .ww. w.w.')
+const rims = beat('..r. ..r. ..r. ..rr', '..r. .rr. ..r. .r.r')
+
+const bassline = chosen('bass', [
+  "<[0 ~ ~ 0 0 ~ ~ ~ 0 ~ ~ 0 4 ~ 4 ~] [0 ~ ~ 0 0 ~ ~ ~ 0 ~ 0 0 3 ~ 2 ~]>",
+  "<[0@3 0 4@3 0 0@3 0 6@2 4@2] [0@3 0 4@3 0 7@2 6@2 4@2 2@2]>",
+  "<[0 ~ 0 0 ~ ~ 4 ~ 0 ~ 0 0 ~ ~ 2 ~]>",
+])
+const fue = chosen('hook', [
+  "<[4 ~ 5 7 ~ 5 4 ~] [2 ~ 4 ~ 0 ~ ~ ~] [4 ~ 5 7 ~ 9 7 ~] [5 ~ 4 ~ ~ ~ ~ ~]>",
+  "<[7@3 9 7@2 5@2] [4@3 5 4@4] [7@3 9 11@2 9@2] [7@6 ~@2]>",
+  "<[0 2 4 ~ 4 5 4 2] [4 ~ ~ ~ ~ ~ ~ ~] [0 2 4 ~ 7 5 4 2] [0 ~ ~ ~ ~ ~ ~ ~]>",
+])
+const reply = chosen('hook', [
+  "<~ [~ ~ ~ ~ 7 9 7 5] ~ [~ ~ ~ ~ 4 5 2 0]>",
+  "<[~ ~ ~ ~ ~ ~ 11 9] ~ [~ ~ ~ ~ 9 7 5 4] ~>",
+  "<~ [~ 7 ~ 7 9 ~ 11 ~]>",
+])
+const koto = (line, octave) => struck('danTranh', line, octave)
+
+$: drums({ intro: beat('z... .... .... ....', 'z... .... z... F.F.'), build: stack(beat('K... K... K... K...'), beat('S.sS s.sS s.sS s.sS'), roll('frameDrumSmall', .5)), 'drop finale': struckOut(withFills(byFury(festival, procession), fills)), second: struckOut(withFills(procession, fills)), breakdown: beat('.... .... .... ....', 'z... .... .... ..f.').velocity(.8), rise: shortRoll('warDrum', .45), switchUp: withFills(beat('F... F... FF.. F...', 'z... z... F.F. FFF.'), fills), lull: beat('f... ..y. .... y...').velocity(.6) })
+$: tops({ 'intro build': bells.velocity(.6), drop: struckOut(stack(byMotion(bells, stack(bells, rims)), calls)), second: struckOut(stack(byMotion(bells, stack(bells, rims)), stack(calls, calls.late(.125).velocity(.5)))), finale: struckOut(stack(bells, rims, calls)), switchUp: calls, 'breakdown lull': beat('.... .... w... ....') })
+$: sub({ 'drop second finale': struckOut(subBoom(bassOver("0@8 0@8", harmony)).velocity(.6)), switchUp: subBoom(bassOver("0@16", harmony)), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.45) })
+$: bass({ build: doubleBass(bassOver(bassline, harmony)).velocity(.7), 'drop finale': struckOut(doubleBass(bassOver(bassline, harmony))), second: struckOut(stack(doubleBass(bassOver(chosen('bass', [bassline], 1), harmony)), roundBass(bassOver(chosen('bass', [bassline], 1), harmony, 1), 420).velocity(.5))), switchUp: doubleBass(bassOver("0 ~ ~ ~ 0 ~ ~ ~ 0 0 ~ ~ 4 ~ ~ ~", harmony)) })
+$: hook({ intro: sung('recorder', fue, 4).gain(.7), build: koto(fue, 4), drop: struckOut(stack(sung('recorder', fue, 4), koto(reply, 4), flowing(koto(fue, 3).gain(.6)))), breakdown: stack(sung('recorder', fue, 4), koto("0 4 7 4 9 7 4 2", 3).gain(.6)), rise: koto("0*4 4*4 7*4 11*4", 3),
+  second: struckOut(stack(koto(fue, 4), sung('recorder', reply, 4), sung('flute', fue, 4).gain(.45), flowing(struck('marimba', reply, 4).gain(.5)))), switchUp: stack(koto(reply, 4), struck('marimba', reply, 3).gain(.7)), lull: sung('recorder', fue, 4).slow(2).gain(.7), finale: struckOut(stack(sung('recorder', fue, 4), koto(fue, 4).gain(.8), koto(reply, 3))) })
+$: pads({ 'intro breakdown lull': bowedPad('cellosLong', voiced(harmony, fifths, 45)).gain(.7), 'drop finale': struckOut(sampled('strumstick', voiced(harmony, fifths, 50).struct("<[x ~ ~ x ~ ~ x ~] [x ~ x ~ ~ x ~ ~]>"), .8).gain(.5)), second: struckOut(stack(sampled('strumstick', voiced(harmony, triad, 50).struct("x ~ ~ x ~ ~ x ~"), .8).gain(.5), bowedPad('cellosLong', voiced(harmony, fifths, 45)).gain(.4))), switchUp: bowedPad('cellosTremolo', voiced(harmony, fifths, 45)) })
+$: softTransitions()

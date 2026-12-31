@@ -1,0 +1,34 @@
+const harmony = chosen('harmony', ["<0 0 0 0>", "<0 0 3 3>", "<0 0 0 0 6 6 4 4>"])
+const beat = drummer(handKitOf('kickDeep', 'fieldSnare', .7))
+
+const surdo = (steps, speeds = 1) => s('tomLow').struct(steps).speed(speeds).gain(.95)
+const marcacao = surdo("[~ x ~ x]*1", "<[.82 1] [.82 .9]>").velocity(1)
+const terceira = surdo("<[x ~ ~ ~ ~ ~ x x ~ ~ x ~ ~ ~ ~ x] [x ~ ~ x ~ ~ x ~ ~ ~ x x ~ x ~ x]>", 1.15).velocity(.55)
+const corte = surdo("<[x ~ x ~ ~ x ~ ~ x ~ ~ x ~ x x x] [~ ~ x x ~ ~ x x ~ x ~ x x x x x]>", 1.05).velocity(.75)
+const bateria = stack(beat('.... K... .... K...'), beat('x.xx X.xx x.xX x.Xx', 'x.xx X.xx x.xX XxXx').velocity(.6))
+const fervo = stack(beat('k... K... k... K...'), beat('X.xx X.xX .xXx X.xX', 'X.xx X.xX .xXx XXXX', 'X.xx xX.x X.xx xX.x', 'XxXx .XxX x.Xx XXXX').velocity(.65), beat('.t.. t..t .t.t ..t.').velocity(.6))
+const fills = [beat('X.X. X.X. XXxx XXXX'), beat('t.tt t.tt TtTt TTTT'), beat('K..K ..K. X.X. ....'), beat('.... XXXX .... XXXX')]
+const apito = s('ballWhistle').struct("<~ ~ ~ [x ~ x ~ x x x ~]>").gain(.32).clip(.6)
+const chocalho = beat('jjJj jjJj jjJj jjJj')
+const tamborim = beat('w.ww .w.w w.w. ww.w').velocity(.8)
+const agogo = beat('L..l ..L. l..L ..l.', 'L.l. ll.L .l.L l.l.')
+const pandeiro = beat('mmMm mmMm mmMm mmMm')
+
+const grito = chosen('hook', [
+  "<[0 ~ ~ 0 ~ 4 ~ ~] [~ ~ ~ ~ 3 2 0 ~] [0 ~ ~ 0 ~ 4 ~ ~] [~ ~ ~ ~ 6 5 4 ~] [7 ~ ~ 7 ~ 9 ~ ~] [~ ~ ~ ~ 6 7 4 ~] [4 4 ~ 4 5 ~ 3 ~] [4 ~ 2 ~ 0@2 ~@2]>",
+  "<[4@3 2 4@2 ~@2] [5@3 3 5@2 ~@2] [6@3 4 6@2 ~@2] [7@3 4 7@2 ~@2]>",
+  "<[7 7 ~ 6 ~ 4 ~ ~] [~ ~ 2 ~ 4@2 ~@2] [9 9 ~ 7 ~ 5 ~ ~] [~ ~ 4 ~ 7@2 ~@2]>",
+])
+const volta = chosen('hook', ["<~ [~@4 9 ~ 9 9] ~ [~@4 11 ~ 9 ~]>", "<~ [~ ~ 7 7 ~ 9 ~ ~] ~ [~@3 4 ~ 6 7 ~]>"])
+const canto = (melody) => sung('choir', melody, 3)
+
+$: drums({ 'drop finale': withFills(byFury(bateria, fervo), fills), breakdown: beat('x... x... x.x. x.xx').velocity(.5), rise: shortRoll('fieldSnare', .6), 'second frenzy': withFills(fervo, fills),
+  switchUp: withFills(stack(beat('K.K. .... K..K ..K.'), beat('X..X ..X. .X.X X.X.').velocity(.7)), fills), rampage: stack(withFills(fervo, fills), beat('A..A ..A. A..A .A..').velocity(.6)), gasp: roll('fieldSnare', .6), breath: beat('.... .... XXXX XXXX') })
+$: bass({ 'drop finale': stack(marcacao, terceira), 'second switchUp': stack(marcacao, corte), 'frenzy rampage': stack(marcacao, terceira, corte.velocity(.6)), 'breakdown afterglow': marcacao.velocity(.6) })
+$: tops({ 'drop finale': stack(pandeiro, byMotion(chocalho, stack(chocalho, tamborim.velocity(.6)))), second: stack(pandeiro, chocalho, tamborim, agogo), 'frenzy rampage': stack(pandeiro, tamborim, agogo), switchUp: stack(tamborim, agogo), breakdown: agogo.velocity(.7) })
+$: hook({ drop: stack(canto(grito).vowel("a"), flowing(canto(volta).vowel("e"))), breakdown: canto(grito.slow(2)).vowel("o").gain(.8), second: stack(canto(grito).vowel("e"), flowing(canto(volta).vowel("a"))),
+  switchUp: canto(volta).vowel("o").ply("<1 2>"), 'finale frenzy': stack(canto(grito).vowel("a"), canto(volta).vowel("e").gain(.75)), rampage: canto(grito.fast(2)).vowel("<a e>"), gasp: canto("0*4").vowel("a"),
+  flourish: stack(canto("<[4 ~ 4 7@5] [6 ~ 7 9@5] [7 7 7 ~ 9 ~ 11 ~] [7@6 ~ ~]>").vowel("a"), canto("<[0@8] [2@8] [4@8] [4@6 ~@2]>").vowel("o")), afterglow: canto(grito.slow(4)).vowel("o").gain(.6) })
+$: effects({ 'drop second finale frenzy': apito, rampage: apito.fast(2), flourish: stack(apito.fast(4), roll('fieldSnare', .4)) })
+$: during('walk', walkUp({ kick: 'kickDeep', snare: 'fieldSnare', hint: canto("<[0 ~ ~ 0 ~ 4 ~ ~] ~ [7 ~ ~ 7 ~ 9 ~ ~] ~>").vowel("a") }))
+$: transitions()

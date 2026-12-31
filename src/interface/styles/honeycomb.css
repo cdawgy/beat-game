@@ -1,0 +1,36 @@
+.token-row { display: flex; gap: calc(var(--cell) * 0.045); }
+.token-row:empty { display: none; }
+.token {
+  --lead-width: calc(var(--cell) * 0.045);
+  --glow: 0.35;
+  --pane: linear-gradient(135deg, color-mix(in srgb, var(--glass) 80%, #fff) 0 30%, var(--glass) 30% 62%, color-mix(in srgb, var(--glass) 62%, #120a20) 62%);
+  flex: none; display: grid; place-items: center; width: var(--cell); height: calc(var(--cell) * 1.136);
+}
+.token-well { grid-area: 1 / 1; display: grid; place-items: center; width: 73%; height: 73%; clip-path: var(--hex); background: #150d22d9; }
+.token img { width: calc(var(--cell) * 0.72); height: calc(var(--cell) * 0.72); }
+.token small { position: absolute; right: 9%; bottom: 13%; font-size: max(0.8125rem, var(--cell) * 0.235); font-weight: 700; line-height: 1; text-shadow: 0 0 4px #000, 0 0 3px #000, 0 2px 0 #000; }
+.token.evolved { --glass: var(--amber); }
+.token.evolved .token-well { background: #5a3508d9; }
+
+.token.changed::after { animation: flare-glass 0.9s ease-out; }
+@keyframes flare-glass { 0%, 25% { filter: brightness(calc(1 + var(--flash, 1) * 1.4)); } }
+body:has(.screen:not([hidden])) .token.changed::after { animation-play-state: paused; }
+
+.honeycomb { --cell: 5.5rem; }
+.honeycomb .token-row + .token-row { margin-top: calc(var(--cell) * -0.245); padding-left: calc(var(--cell) * 0.5225); }
+
+#belongings { position: absolute; left: 1.4rem; bottom: 2.6rem; cursor: pointer; }
+#belongings .token, #belongings .bag { pointer-events: auto; }
+#pack-hint { position: absolute; left: 1.4rem; bottom: 0.7rem; white-space: nowrap; font-size: 1.0625rem; }
+
+.bag { display: none; --lead-width: 3px; --pane: var(--lit-violet); width: 2.9rem; height: 3.3rem; }
+.bag svg { width: 1.8rem; height: 1.8rem; }
+
+@media (min-width: 641px) and (max-width: 1100px), (min-width: 641px) and (max-height: 640px) {
+  .honeycomb { --cell: 4.6rem; }
+}
+@media (max-width: 640px), (max-height: 560px) {
+  #belongings { left: auto; right: 0.5rem; top: 0.8rem; bottom: auto; }
+  #belongings .token-row { display: none; }
+  #belongings .bag { display: grid; place-items: center; }
+}

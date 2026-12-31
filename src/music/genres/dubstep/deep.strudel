@@ -1,0 +1,33 @@
+const harmony = chosen('harmony', ["<0 0 1 0>", "<0 0 0 0 5 5 1 1>", "<0 6 0 1>"])
+const beat = drummer(kitOf('kickDeep', 'snareDub', .7))
+
+const halfTime = beat('K... .... S... ..k.', 'K... ..k. S... ....')
+const prowling = beat('K..k .... S..g .gk.', 'K... .kg. S... g..g')
+const fills = [beat('K... .... S... S.gg'), beat('K... ..k. S... .TtT'), beat('K..k .... S... SgSg'), beat('K... .... S.F. F.FF')]
+const cave = beat('..h. .hh. ..h. h.h.', '..h. .h.h ..h. .hhh')
+const drummers = beat('q..Q ..q. .Qq. ..qb', 'q..Q ..q. q.Q. bqBq')
+
+const bassline = chosen('bass', [
+  "<[0@6 ~@2 0@3 ~ 4@4] [0@4 ~@2 1@6 ~@4] [0@6 ~@2 7@3 ~ 6@4] [4@4 ~@2 1@4 0@6]>",
+  "<[0@3 0@5 ~@4 -1@4] [0@3 0@5 ~@2 3@2 1@4] [0@3 0@5 ~@4 4@4] [5@6 4@6 1@4]>",
+  "<[0@8 ~@4 0 ~ 0@2] [~@2 4@6 ~@2 3@2 1@4] [0@8 ~@4 7 ~ 7@2] [~@2 5@6 4@4 1@4]>",
+])
+const sway = "<2 2 3 4 2 6 3 1>"
+const stalking = chosen('bass', ["<[0@4 ~@2 0@2 ~@2 1@6] [0@4 ~@2 4@2 ~@2 3@6]>", "<[~@2 0@6 ~@2 7@2 5@4] [~@2 0@6 ~@2 4@2 1@4]>", "<[0 ~ 0@6 ~@2 0 ~ 5@4] [0 ~ 0@6 ~@2 1 ~ 0@4]>"])
+
+const calling = chosen('hook', [
+  "<[~ ~ 4@2 5 4 ~ ~] [~ ~ ~ ~ 1@2 0 ~] [~ ~ 7@2 8 7 ~ ~] [~ ~ 5@2 4@2 ~ ~] [~ ~ 4@2 5 7 ~ ~] [~ ~ ~ ~ 8@2 7 ~] [~ ~ 5@2 4 3 ~ ~] [1@3 0@3 ~ ~]>",
+  "<[0@4 ~@4] [~@2 1@2 3 1 0 ~] [4@4 ~@4] [~@2 5@2 4 3 1 ~] [7@4 ~@4] [~@2 8@2 7 5 4 ~] [5@3 4@3 ~@2] [3 1 0@4 ~@2]>",
+  "<[~ 7 ~ ~ 5 ~ 4 ~] [~ ~ ~ 1 ~ 0 ~ ~] [~ 7 ~ ~ 8 ~ 5 ~] [~ ~ ~ 4 ~ 1 ~ ~] [~ 4 ~ ~ 5 ~ 7 ~] [~ ~ ~ 8 ~ 7 ~ ~] [~ 5 ~ ~ 4 ~ 3 ~] [~ 1 ~ 0 ~ ~ ~ ~]>",
+])
+const echoing = memorised(harmony, [0, 3, 7], 4).struct("<[~ ~ ~ x ~ ~ ~ ~] [~ ~ ~ ~ ~ x ~ ~] [~ ~ ~ x ~ ~ x ~] ~>")
+const drone = s('didgeridoo').note(tonic + 24).slow(2).attack(.1).release(.4).gain(.7)
+
+$: drums({ intro: beat('F... .... .... ....'), build: stack(beat('F... .... F... ....'), roll('snareSoft', .4)), 'drop finale': withFills(byFury(halfTime, prowling), fills), second: withFills(prowling, fills), rise: shortRoll('tomLow', .4), breakdown: beat('F... .... .... ..F.'), switchUp: withFills(beat('K... F..k S... ..F.', 'K.k. ..F. S... F.F.'), fills), lull: beat('F... .... .... ....') })
+$: tops({ 'intro build': cave, 'drop finale': stack(byMotion(cave, stack(cave, beat('jjjj jjjj jjjj jjjj').velocity(.6))), secondHalf(drummers).velocity(.7)), second: stack(cave, drummers), switchUp: drummers, breakdown: beat('w..w ..w. ..w. .w..').velocity(.5) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subBoom(bassOver(stalking, harmony)), breakdown: subTone(bassOver("0@12 ~@4", harmony)).gain(.5) })
+$: bass({ 'drop finale': wobble(bassOver(bassline, harmony, 1), sway, 620).velocity(.75), second: wobble(bassOver(stalking, harmony, 1), "<3 2 6 4>", 900).velocity(.8), switchUp: reese(bassOver(stalking, harmony, 1), 380) })
+$: hook({ 'intro build': sung('horns', calling, 3).gain(.8).lpf(1400), drop: stack(sung('horns', calling, 3).gain(.8), flowing(sung('flute', calling, 4).late(.25).gain(.45))), breakdown: sung('flute', calling, 4).gain(.8), second: stack(struck('danTranh', calling, 4), flowing(sung('horns', calling, 3).gain(.7))), switchUp: struck('marimba', calling, 4), lull: sung('horns', calling, 3), finale: stack(sung('horns', calling, 3), struck('danTranh', calling, 4).gain(.7)) })
+$: pads({ 'intro breakdown lull': warmPad(voiced(harmony, fifths, 52), 600), 'build drop second finale': sawStab(echoing, 500).delay(.6).delayfeedback(.6).gain(.5), switchUp: bowedPad('cellosTremolo', voiced(harmony, fifths, 46)).gain(.6) })
+$: effects({ 'intro breakdown lull switchUp': drone, drop: oneAndDone(drone, 8) })
+$: transitions()

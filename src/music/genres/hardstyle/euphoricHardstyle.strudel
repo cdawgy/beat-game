@@ -1,0 +1,44 @@
+const harmony = chosen('harmony', ["<0 5 2 6>", "<0 0 5 5 2 2 6 6>", "<5 6 0 4>"])
+const beat = drummer(kitOf('kickHard', 'snarePop', 1))
+const punch = (line) => line.s('sine').penv(24).pdecay(.035).attack(.001).decay(.24).sustain(.35).release(.02).distort(2.4).gain(.62)
+const reverseBass = (line, brightness = 620) => line.s('sawtooth').fmi(.8).fmh(1).attack(.1).decay(.02).sustain(1).release(.012).lpf(brightness).lpq(3).distort(1.8).gain(.62)
+
+const four = stack(beat('K... K... K... K...'), beat('.... p... .... p...'))
+const lift = stack(beat('K... K... K... K...', 'K... K... K... K.K.'), beat('.... S... .... S...', '.... S... .... S.ss'))
+const fills = [stack(beat('K... K... K... K...'), beat('.... S... S.S. SSSS')), beat('K... K... K.K. KKKK'), stack(beat('K... K... K... ....'), beat('.... S... .... PPPP')), beat('K... K... KK.. KKK.')]
+const open = beat('..o. ..o. ..o. ..o.', '..o. ..o. ..o. ..oh')
+const drive = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOh hOOO')
+
+const tail = chosen('bass', [
+  "<[0@3 ~ 0@3 ~ 0@3 ~ 0@3 ~]>",
+  "<[0@3 ~ 0@3 ~ 0@3 ~ 4@3 ~] [0@3 ~ 0@3 ~ 0@3 ~ 2@3 ~]>",
+  "<[0@3 ~ 0@3 ~ 0@2 0 ~ 0@3 ~]>",
+])
+const reversed = chosen('bass', [
+  "<[~ ~ 0@2]*4>",
+  "<[~ ~ 0@2 ~ ~ 0@2 ~ ~ 0@2 ~ ~ 7@2] [~ ~ 0@2 ~ ~ 0@2 ~ ~ 4@2 ~ ~ 2@2]>",
+  "<[~ ~ 0@2 ~ ~ 7@2 ~ ~ 0@2 ~ ~ 7 4]>",
+])
+const rolled = chosen('bass', [
+  "<[~ 0 0 0 ~ 0 0 0 ~ 0 0 0 ~ 0 0 0]>",
+  "<[~ ~ 0 0 ~ ~ 0 0 ~ ~ 0 0 ~ 7 4 2]>",
+  "<[~ ~ 0@2 ~ 0 0 0 ~ ~ 0@2 ~ 0 4 7]>",
+])
+
+const anthem = chosen('hook', [
+  "<[7@3 7@3 9@2 7@4 4@4] [5@3 7@3 9@2 10@8] [9@3 9@3 11@2 9@4 7@4] [8@6 6@2 4@8] [7@3 7@3 9@2 11@4 14@4] [12@3 11@3 9@2 12@8] [11@4 9@4 8@4 6@4] [7@12 ~@4]>",
+  "<[0@2 4@2 7@3 6 4@4 2@4] [5@2 7@2 9@3 8 7@4 ~@4] [2@2 6@2 9@3 8 6@4 4@4] [8@2 10@2 13@3 11 10@4 ~@4] [0@2 4@2 7@3 9 11@4 9@4] [12@3 9@3 7@2 5@8] [6@4 9@4 11@4 13@4] [14@12 ~@4]>",
+  "<[11@6 9@2 7@8] [12@6 10@2 9@8] [9@6 8@2 6@8] [10@4 11@4 13@8] [11@6 9@2 14@8] [12@6 14@2 16@8] [13@4 11@4 9@4 8@4] [7@16]>",
+])
+const sparks = chosen('hook', ["<~ [~@8 11 14 12 11 9 7 11 14]>", "<~ [~@12 7 9 11 14]>", "<[~@12 14 ~ 11 ~] ~>"])
+const anthemLead = (line, brightness = 5200) => stack(superLead(line, brightness), line.s('sawtooth').attack(.004).decay(.2).sustain(.6).release(.08).lpf(2400).distort(1.2).gain(.24))
+const wall = voiced(harmony, triad, 57)
+const chords = wall.struct("[x ~ x x ~ x x x]*2")
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), roll('snarePop', .55)), 'drop finale': withFills(byFury(four, lift), fills), second: withFills(lift, fills), breakdown: beat('F... .... .... ....'), rise: shortRoll('snarePop', .65), switchUp: withFills(four, fills) })
+$: tops({ 'intro build': open, 'drop finale': byMotion(open, drive), second: stack(byMotion(open, drive), beat('..d. ..d. ..d. ..d.').velocity(.5)), switchUp: open })
+$: sub({ 'intro build': punch(bassOver(tail, harmony)).velocity(.8), 'drop finale second switchUp': punch(bassOver(tail, harmony)), 'breakdown lull': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ intro: reverseBass(bassOver(reversed, harmony, 1), 320), build: reverseBass(bassOver(reversed, harmony, 1), 420), 'drop finale': reverseBass(bassOver(reversed, harmony, 1)), second: reverseBass(bassOver(rolled, harmony, 1), 800), switchUp: reverseBass(bassOver(rolled, harmony, 1), 500) })
+$: hook({ intro: struck('piano', anthem, 4).gain(.6), build: superLead(tuned(anthem, 4), saw.range(500, 4500).slow(4)), drop: anthemLead(tuned(anthem, 4)), breakdown: stack(sung('choir', anthem, 3).gain(.9), struck('piano', anthem, 4).gain(.6)), rise: stack(sung('choir', anthem, 3), superLead(tuned(anthem, 4), saw.range(700, 5000).slow(2)).velocity(.6)), second: stack(anthemLead(tuned(anthem, 4), 6500), flowing(struck('glockenspiel', sparks, 4).gain(.45))), switchUp: pluck(tuned(anthem, 4), 2200), lull: struck('piano', anthem, 4), finale: stack(anthemLead(tuned(anthem, 4)), superLead(tuned(anthem, 5), 6000).velocity(.45), flowing(sung('choir', anthem, 3).gain(.5))) })
+$: pads({ 'drop second finale': superChord(chords, 2600).gain(.34), 'intro lull': sampled('piano', wall.struct("x@3 x@3 x@2"), .8).gain(.7), breakdown: stack(sung('choir', "<[0@16]>", 3).gain(.3), bowedPad('violinsLong', voiced(harmony, triad, 60))), 'build rise': bowedPad('violinsTremolo', wall), switchUp: superChord(wall, 1800).gain(.3) })
+$: transitions()

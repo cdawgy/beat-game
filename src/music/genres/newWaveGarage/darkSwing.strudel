@@ -1,0 +1,34 @@
+const harmony = chosen('harmony', ["<0 0 0 0 1 1 0 0>", "<0 0 5 5>", "<0 0 0 0 3 3 2 4>"])
+const beat = drummer({ ...kitOf('kickGarage', 'snareGhost', .5), v: { s: 'sideStick', gain: .75 } })
+
+const hollow = beat('K... v... ...K s..r', 'K... v... ...K s...', 'K..r v... ...K s..r', 'K... v..r ...K s.r.')
+const creeping = beat('K.r. v..r ..rK s.r.', 'K... v.r. .r.K s..r', 'K.r. v... r..K s.rr', 'K..r v.r. ...K sr..')
+const fills = [beat('K... v... ...K s.vv'), beat('K... v.rr ...K srrr'), beat('K... .... ...K vvss'), beat('K..r v... .... ....')]
+const breath = beat('..h. .... ..h. ...h', '..h. ...h .... ..h.')
+const drip = beat('..h. .h.. ..h. .h.h', '.h.. ..h. .h.. h..h')
+
+const bassline = chosen('bass', [
+  "<[0@10 ~@6] [~@16] [0@7 ~@9] [~@10 -1@6]>",
+  "<[0@14 ~@2] [~@16] [0@11 ~@3 3@2] [~@16]>",
+  "<[0@8 ~@8] [~@12 2@4] [0@8 ~@8] [~@12 -2@4]>",
+])
+const slower = chosen('bass', ["<[0@11 ~@5] [~@8 4@3 ~@5] [0@11 ~@5] [~@8 1@3 ~@5]>", "<[0@3 ~@8 0@5] [~@16]>"])
+
+const murmur = chosen('hook', [
+  "<[~@6 4 ~] [~@16] [~@6 7 ~ 6 ~@7] [~@16] [~@6 4 ~] [~@16] [~@4 2 ~ 1 ~ 0@4 ~@4] [~@16]>",
+  "<[0 ~ ~ 2 ~ ~ ~ ~] [~@8] [0 ~ ~ 4 ~ ~ 3 ~] [~@8] [0 ~ ~ 5 ~ ~ ~ ~] [~@8] [6@3 4 ~@2 1 ~] [~@8]>",
+  "<[~@3 7 8 ~@3] [~@8] [~@3 4 5 ~@3] [~@8]>",
+])
+const drip2 = chosen('hook', ["<~ [~@4 11 ~ ~ ~] ~ [~@6 8 ~]>", "<~ [~ ~ 9 ~@3 7 ~] ~ [~@5 4 ~ 1]>"])
+const veil = voiced(harmony, fifths, 53)
+
+$: drums({ intro: beat('.... v... .... v..r'), build: stack(hollow.velocity(.7), roll('rimClick', .3)), 'drop finale': withFills(byFury(hollow, creeping), fills), 'breakdown lull': beat('.... .... .... v...'),
+  rise: shortRoll('sideStick', .4), second: withFills(creeping, fills), switchUp: withFills(beat('K... .... .r.K s.v.', 'K... ..v. ...K s..r'), fills) })
+$: tops({ 'intro build': breath, 'drop finale': byMotion(breath, drip), second: stack(drip, everyOtherPhrase(beat('.... ..j. .... .j.j')).velocity(.7)), switchUp: beat('e... ..e. e... .e.e') })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subTone(bassOver(slower, harmony)), breakdown: subTone(bassOver("0@16", harmony)).gain(.45) })
+$: bass({ 'drop finale': reese(bassOver(bassline, harmony, 1), 260).velocity(.55), second: reese(bassOver(slower, harmony, 1), 420).velocity(.65), switchUp: foghorn(bassOver(slower, harmony, 1), -12).velocity(.45) })
+$: hook({ 'intro build': sung('flute', murmur, 4).gain(.6), drop: stack(struck('marimba', murmur, 3), struck('marimba', murmur, 4).gain(.7), flowing(struck('psaltery', drip2, 5).gain(.5))), breakdown: stack(sung('flute', murmur, 4).gain(.8), struck('vibraphone', drip2, 4).delay(.5)),
+  second: stack(struck('vibraphone', murmur, 4).delay(.4), struck('marimba', murmur, 3), flowing(sung('choir', murmur, 3).vowel("u").gain(.5))), switchUp: stack(struck('harp', drip2, 4), struck('marimba', drip2, 3).late(.5)), lull: sung('flute', murmur, 4).gain(.5), finale: stack(struck('marimba', murmur, 4), sung('choir', murmur, 3).vowel("o").gain(.7), struck('vibraphone', drip2, 4).delay(.4)) })
+$: pads({ 'intro build drop second finale': bowedPad('cellosLong', veil).gain(.45), 'breakdown lull switchUp': stack(bowedPad('cellosTremolo', veil).gain(.55), bowedPad('violinsTremolo', voiced(harmony, triad, 65)).gain(.3)) })
+$: effects({ 'intro breakdown lull switchUp': s('crackle').density(.05).gain(.3), 'drop second': oneAndDone(s('cymbalScrape').gain(.14).room(.7), 8), finale: s('crackle').density(.03).gain(.2) })
+$: transitions()

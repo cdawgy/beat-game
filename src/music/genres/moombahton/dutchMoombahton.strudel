@@ -1,0 +1,38 @@
+const harmony = chosen('harmony', ["<0 0 0 1>", "<0 0 5 1 0 0 6 1>", "<0 1>"])
+const beat = drummer(kitOf('kickHouse', 'snarePop', .95))
+
+const riddim = stack(beat('K... K... K... K...'), beat('...S ..S. ...S ..S.'), beat('.... p... .... p...').velocity(.5))
+const riot = stack(beat('K... K... K... K..k', 'K... K... K... K.k.'), beat('...S ..S. ...S ..SS', '...S .gS. ...S ..Sg', '...S ..S. .g.S .gS.'), beat('.... p... .... p...').velocity(.7))
+const fills = [stack(beat('K... K... K... K...'), beat('...S ..S. ..SS SSSS')), stack(beat('K... K... .... ....'), beat('...S ..S. S.S. SSSS')), stack(beat('K... K... K... K.K.'), beat('...S ..S. ...S PPPP')), stack(beat('K... .... .... ....'), beat('...S ..S. .... wwPP'))]
+const offs = beat('..o. ..o. ..o. ..o.', '..o. ..o. ..oh ..Oh')
+const drive = beat('jhOj jhOh jhOj jhOh', 'jhOj jhOj jhOh jhOO')
+
+const bassline = chosen('bass', [
+  "<[0@2 ~ 7 ~@2 0@2 0@2 ~ 7 ~@2 1@2] [0@2 ~ 7 ~@2 0@2 8@2 ~ 7 ~@2 5@2]>",
+  "<[0 ~ ~ 0 ~ ~ 7 ~ 0 ~ ~ 0 ~ ~ 1 ~] [0 ~ ~ 0 ~ ~ 7 ~ 4 ~ ~ 3 ~ ~ 1 ~]>",
+  "<[0@3 0 ~ ~ 0@2 7@3 6 ~ ~ 4@2] [0@3 0 ~ ~ 0@2 1@3 1 ~ ~ 0@2]>",
+])
+const otherBass = chosen('bass', [
+  "<[~ ~ ~ 0 ~ ~ 0 7 ~ ~ ~ 0 ~ ~ 1 ~] [~ ~ ~ 0 ~ ~ 0 7 ~ ~ ~ 4 ~ ~ 3 1]>",
+  "<[0@3 7@3 0@2 1@3 8@3 1@2] [0@3 7@3 0@2 6@3 5@3 4@2]>",
+  "<[0 0 ~ 0 ~ ~ 7@2 ~ 0 ~ 0 ~ ~ 1@2] [0 0 ~ 0 ~ ~ 4@2 ~ 3 ~ 3 ~ ~ 1@2]>",
+])
+
+const squeal = chosen('hook', [
+  "<[7 ~ ~ 7 ~ ~ 8 ~ 7 ~ ~ 5 ~ ~ 4 ~] [7 ~ ~ 7 ~ ~ 8 ~ 7@4 ~@4] [7 ~ ~ 7 ~ ~ 8 ~ 7 ~ ~ 5 ~ ~ 4 ~] [5 ~ ~ 4 ~ ~ 1 ~ 0@4 ~@4]>",
+  "<[0 0 ~ 7 ~ ~ 5 ~ ~ ~ 4 ~ 5 ~ ~ ~] [0 0 ~ 7 ~ ~ 8 ~ ~ ~ 7 ~ ~ ~ ~ ~] [0 0 ~ 7 ~ ~ 5 ~ ~ ~ 4 ~ 5 ~ ~ ~] [4 ~ ~ 3 ~ ~ 1 ~ 0 ~ ~ ~ ~ ~ ~ ~]>",
+  "<[11 ~ ~ 11 ~ ~ 9 ~ ~ ~ 8 ~ 7 ~ ~ ~] [~ ~ ~ 4 ~ ~ 5 ~ 7 ~ ~ 8 ~ ~ ~ ~] [11 ~ ~ 11 ~ ~ 12 ~ ~ ~ 11 ~ 9 ~ ~ ~] [~ ~ ~ 8 ~ ~ 7 ~ 5 ~ ~ 4 ~ ~ 1 ~]>",
+])
+const squealLead = (line) => line.s('square').penv(5).pdecay(.07).attack(.004).decay(.14).sustain(.45).release(.04).lpf(3200).lpq(6).gain(.34)
+const stabs = voiced(harmony, triad, 57).struct("<[~@3 x ~@2 x ~ ~@3 x ~@2 x ~] [~@3 x ~@2 x ~ ~ x x x ~@4]>")
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), roll('snarePop', .55)), 'drop finale': withFills(byFury(riddim, riot), fills), second: withFills(riot, fills), breakdown: beat('...r ..r. ...r ..r.'), rise: shortRoll('snarePop', .6),
+  switchUp: stack(withFills(beat('K... .... K... ....'), fills), beat('...S ..S. ...S ..S.')), lull: beat('f... .... f..f ....') })
+$: tops({ 'intro build': offs, 'drop finale': byMotion(offs, drive), second: stack(byMotion(offs, drive), beat('..l. .... ..l. ..l.').velocity(.6)), switchUp: drive, lull: offs.velocity(.6) })
+$: sub({ 'drop finale': subDropped(bassOver(bassline, harmony)), 'second switchUp': subDropped(bassOver(otherBass, harmony)), 'breakdown lull': subTone(bassOver("0@16", harmony)).gain(.5) })
+$: bass({ 'drop finale': warpedBass(bassOver(bassline, harmony, 1), "<-7 5 -12 7>"), second: stack(warpedBass(bassOver(otherBass, harmony, 1), "<12 -5>"), organBass(bassOver(otherBass, harmony, 2)).velocity(.35)), switchUp: foghorn(bassOver("0@3 0@3 0@2 1@3 0@3 ~@2", harmony, 1)) })
+$: hook({ intro: struck('psaltery', squeal, 4).lpf(1800), build: squealLead(tuned(squeal, 4)).lpf(saw.range(600, 5000).slow(4)), drop: stack(squealLead(tuned(squeal, 4)), struck('psaltery', squeal, 4).gain(.5), flowing(chopped('violinsShort', squeal, 4).gain(.45))), breakdown: stack(sung('flute', squeal, 4).gain(.7), struck('harp', squeal, 3).gain(.6)), rise: squealLead(tuned(squeal, 4)).lpf(2400),
+  second: stack(squealLead(tuned(squeal, 4)), chopped('violinsShort', squeal, 4).gain(.7), flowing(struck('marimba', squeal, 4).gain(.5))), switchUp: struck('marimba', squeal, 4), lull: struck('harp', squeal, 3), finale: stack(squealLead(tuned(squeal, 4)), struck('psaltery', squeal, 5).gain(.5), flowing(sung('flute', squeal, 4).gain(.45))) })
+$: pads({ 'drop second finale': sawStab(stabs, 900), 'intro breakdown lull': bowedPad('violinsLong', voiced(harmony, fifths, 55)).gain(.5), 'build switchUp': sampled('piano', stabs, .5).gain(.7) })
+$: effects({ rise: s('siren').n(0).slow(2).gain(.22), second: oneAndDone(dubSiren(tuned("7", 4)), 8) })
+$: transitions()

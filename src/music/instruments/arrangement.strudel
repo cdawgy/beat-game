@@ -1,0 +1,39 @@
+const roles = { drums: 1, tops: 2, sub: 3, bass: 4, hook: 5, pads: 6, effects: 7 }
+const buildingSections = ['build', 'rise', 'gasp']
+
+const sectionOfEachBar = sections.flatMap(({ name, bars }) => Array.from({ length: bars }, (_, bar) => ({ name, isLast: bar === bars - 1 })))
+const untilTheBreath = (part) => part.filterHaps((hap) => hap.whole.begin.valueOf() % 1 < .75)
+
+const inSections = (parts, cannotBreathe = false) => {
+  const patterns = {}
+  for (const [names, part] of Object.entries(parts)) for (const name of names.split(' ')) patterns[name] = patterns[name] ? stack(patterns[name], reify(part)) : reify(part)
+  const partOfBar = ({ name, isLast }) => {
+    const part = patterns[name] ?? silence
+    return isLast && !cannotBreathe && buildingSections.includes(name) ? untilTheBreath(part) : part
+  }
+  return slowcatPrime(...sectionOfEachBar.map(partOfBar))
+}
+const during = (name, part) => inSections({ [name]: part })
+const played = (role) => (parts) => inSections(parts, role === 'effects').orbit(roles[role])
+
+const drums = played('drums')
+const tops = played('tops')
+const sub = played('sub')
+const bass = played('bass')
+const hook = played('hook')
+const pads = played('pads')
+const effects = played('effects')
+
+const barsPerChoice = { hook: 8, bass: 8, harmony: 16 }
+const barsPerDetour = { hook: 72, bass: 24, harmony: 48 }
+const chosen = (kind, options, turn = 0) => {
+  const patterns = options.map(reify)
+  const indexAt = ({ span, controls }) => (controls?.[kind] ?? 0) + turn + Math.floor(span.begin / barsPerChoice[kind]) + Math.floor(span.begin / barsPerDetour[kind])
+  return new Pattern((state) => patterns[((indexAt(state) % patterns.length) + patterns.length) % patterns.length].query(state)).splitQueries()
+}
+const everyOtherPhrase = (part) => slowcatPrime(...Array(8).fill(silence), ...Array(8).fill(part))
+const secondHalf = (part) => slowcatPrime(silence, silence, silence, silence, part, part, part, part)
+const byFury = (calm, furious) => stack(calm.needs('calm'), furious.needs('fury'))
+const byMotion = (still, moving) => stack(still.needs('still'), moving.needs('moving'))
+const flowing = (part) => part.needs('flow')
+const struggling = (part) => part.needs('noFlow')

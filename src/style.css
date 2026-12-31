@@ -1,0 +1,22 @@
+@import './look/fonts.css';
+@import './look/tokens.css';
+@import './look/glass.css';
+@import './interface/styles/play.css';
+@import './interface/styles/quest.css';
+@import './interface/styles/honeycomb.css';
+@import './interface/styles/powers.css';
+@import './interface/styles/dialogs.css';
+@import './interface/styles/cards.css';
+@import './interface/styles/pack.css';
+@import './interface/styles/result.css';
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+#title-stage { position: fixed; inset: 0; z-index: 4; width: 100%; height: 100%; display: block; transition: opacity 0.9s; }
+#title-stage.leaving { opacity: 0; pointer-events: none; }
+#curtain { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+[hidden] { display: none !important; }
+h1, h2, h3, h4 { margin: 0; font: 700 1em/1.02 var(--lettering); text-wrap: balance; }
+p { margin: 0; }
+canvas.model, .m-model { display: block; }

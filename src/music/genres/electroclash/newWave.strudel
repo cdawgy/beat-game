@@ -1,0 +1,39 @@
+const harmony = chosen('harmony', ["<0 0 5 6>", "<0 0 0 0 3 3 4 4>", "<0 5 2 6>"])
+const beat = drummer(kitOf('kickHouse', 'snarePop', .8))
+const echoed = (part, gap = .1875, level = .4) => stack(part, part.late(gap).velocity(level), part.late(gap * 2).velocity(level * .4))
+const buzz = (line, brightness = 1100) => line.s('square').attack(.002).decay(.14).sustain(.55).release(.03).lpf(brightness).lpenv(1.8).lpdecay(.09).lpq(7).ftype('24db').distort(1.1).gain(.62)
+const coldStab = (chords) => chords.s('square').attack(.002).decay(.09).sustain(0).release(.03).lpf(2600).hpf(500).gain(.3)
+
+const rigid = beat('K... S... K... S...', 'K... S... K.K. S...')
+const pushed = beat('K... S... K..K S...', 'K.K. S... ..K. S..K')
+const fills = [beat('K... S... K... SSSS'), beat('K... S... K.S. S.PP'), beat('K... S.S. K... SSPS'), beat('K... S... T.T. tPtP')]
+const claps = beat('.... p... .... p...', '.... p... .... p..p')
+const ticking = beat('h.o. h.o. h.o. h.oh', 'h.o. h.o. hho. h.oh')
+const sixteens = beat('hhOh hhOh hh.h hhOh', 'hhOh h.Oh hhOh hhOO')
+
+const bassline = chosen('bass', [
+  "<[0 7 0 7 0 7 0 7 0 7 0 7 0 7 0 7] [0 7 0 7 0 7 0 7 0 7 0 7 6 6 4 4]>",
+  "<[0 ~ 7 0 ~ 0 7 ~ 0 ~ 7 0 ~ 2 3 ~] [0 ~ 7 0 ~ 0 7 ~ 0 ~ 7 0 ~ 6 4 ~]>",
+  "<[0 0 7 ~ 0 0 7 ~ 0 0 7 ~ 4 ~ 3 ~] [0 0 7 ~ 0 0 7 ~ 0 0 7 ~ 2 ~ -1 ~]>",
+])
+const otherBass = chosen('bass', [
+  "<[0 ~ 0 ~ 7 ~ 0 ~ 0 ~ 0 ~ 6 ~ 4 ~] [0 ~ 0 ~ 7 ~ 0 ~ 0 ~ 0 ~ 2 ~ 3 ~]>",
+  "<[0@3 7 0@2 7@2 0@3 7 0@2 9@2] [0@3 7 0@2 7@2 0@3 7 6@2 4@2]>",
+  "<[0 7 4 7 0 7 4 7 0 7 5 7 0 7 4 7] [0 7 3 7 0 7 3 7 0 7 2 7 0 7 1 7]>",
+])
+const tune = chosen('hook', [
+  "<[4 ~ 4 ~ 2 ~ 4 ~] [7 ~ ~ 6 ~ ~ 4 ~] [4 ~ 4 ~ 2 ~ 4 ~] [2 ~ ~ 1 0 ~ ~ ~] [4 ~ 4 ~ 2 ~ 4 ~] [7 ~ ~ 8 ~ ~ 9 ~] [11 ~ 9 ~ 8 ~ 7 ~] [6 ~ ~ 4 ~ ~ ~ ~]>",
+  "<[0 0 ~ 4 ~ 3 2 ~] [~ ~ ~ ~ ~ ~ ~ ~] [0 0 ~ 4 ~ 6 5 ~] [~ ~ ~ ~ ~ ~ ~ ~] [0 0 ~ 4 ~ 3 2 ~] [~ ~ ~ ~ ~ ~ ~ ~] [7 7 ~ 9 ~ 8 6 ~] [4 ~ 2 ~ 0 ~ ~ ~]>",
+  "<[7@3 4@3 5@2] [4@4 ~@4] [7@3 4@3 2@2] [3@4 ~@4] [7@3 9@3 7@2] [8@4 ~@4] [11@3 9@3 7@2] [6@3 4@5]>",
+])
+const reply = chosen('hook', ["<~ [~ ~ ~ ~ 7 ~ 9 11] ~ [~ ~ ~ ~ 9 ~ 7 4]>", "<~ [4 ~ 4 ~ 2 ~ 4 ~]>", "<~ [~ ~ ~ ~ 11 11 ~ 9] ~ [~ ~ 7 ~ 4 ~ ~ ~]>"])
+const stabs = voiced(harmony, triad, 57).struct("<[~ ~ x ~ ~ ~ x ~ ~ ~ x ~ ~ ~ x ~] [~ ~ x ~ ~ x ~ ~ ~ ~ x ~ ~ x ~ ~]>")
+const pianoTune = (line) => chopped('piano', line, 4).clip(.6)
+
+$: drums({ intro: beat('K... .... K... ....', 'K... .... K... S...'), build: stack(beat('K... K... K... K...'), roll('clapWide', .35)), drop: withFills(byFury(rigid, pushed), fills), second: withFills(stack(pushed, claps), fills), finale: withFills(stack(pushed, claps), fills), switchUp: withFills(beat('K..K ..K. S..K ..K.', 'K..K ..K. S... S.S.'), fills), breakdown: claps, lull: beat('K... .... .... ....'), rise: shortRoll('snarePop') })
+$: tops({ 'intro build': ticking.velocity(.8), 'drop finale': byMotion(ticking, sixteens), second: stack(byMotion(ticking, sixteens), everyOtherPhrase(beat('..l. .l.. ..l. l.l.').velocity(.6))), switchUp: sixteens, 'breakdown lull': beat('h... h... h... h.h.').velocity(.7) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.7), 'second switchUp': subTone(bassOver(otherBass, harmony)).gain(.7), breakdown: subTone(bassOver("0@14 ~ ~", harmony)).gain(.5) })
+$: bass({ 'intro build': buzz(bassOver("0 7 0 7 0 7 0 7", harmony, 1), saw.range(300, 1000).slow(4)).velocity(.6), drop: buzz(bassOver(bassline, harmony, 1)), second: buzz(bassOver(otherBass, harmony, 1), "<900 1500 1200 2000>"), switchUp: buzz(bassOver(otherBass, harmony, 1), sine.range(500, 2400).slow(8)), finale: stack(buzz(bassOver(chosen('bass', [bassline, otherBass]), harmony, 1), 1700), buzz(bassOver(bassline, harmony, 2), 900).velocity(.3)) })
+$: hook({ build: pianoTune(tune).velocity(.7), drop: stack(echoed(pianoTune(tune)), flowing(chopped('organ', reply, 5).gain(.45))), second: stack(pianoTune(tune), struck('harpsichord', tune, 4).late(1).velocity(.55), flowing(chopped('violinsShort', reply, 4).gain(.7))), 'breakdown lull': echoed(sung('choir', tune, 4).gain(.6), .25, .5), switchUp: echoed(pianoTune(reply).fast(1), .125, .55), finale: stack(pianoTune(tune), chopped('organ', tune, 4).late(.5).gain(.4), flowing(struck('glockenspiel', reply, 5).gain(.4))) })
+$: pads({ 'drop finale': coldStab(stabs), second: stack(coldStab(stabs), sampled('fmKeys', stabs, .4).gain(.6)), switchUp: coldStab(stabs.late(.0625)), 'intro breakdown lull': warmPad(voiced(harmony, fifths, 48), 900), build: coldStab(stabs).velocity(.7) })
+$: transitions()

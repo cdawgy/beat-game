@@ -1,0 +1,16 @@
+const handDrumLetters = {
+  V: { s: 'darbuka', n: 0, gain: .62 }, v: { s: 'darbuka', n: 1, gain: .5 }, W: { s: 'darbuka', n: 3, gain: .42 },
+  y: { s: 'frameDrumSmall', n: 0, gain: .5 }, Y: { s: 'frameDrumSmall', n: 2, gain: .66 },
+  n: { s: 'logDrum', n: 1, gain: .46 }, N: { s: 'logDrum', n: 0, gain: .6 },
+  u: { s: 'handClap', gain: .62 }, U: { s: 'handClap', gain: .95 },
+  i: { s: 'fingerCymbal', gain: .24 }, I: { s: 'triangle', n: 1, gain: .24 },
+  Z: { s: 'shakerSlap', gain: .42 }, A: { s: 'warDrumMuted', gain: .7 },
+}
+const handKitOf = (kick, snare, duck) => ({ ...kitOf(kick, snare, duck), ...handDrumLetters })
+const swell = s('cymbalSwell').speed(1.08).gain(.42)
+const softLanding = stack(s('crash').n(1).gain(.26), s('giantDrum').n(0).gain(.6), s('bellTree').gain(.2))
+const softTransitions = () => effects({
+  'build gasp': slowcatPrime(silence, silence, silence, swell), rise: slowcatPrime(silence, swell),
+  'drop second finale frenzy': oneAndDone(softLanding, 8), rampage: slowcatPrime(silence, silence, silence, silence, softLanding, silence, silence, silence),
+  'breakdown lull switchUp': oneAndDone(s('windChimes').gain(.3), 8),
+})

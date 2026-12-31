@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 3 4 0>", "<0 0 3 3 6 6 2 2>", "<5 4 3 4>"])
+const beat = drummer(kitOf('kickHouse', 'snareSoft', .6))
+
+const guaguanco = beat('K... S.K. ...K S...', 'K... S.K. ...K S..g', 'K... S.K. .g.K S...', 'K..k S.K. ...K S.g.')
+const fiery = beat('K..g S.K. .g.K S..s', 'K..k S.K. ..kK S.g.', 'K... S.Kg ...K S.ss', 'K.g. S.K. .g.K Sg.g')
+const fills = [beat('K... S.K. QQ.K qqQQ'), beat('K... S.K. BbBb TtTt'), beat('K..K ..K. ...K S.SS'), beat('K... S.K. .... QqQQ')]
+const clave = beat('w..w ..w. ..w. w...').velocity(.9)
+const tumbao = beat('..q. .Qq. ..qQ .qQQ', '..q. .Qq. .qq. qQ.Q')
+const bongos = beat('b.bB b.b. b.bB bBb.', 'b.bB b.bb .BbB b.B.')
+const shake = beat('jjJj jjJj jjJj jjJj')
+
+const bassline = chosen('bass', [
+  "<[~ ~ ~ 4 ~ ~ 7@2 ~ ~ ~ 4 0@4] [~ ~ ~ 4 ~ ~ 6@2 ~ ~ ~ 4 2@4]>",
+  "<[0@3 0 ~ ~ 4@2 ~ ~ 7@2 ~ 4 ~ ~] [0@3 0 ~ ~ 4@2 ~ ~ 9@2 ~ 7 ~ ~]>",
+  "<[~ ~ 0 ~ ~ 2 ~ 4 ~ ~ 4@2 ~ 6 7 ~] [~ ~ 0 ~ ~ 2 ~ 4 ~ ~ 2@2 ~ 0 -1 ~]>",
+])
+const salsa = chosen('bass', ["<[0 ~ ~ 4 ~ ~ 7 ~ 0 ~ ~ 4 ~ 6 ~ 7] [0 ~ ~ 4 ~ ~ 7 ~ 9 ~ ~ 7 ~ 4 ~ 2]>", "<[0@2 ~@2 4@2 7@2 ~@2 6@2 4@2 2@2]>"])
+
+const fiesta = chosen('hook', [
+  "<[0 ~ 2 4 ~ 2 4 ~] [7 ~ ~ 6 ~ 4 ~ ~] [1 ~ 3 5 ~ 3 5 ~] [8 ~ ~ 7 ~ 5 ~ ~] [2 ~ 4 6 ~ 4 6 ~] [9 ~ ~ 8 ~ 6 ~ ~] [7 ~ 9 ~ 11 ~ 10 9] [8 ~ 7@2 ~@4]>",
+  "<[~ 7 ~ 7 8 ~ 7 4] [~ 6 ~ 4 ~ ~ ~ ~] [~ 7 ~ 7 8 ~ 9 7] [~ 11 ~ 9 ~ ~ ~ ~]>",
+  "<[4 4 ~ 2 ~ 4 7@2] [~ 6 4 ~ 2@2 ~ ~] [3 3 ~ 1 ~ 3 6@2] [~ 5 3 ~ 4@2 ~ ~]>",
+])
+const flourishes = chosen('hook', ["<~ [~ ~ ~ ~ 7 8 9 11] ~ [~ ~ ~ ~ 14 11 9 7]>", "<~ [~ ~ 9 ~ 11 ~ 9 ~] ~ [~ 4 ~ 7 ~ 9 ~ ~]>"])
+const montuno = voiced(harmony, triad, 60).struct("<[x ~ x x ~ x ~ x ~ x ~ x ~ x x ~] [~ x ~ x ~ x x ~ x ~ x ~ x ~ x ~]>")
+const chucks = voiced(harmony, seventh, 55).struct("<[~ ~ x ~ ~ x ~ x ~ ~ ~ x ~ ~ x ~] [~ ~ x ~ ~ x ~ ~ ~ ~ x ~ ~ x x ~]>")
+
+$: drums({ intro: stack(clave, tumbao.velocity(.8)), build: stack(clave, guaguanco.velocity(.7), roll('conga', .45)), drop: stack(withFills(byFury(guaguanco, fiery), fills), clave.velocity(.8)), 'breakdown lull': stack(clave, tumbao),
+  rise: shortRoll('bongo', .5), second: stack(withFills(fiery, fills), clave, bongos.velocity(.6)), switchUp: stack(withFills(beat('K... ..K. .... S...', 'K... ..K. ...K ..S.'), fills), bongos), finale: stack(withFills(fiery, fills), clave, bongos.velocity(.6)) })
+$: tops({ 'intro build': tumbao, 'drop finale': stack(tumbao, byMotion(beat('..o. ..o. ..o. ..o.'), shake)), second: stack(tumbao, shake.velocity(.7), everyOtherPhrase(beat('l... ..l. .l.. l...')).velocity(.7)), switchUp: stack(tumbao, beat('m.m. .mm. m.m. .m.m')), breakdown: shake.velocity(.4) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.65), 'second switchUp': subTone(bassOver(salsa, harmony)).gain(.65), breakdown: subTone(bassOver("0@6 ~@10", harmony)).gain(.45) })
+$: bass({ 'drop finale': uprightBass(bassOver(bassline, harmony, 1)), second: stack(uprightBass(bassOver(salsa, harmony, 1)), organBass(bassOver(salsa, harmony, 1)).velocity(.45)), switchUp: uprightBass(bassOver(salsa, harmony, 1)) })
+$: hook({ 'intro build': struck('strumstick', fiesta, 3).gain(.7), drop: stack(struck('piano', fiesta, 4), struck('piano', fiesta, 3).gain(.5), struck('strumstick', fiesta, 3).gain(.55), flowing(chopped('violinsShort', flourishes, 4))), breakdown: stack(struck('strumstick', fiesta, 3), sung('flute', flourishes, 4).gain(.6)),
+  second: stack(struck('piano', fiesta, 4), sung('choir', fiesta, 3).vowel("<a e>").gain(.6), flowing(struck('marimba', flourishes, 4))), switchUp: stack(struck('strumstick', flourishes, 3), struck('piano', flourishes, 3).late(1)), lull: struck('strumstick', fiesta, 3).gain(.6), finale: stack(struck('piano', fiesta, 4), struck('strumstick', fiesta, 3).gain(.8), chopped('violinsShort', flourishes, 4), sung('flute', fiesta, 4).gain(.45)) })
+$: pads({ 'drop finale': stack(sampled('piano', montuno, .5).gain(.35), sampled('strumstick', chucks, .35).gain(.3)), second: stack(sampled('piano', montuno, .5).gain(.45), sampled('fmKeys', chucks, .5).gain(.4)), 'intro breakdown lull': warmPad(voiced(harmony, seventh, 57), 900), 'build switchUp': sampled('piano', montuno, .45).gain(.4) })
+$: transitions()

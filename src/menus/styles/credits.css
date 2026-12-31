@@ -1,0 +1,8 @@
+.m-credits .m-page-body { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); gap: 0.9rem; width: min(66rem, 100%); }
+.m-credit-pane { --lead-width: 5px; display: flex; flex-direction: column; gap: 0.4rem; padding: 1.1rem clamp(1.1rem, 2.4vw, 1.8rem) 1.2rem; line-height: 1.3; }
+.m-credit-pane h3 { font-size: 1.8rem; color: var(--amber-light); }
+.m-credit-links { display: flex; flex-wrap: wrap; gap: 0 1.4rem; margin-top: auto; }
+.m-credit-links a { padding: 0.35rem 0; font-weight: 700; color: var(--cream); text-underline-offset: 0.2em; }
+.m-credit-links a:hover { color: var(--amber-light); }
+.m-credit-links a:focus-visible { outline: 3px solid var(--cream); outline-offset: 3px; }
+@media (max-width: 640px) { .m-credits .m-page-title { font-size: 1.7rem; } }

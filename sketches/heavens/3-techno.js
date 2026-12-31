@@ -1,0 +1,31 @@
+// 3. Inside the storm. Techno, 146, E phrygian
+// bars 1-8 quiet, 9-16 build, 17-32 drop
+samples('https://raw.githubusercontent.com/cdawgy/beat-game/main/public/samples/strudel.json', 'https://raw.githubusercontent.com/cdawgy/beat-game/main/public/samples/')
+setcpm(146/4)
+all(x => x.postgain(.55))
+const climb = (quiet, build, drop) => arrange([8, quiet], [8, build.mask("<1!7 [1 1 1 0]>")], [16, drop])
+const hit = (sound, steps) => s(sound).struct(steps)
+const landing = stack(hit("crash", "<x ~!15>").gain(.5), hit("giantDrum", "<x ~!15>").gain(.9))
+
+const kick = hit("kickHard", "x*4").duckorbit(2).duckattack(.16).duckdepth(.85)
+const rumble = hit("giantDrum", "[~ x x x]*4").lpf(160).gain("[0 .35 .5 .65]*4").orbit(2)
+const claps = hit("clapWide", "~ x ~ x").gain(.5)
+const openHats = hit("hatOpen", "[~ x]*4").gain(.5)
+const metal = stack(hit("anvil", "{~ ~ ~ x ~ ~ ~ ~ ~ x ~}%16").gain(.22), hit("rimClick", "{x ~ ~ x ~ ~ x}%16").gain(.4))
+const ride = hit("ride", "x*8").gain("[.25 .4]*4")
+const tomRoll = hit("tomLow", "<x*4 x*4 x*4 x*4 x*8 x*8 x*16 x*16>").gain(saw.range(.2, .75).slow(8))
+
+const pulse = n("{0 ~ 7 0 1 ~ 0 3 ~ 0 5}%16").scale("E3:phrygian").s("danTranh").clip(.8)
+const strings = n("0*16").scale("E2:phrygian").s("cellosShort").gain("[.6 .25 .35 .25]*4")
+const turning = n("<0!6 1 -1>*16").scale("E2:phrygian").s("cellosShort").gain("[.7 .3 .4 .3]*4")
+const chant = n("<[0,4] [0,4] [1,5] [0,4]>").scale("E3:phrygian").s("choir").struct("<[x@3 ~ ~ x ~ ~] [~ ~ x@2 ~ ~ x ~]>").vowel("o")
+const bell = n("<4 ~ ~ ~ 5 ~ 4 ~>").scale("E4:phrygian").s("tubularBells").gain(.6)
+const wind = n("<[0,4] [1,5]>/2").scale("A4:phrygian").s("violinsTremolo").attack(.5).release(.5)
+const deep = n("[~ 0 ~ 0]*4").scale("E1:phrygian").s("sine").decay(.12).sustain(.3).gain(.6)
+
+$: climb(kick.gain(.7).lpf(500), stack(kick, tomRoll), stack(kick, claps, landing))
+$: climb(metal, stack(metal, openHats), stack(metal, openHats, ride))
+$: climb(silence, rumble.gain(.3), stack(rumble, deep)).orbit(2)
+$: climb(strings.lpf(700), turning.lpf(saw.range(500, 5000).slow(8)), turning).orbit(2)
+$: climb(silence, pulse.gain(saw.range(.2, .7).slow(8)), pulse.gain(.75)).delay(.3).delaytime(.308).delayfeedback(.45).orbit(2)
+$: climb(bell, wind.gain(saw.range(.1, .55).slow(8)), stack(chant.gain(.65), bell.gain(.45))).room(.5).orbit(2)

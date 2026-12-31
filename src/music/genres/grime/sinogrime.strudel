@@ -1,0 +1,38 @@
+const harmony = chosen('harmony', ["<0 0 5 6>", "<0 0 0 0 3 3 6 6>", "<0 3 5 0>"])
+const beat = drummer(handKitOf('kickDeep', 'snareDub', .65))
+const echoed = (part, gap = .25, level = .5) => stack(part, part.late(gap).velocity(level), part.late(gap * 2).velocity(level * .45))
+const eights = (first, second) => slowcatPrime(...Array(8).fill(first), ...Array(8).fill(second))
+const squareBass = (line, brightness = 500) => line.s('square').attack(.012).decay(.2).sustain(.85).release(.08).lpf(brightness).ftype('24db').gain(.62)
+const bowed = (line) => playedOn('cellosLong', line).attack(.04).release(.1).gain(.9)
+
+const stride = beat('K... ..K. S... ....', 'K... .... S.K. .K..')
+const sidle = beat('K.K. .... S... ..K.', 'K... ...K S... K...')
+const fills = [beat('K... ..K. S... S.SS'), beat('K... K... S.n. nnSS'), beat('K..K .... S.S. SSSS'), beat('K... .... S... yyYY')]
+const wood = beat('..n. ..n. ..n. n.n.', '..n. .nn. ..N. ..nN')
+const silk = beat('h.hn h.hi h.hn h.ih', 'h.ih h.hn h.hi hnhN')
+
+const bassline = chosen('bass', [
+  "<[0@8 ~@4 0@4] [~@2 0@6 ~@4 4@4] [0@8 ~@4 2@4] [3@6 ~@2 4@4 6@4]>",
+  "<[0@3 ~@3 0@2 ~@4 7@4] [0@3 ~@3 4@2 ~@4 6@4]>",
+  "<[0@6 0@6 ~@4] [0@6 2@6 4@4]>",
+])
+const otherBass = chosen('bass', [
+  "<[0@2 ~@2 7@2 ~@2 0@2 ~@2 4@2 3@2] [0@2 ~@2 7@2 ~@2 2@2 ~@2 3@2 4@2]>",
+  "<[0@4 4@4 ~@4 7@2 4@2] [0@4 6@4 ~@4 4@2 2@2]>",
+])
+const tune = chosen('hook', [
+  "<[4 7 9 ~ 7 4 ~ ~] [3 ~ 4 ~ ~ ~ ~ ~] [4 7 9 ~ 11 9 ~ ~] [7 ~ ~ ~ ~ ~ ~ ~] [4 7 9 ~ 7 4 ~ ~] [3 ~ 2 ~ 0 ~ ~ ~] [2 3 4 ~ 7 ~ 9 11] [9 ~ 7 ~ ~ ~ ~ ~]>",
+  "<[11 ~ 9 7 ~ ~ 9 ~] [7 ~ 4 ~ ~ ~ ~ ~] [11 ~ 9 7 ~ ~ 4 ~] [3 ~ 4 ~ ~ ~ ~ ~]>",
+  "<[0 ~ 2 4 7@2 ~ ~] [9 ~ 7 4 2@2 ~ ~] [3 ~ 4 7 9@2 ~ ~] [11 ~ 9 7 4@2 ~ ~]>",
+])
+const reply = chosen('hook', ["<~ [~ ~ ~ ~ 14 16 14 11]>", "<~ [~ ~ ~ ~ ~ 9 11 14] ~ [~ ~ ~ 7 ~ 4 ~ 2]>", "<~ [~ ~ 11 ~ 9 ~ 7 ~]>"])
+const silkStrings = voiced(harmony, triad, 57)
+const zither = arpeggio("<[0 ~ 2 4 ~ 3 ~ ~] [~ 4 2 ~ 0 ~ 3 ~]>", harmony, fifths, 4)
+
+$: drums({ intro: beat('f... .... .... ....'), build: stack(stride.velocity(.6), roll('rimClick', .4)), drop: withFills(byFury(eights(stride, sidle), sidle), fills), second: withFills(eights(sidle, stride), fills), finale: withFills(stack(sidle, beat('.... p... .... p...').velocity(.8)), fills), switchUp: withFills(beat('K... .... S... ....', '.... ..K. S... ..K.'), fills), 'breakdown lull': beat('f... .... r... ....').velocity(.6), rise: shortRoll('snareDub') })
+$: tops({ 'intro build': wood.velocity(.8), 'drop finale': byMotion(eights(wood, silk), silk), second: byMotion(eights(silk, stack(silk, beat('.... ..I. .... I...').velocity(.6))), silk), switchUp: wood, 'breakdown lull': beat('.... i... .... i...') })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.8), 'second switchUp': subTone(bassOver(otherBass, harmony)).gain(.8), breakdown: subTone(bassOver("0@16", harmony)).gain(.5) })
+$: bass({ 'intro build': bowed(bassOver("0@12 ~ ~ ~ ~", harmony, 1)).velocity(.7), drop: eights(bowed(bassOver(bassline, harmony, 1)), squareBass(bassOver(bassline, harmony, 1), 700)), second: squareBass(bassOver(otherBass, harmony, 1), eights(600, 1200)), switchUp: bowed(bassOver(otherBass, harmony, 1)), finale: stack(squareBass(bassOver(eights(bassline, otherBass), harmony, 1), 900), bowed(bassOver(bassline, harmony, 1)).velocity(.6)) })
+$: hook({ intro: echoed(playedOn('harp', zither).velocity(.6)), build: struck('danTranh', tune, 4).velocity(.7), drop: stack(eights(echoed(struck('danTranh', tune, 4)), echoed(struck('strumstick', tune, 4))), flowing(struck('glockenspiel', reply, 4).gain(.4))), second: stack(struck('psaltery', tune, 4), struck('danTranh', tune, 4).late(1).velocity(.65), playedOn('harp', zither).gain(.5), flowing(sung('ocarina', reply, 4).gain(.6))), 'breakdown lull': echoed(sung('flute', tune, 4).gain(.55)), switchUp: echoed(struck('danTranh', tune, 4).ply("<1 [1 2] 1 [2 4]>"), .125, .5), finale: stack(struck('danTranh', tune, 4), sung('flute', tune, 4).late(.5).gain(.45), playedOn('harp', zither).gain(.5), flowing(struck('glockenspiel', reply, 4).gain(.4))) })
+$: pads({ 'intro breakdown lull': bowedPad('violinsTremolo', silkStrings).gain(.4), 'build switchUp': bowedPad('violinsLong', silkStrings).gain(.5), 'drop finale': bowedPad('violinsLong', voiced(harmony, fifths, 60)).gain(.45), second: sampled('violinsPluck', silkStrings.struct("<[~ x ~ ~ ~ ~ x ~] [~ ~ x ~ ~ x ~ ~]>"), .7) })
+$: transitions()

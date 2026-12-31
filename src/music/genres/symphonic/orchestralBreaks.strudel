@@ -1,0 +1,32 @@
+const harmony = chosen('harmony', ["<0 0 5 4>", "<0 3 0 4>", "<0 0 0 0 5 5 4 4>"])
+const beat = drummer(kitOf('kickBreak', 'snareBreak', .6))
+
+const breaks = stack(beat('K.K. .... ..K. ....', 'K.K. .... .KK. ....'), beat('.... S..g .g.. S..g', '.... S..g .g.. S.g.'))
+const busy = stack(beat('K.K. ..K. ..KK ....', 'K.K. .... K.K. ..K.'), beat('.... S..g .g.g S.gg', '.g.. S..g ...g Sg.S'))
+const fills = [beat('K... S.S. K.S. SSSS'), beat('K.K. S..S ..S. SSSS'), beat('TtTt S... TtTt SSSS'), beat('K... S... .... SSSS')]
+const hats = beat('h.h. h.h. h.h. h.h.', 'h.h. h.h. h.h. hhhO')
+const fast = beat('hhhh hhHh hhhh hhHO', 'hhHh hhhh hhHh hhHO')
+
+const bassline = chosen('bass', [
+  "<[0@3 0@3 0@2 ~@2 4@2 2@4] [0@3 0@3 0@2 ~@2 5@2 4@4]>",
+  "<[0 ~ 0 0 ~ ~ 4 ~ 0 ~ 0 ~ 6 ~ 4 ~]>",
+  "<[0@6 0@2 4@6 2@2] [0@6 0@2 5@4 6@4]>",
+])
+const crusade = chosen('hook', [
+  "<[0 ~ 2 4 ~ ~ 4 ~] [5 ~ 4 2 ~ ~ ~ ~] [0 ~ 2 4 ~ ~ 7 ~] [6@6 ~@2]>",
+  "<[7@3 7@3 6@2] [4@3 5@3 4@2] [7@3 7@3 9@2] [11@6 ~@2]>",
+  "<[4@8] [6@4 7@4] [9@6 7@2] [8@8]>",
+])
+const ostinato = arpeggio("<[0 0 2 0 1 0 2 0 0 0 2 0 3 2 1 2] [3 2 1 2 0 1 2 1 3 2 1 2 4 3 2 1]>", harmony, triad, 3)
+const spiccato = playedOn('violinsShort', ostinato.add(note(12))).attack(.002).release(.05).gain(.55)
+const low = playedOn('cellosShort', ostinato).attack(.002).release(.05).gain(.6)
+const thunder = struck('timpani', "<[0 ~ ~ 0 ~ ~ 4 ~] [0 ~ 4 ~ ~ ~ 4 4]>", 1).gain(.8)
+
+$: drums({ intro: thunder, build: stack(beat('K... K... K... K...'), roll('fieldSnare', .45)), 'drop finale': stack(withFills(byFury(breaks, busy), fills), oneAndDone(thunder, 4)), second: stack(withFills(busy, fills), thunder), breakdown: struck('timpani', "<0 0 4 ~>", 1), rise: shortRoll('snareBreak', .55), switchUp: withFills(stack(beat('K... .... ..K. ....'), beat('.... .... S... ....')), fills), lull: struck('timpani', "<0 ~>", 1).gain(.5) })
+$: tops({ 'intro build': hats.velocity(.6), 'drop finale': byMotion(hats, fast), second: stack(byMotion(hats, fast), beat('c... .... .... ....').velocity(.5)), switchUp: beat('d.d. d.d. d.d. d.d.') })
+$: sub({ 'drop finale second switchUp': subTone(bassOver(bassline, harmony)).velocity(.65), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.45) })
+$: bass({ 'intro build': pluckedCello(bassOver(bassline, harmony, 1)).velocity(.6), 'drop finale': stack(reese(bassOver(bassline, harmony, 1), 500).velocity(.6), pluckedCello(bassOver(bassline, harmony, 1))), second: stack(reese(bassOver(chosen('bass', [bassline], 1), harmony, 1), 800).velocity(.65), pluckedCello(bassOver(chosen('bass', [bassline], 1), harmony, 1))), switchUp: pluckedCello(bassOver("0@3 0@3 0@2 0@3 0@3 4@2", harmony, 1)) })
+$: hook({ intro: sung('flute', crusade, 4).gain(.6), build: low, drop: stack(sung('violinsLong', crusade, 4).gain(.8), sung('choir', crusade, 3).gain(.6), flowing(chopped('violinsShort', crusade, 5).gain(.4))), breakdown: stack(sung('flute', crusade, 4), playedOn('harp', arpeggio("0 2 1 3 2 4 3 5", harmony, triad, 4)).gain(.6)), rise: chopped('choir', "0*8", 3),
+  second: stack(sung('horns', crusade, 3), sung('violinsLong', crusade, 4).gain(.7), struck('piano', crusade, 4).gain(.6), flowing(struck('glockenspiel', crusade, 5).gain(.35))), switchUp: stack(low, struck('tubularBells', crusade, 4).gain(.6)), lull: struck('harp', crusade, 4), finale: stack(sung('trumpets', crusade, 4).gain(.6), sung('violinsLong', crusade, 4), sung('choir', crusade, 3).gain(.7), struck('tubularBells', crusade, 4).gain(.4)) })
+$: pads({ 'intro breakdown lull': stack(bowedPad('violinsTremolo', voiced(harmony, triad, 57)).gain(.5), bowedPad('cellosLong', voiced(harmony, fifths, 45))), build: bowedPad('violinsTremolo', voiced(harmony, fifths, 60)), 'drop finale': stack(spiccato, sampled('choir', voiced(harmony, fifths, 52).struct("x"), .95).gain(.45)), second: stack(spiccato, low.gain(.45), sampled('choir', voiced(harmony, triad, 52).struct("x"), .95).gain(.45)), switchUp: bowedPad('cellosTremolo', voiced(harmony, fifths, 45)) })
+$: transitions()

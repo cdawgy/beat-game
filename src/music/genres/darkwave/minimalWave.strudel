@@ -1,0 +1,34 @@
+const harmony = chosen('harmony', ["<0 0 0 0 5 5 6 6>", "<0 0 3 0>", "<0 0 1 0 0 0 5 4>"])
+const beat = drummer(kitOf('kickGarage', 'snareSteel', .8))
+
+const box = stack(beat('K... K... K... K...'), beat('.... S... .... S...').room(.3))
+const tick = stack(beat('K... K... K... K..K', 'K... K... K.K. K...'), beat('.... S... .... S...', '.... S... .... S.S.').room(.3), beat('.... p... .... p...'))
+const fills = [beat('K... S... K.K. SSSS'), beat('K... S... w.ww SSSS'), beat('K... S... K... S...'), beat('K... S... llLl SSSS')]
+const offs = beat('..o. ..o. ..o. ..o.', '..o. ..o. ..o. ..oo')
+const sixteenths = beat('hhoh hhoh hhoh hhoh', 'hhoh hhoh hhoh hooh')
+const clink = beat('.... ..l. .... ....', '.... .... .... .l..', '.... ..l. .... l...', '.... .... ..l. ....')
+const machine = (line, brightness) => line.s('square').attack(.002).decay(.1).sustain(.25).release(.02).lpf(brightness).lpenv(2).lpdecay(.07).lpq(5).gain(.6)
+
+const bassline = chosen('bass', [
+  "<[0 ~ 0 0 ~ 0 7 ~ 0 ~ 0 0 ~ 0 6 ~] [0 ~ 0 0 ~ 0 7 ~ 4 ~ 4 4 ~ 3 2 ~]>",
+  "<[0 0 7 0 0 7 0 0 0 0 7 0 6 0 4 0] [0 0 7 0 0 7 0 0 4 0 4 0 2 0 1 0]>",
+  "<[0 ~ 7 0 ~ 7 0 ~ 0 ~ 7 0 ~ 7 4 2]>",
+])
+const signal = chosen('hook', [
+  "<[4 ~ ~ 4 ~ ~ 2 ~ 4 ~ ~ 5 ~ ~ 4 ~] [2 ~ ~ 1 ~ ~ 0 ~ ~ ~ ~ ~ ~ ~ ~ ~]>",
+  "<[0 ~ 4 ~ 7 ~ 4 ~ 0 ~ 4 ~ 8 ~ 7 ~] [0 ~ 4 ~ 7 ~ 4 ~ 6 ~ 4 ~ 2 ~ 1 ~]>",
+  "<[7@6 4@6 5@4] [4@12 ~@4] [7@6 4@6 8@4] [7@12 ~@4]>",
+])
+const blips = chosen('hook', ["<~ [~ ~ ~ ~ 11 ~ 9 ~]>", "<[~ ~ ~ ~ ~ ~ 14 11] ~>", "<~ [~ 7 ~ 9 ~ 11 ~ ~]>"])
+const lead = (line, octave) => superLead(tuned(line, octave), 2200).unison(2).gain(.3).delay(.3).delayfeedback(.3)
+const shiver = (chords) => playedOn('violinsTremolo', chords).attack(.15).release(.3).gain(.45)
+const stabs = voiced(harmony, triad, 57).struct("<[~ ~ x ~ ~ ~ x ~] [~ ~ x ~ ~ x ~ ~]>")
+
+$: drums({ intro: beat('K... K... K... K...').velocity(.8), build: stack(beat('K... K... K... K...'), roll('snareSteel', .35)), 'drop finale': withFills(byFury(box, tick), fills), second: withFills(tick, fills), breakdown: beat('.... .... .... S...').room(.4).velocity(.6), rise: shortRoll('snareSteel', .45), switchUp: withFills(stack(beat('K... ..K. ..K. ....'), beat('.... S... .... S...')), fills), lull: beat('.... r... .... r...') })
+$: tops({ 'intro build': offs, 'drop finale': stack(byMotion(offs, sixteenths), clink), second: stack(byMotion(offs, sixteenths), clink, beat('e.e. e.e. e.e. e.eE').velocity(.6)), switchUp: stack(sixteenths, clink), 'breakdown lull': clink })
+$: sub({ 'drop finale second switchUp': subTone(bassOver("[~ 0@3]*4", harmony)).velocity(.55), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.45) })
+$: bass({ 'intro build': machine(bassOver(bassline, harmony, 1), saw.range(300, 900).slow(4)), 'drop finale': machine(bassOver(bassline, harmony, 1), "<900 1100 900 1500>"), second: stack(machine(bassOver(chosen('bass', [bassline], 1), harmony, 1), "<1200 1600 1000 2000>"), playedOn('bassPluck', bassOver("0 0 0 0 0 0 0 0", harmony, 1)).velocity(.6)), switchUp: machine(bassOver(bassline, harmony, 2), 700) })
+$: hook({ build: lead(signal, 3), drop: stack(lead(signal, 4), flowing(struck('vibraphone', blips, 4).gain(.6))), breakdown: stack(sung('violinsLong', signal, 4), struck('vibraphone', blips, 4)), rise: lead("0*8 4*8", 4),
+  second: stack(struck('vibraphone', signal, 4), lead(signal, 3), sung('violinsLong', blips, 4).gain(.6), flowing(struck('piano', signal, 4).gain(.4))), switchUp: stack(lead(signal, 3), struck('vibraphone', blips, 4)), lull: struck('vibraphone', signal, 4).gain(.7), finale: stack(lead(signal, 4), struck('vibraphone', signal, 4).gain(.7), sung('violinsLong', blips, 4).gain(.6)) })
+$: pads({ 'intro build lull': shiver(voiced(harmony, fifths, 57)), drop: sawStab(stabs, 900).velocity(.6), breakdown: stack(shiver(voiced(harmony, triad, 57)), bowedPad('cellosLong', voiced(harmony, fifths, 45))), second: stack(sawStab(stabs, 1200).velocity(.6), shiver(voiced(harmony, fifths, 64))), finale: stack(sawStab(stabs, 1400).velocity(.6), shiver(voiced(harmony, triad, 57))), switchUp: shiver(voiced(harmony, triad, 57)) })
+$: transitions()

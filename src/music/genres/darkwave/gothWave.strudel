@@ -1,0 +1,33 @@
+const harmony = chosen('harmony', ["<0 6 5 4>", "<0 0 0 0 3 3 4 4>", "<0 5 6 0>"])
+const beat = drummer(kitOf('kickBreak', 'snareBreak', .55))
+
+const ritual = stack(beat('K... .... K... ....', 'K... .... K..K ....'), beat('.... S... .... S...').room(.55), beat('..T. ..T. ..Tt ..tt', '..T. ..T. .tT. T.tt').velocity(.8))
+const gallop = stack(beat('K.K. .... K.K. ....', 'K... ..KK .K.. ..K.'), beat('.... S... .... S...', '.... S..g .g.. S..g').room(.55), beat('T.tT ..tT T.tT .ttt').velocity(.5))
+const fills = [beat('T.T. T.T. tttt SSSS'), beat('K... S... F.F. SSSS'), beat('K... S... ttTT ttSS'), beat('F... F... F.F. SSSS')]
+const hats = beat('h.h. h.h. h.h. h.h.', 'h.h. h.h. h.hh h.hO')
+const rides = beat('d.d. d.d. d.d. d.d.', 'd.d. d.dd d.d. d.dO')
+const picked = (line) => stack(playedOn('bassPluck', line).release(.05), line.s('square').attack(.002).decay(.12).sustain(.35).release(.03).lpf(700).distort(.8).gain(.3))
+
+const bassline = chosen('bass', [
+  "<[0@2 0 0 4@2 0 0 6@2 0 0 4@2 2@2] [0@2 0 0 4@2 0 0 7@2 6@2 4@2 2@2]>",
+  "<[0 ~ 0 0 ~ 0 4 ~ 0 ~ 0 0 ~ 0 2 ~] [0 ~ 0 0 ~ 0 4 ~ 6 ~ 6 4 ~ 2 1 ~]>",
+  "<[0@3 7@3 0@2 0@3 6@3 4@2] [0@3 7@3 0@2 2@3 4@3 6@2]>",
+])
+const widow = chosen('hook', [
+  "<[0@4 2@4 4@6 2@2] [3@8 2@4 1@4] [0@4 2@4 4@6 6@2] [5@8 4@8]>",
+  "<[7 ~ ~ 4 5 ~ 4 ~] [2@8] [7 ~ ~ 9 8 ~ 6 ~] [4@8]>",
+  "<[9@3 8@3 7@2 4@8] [7@3 6@3 5@2 2@8]>",
+])
+const crows = chosen('hook', ["<~ [~ ~ ~ ~ 7 4 ~ 2]>", "<[~ ~ ~ ~ ~ ~ 11 ~] ~ [~ ~ ~ ~ ~ 9 8 7] ~>", "<~ [~ ~ ~ ~ ~ ~ 4 7]>"])
+const guitar = (line, octave) => struck('strumstick', line, octave).room(.5).delay(.3).delayfeedback(.3)
+const shiver = (chords) => playedOn('cellosTremolo', chords).attack(.2).release(.35).gain(.6)
+const chime = arpeggio("<[0 1 2 3 2 1 2 1] [0 2 1 3 2 3 1 2]>", harmony, triad, 4)
+
+$: drums({ intro: beat('F... .... F... ..F.').velocity(.7), build: stack(beat('K... K... K... K...'), roll('tomLow', .5)), 'drop finale': withFills(byFury(ritual, gallop), fills), second: withFills(gallop, fills), breakdown: beat('F... .... .... ....', 'F... .... .... F.F.').velocity(.7), rise: shortRoll('tomLow', .55), switchUp: withFills(beat('K..K ..K. S... ....', 'K..K ..K. S... S...'), fills), lull: beat('.... .... F... ....').velocity(.6) })
+$: tops({ 'intro build': hats.velocity(.6), 'drop finale': byMotion(hats, rides), second: stack(byMotion(rides, stack(rides, hats.late(.0625))), beat('..m. ..m. ..m. ..m.').velocity(.5)), switchUp: rides, 'breakdown lull': beat('.... d... .... ....') })
+$: sub({ 'drop finale second switchUp': subTone(bassOver("0@8 0@8", harmony)).velocity(.55), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.45) })
+$: bass({ 'intro build': picked(bassOver(bassline, harmony, 1)).velocity(.7), 'drop finale': picked(bassOver(bassline, harmony, 1)), second: picked(bassOver(chosen('bass', [bassline], 1), harmony, 1)), switchUp: pluckedCello(bassOver("0 ~ ~ 0 ~ ~ 4 ~ ~ 0 ~ ~ 6 ~ 4 ~", harmony, 1)) })
+$: hook({ intro: playedOn('strumstick', chime).gain(.7).room(.5), build: guitar(widow, 3), drop: stack(sung('recorder', widow, 4).gain(.8), guitar(widow, 3), flowing(sung('violinsLong', crows, 4).gain(.6))), breakdown: stack(sung('flute', widow, 4), playedOn('harp', chime).gain(.6)), rise: playedOn('harp', chime),
+  second: stack(sung('violinsLong', widow, 4), guitar(widow, 3).gain(.7), sung('choir', widow, 3).gain(.5), flowing(guitar(crows, 4).gain(.5))), switchUp: stack(guitar(widow, 3), playedOn('harp', chime).gain(.5)), lull: playedOn('strumstick', chime).gain(.6), finale: stack(sung('recorder', widow, 4).gain(.7), sung('violinsLong', widow, 4).gain(.7), guitar(widow, 3).gain(.7)) })
+$: pads({ 'intro lull breakdown': stack(bowedPad('choir', voiced(harmony, fifths, 48)).gain(.6), shiver(voiced(harmony, fifths, 45))), 'build switchUp': shiver(voiced(harmony, triad, 48)), 'drop finale': stack(shiver(voiced(harmony, fifths, 45)), sampled('strumstick', voiced(harmony, triad, 55).struct("<[~ ~ x ~ ~ ~ x ~] [~ ~ x ~ ~ x ~ x]>"), .8).gain(.5)), second: stack(shiver(voiced(harmony, triad, 48)), bowedPad('choir', voiced(harmony, triad, 55)).gain(.5)) })
+$: softTransitions()

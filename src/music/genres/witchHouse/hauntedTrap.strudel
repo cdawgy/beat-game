@@ -1,0 +1,38 @@
+const harmony = chosen('harmony', ["<0 0 3 4>", "<0 5 0 4>", "<0 0 0 0 5 5 4 4>"])
+const beat = drummer(kitOf('kickDeep', 'snarePop', .85))
+
+const trap = stack(beat('K... .... ..K. ....', 'K... ...K ..K. .K..'), beat('.... .... S..G ....'), beat('.... .... p... ..p.'))
+const stumble = stack(beat('K..K ...K ..K. ..K.', 'K... ..K. .K.K ....'), beat('.... .... S... ....', '.... .... S... ..g.'), beat('.... .... P... ..p.'))
+const fills = [beat('K... .... S... S.SS'), beat('K... ..K. S.SS SSSS'), beat('K... .... .... ....'), beat('K..K .... S... w.ww')]
+const hats = beat('h.h. h.h. h.h. h.hh', 'h.h. hhh. h.h. h.h.')
+const rolls = s('hatTight').struct("<[~ x*4 ~ x*4] [~ ~ x*4 x*2] [x*4 ~ ~ x*4] [~ x*2 x*4 x*4]>").gain(.3)
+const clicks = beat('.... ...r .... ....', '..r. .... .... .r..')
+
+const bassline = chosen('bass', [
+  "<[0@6 ~@4 0@6] [0@6 ~@4 4@3 3@3]>",
+  "<[0@7 0@3 ~@2 7@4] [0@10 ~@2 1@4]>",
+  "<[0@3 0@3 ~@4 0@2 2@4] [0@3 0@3 ~@4 -1@6]>",
+])
+const lament = chosen('hook', [
+  "<[7 ~ ~ 8 ~ ~ 7 ~] [4 ~ ~ ~ ~ ~ ~ ~] [5 ~ ~ 7 ~ ~ 5 ~] [4 ~ 3 ~ 2 ~ ~ ~]>",
+  "<[4 ~ 7 ~ 6 ~ 4 ~] [5@3 4@5] [4 ~ 7 ~ 9 ~ 8 ~] [7@8]>",
+  "<[0 ~ ~ 2 ~ ~ 3 ~] [2 ~ ~ 0 ~ ~ -1 ~] [0 ~ ~ 4 ~ ~ 5 ~] [4@6 ~@2]>",
+])
+const ice = chosen('hook', [
+  "<[14 11 9 ~ ~ ~ ~ ~] ~ [~ ~ ~ ~ 14 11 9 7] ~>",
+  "<[~ ~ 11 ~ ~ ~ 14 ~] [~ ~ 12 ~ ~ ~ 11 ~]>",
+  "<[7 9 11 14 ~ ~ ~ ~] ~>",
+])
+const wheeze = (line, octave) => stack(sung('organ', line, octave), sung('organ', line, octave).speed(.986).gain(.55))
+const ghosts = (line, octave) => sung('choir', line, octave).vib(4).vibmod(.25)
+const frost = (line) => struck('glockenspiel', line, 4).gain(.55).room(.45)
+const dirge = sampled('choir', voiced(harmony, fifths, 48).struct("x"), .98).attack(.15).release(.3)
+
+$: drums({ intro: beat('.... .... r... ....'), build: stack(beat('K... .... K... ....'), roll('snarePop', .35)), 'drop finale': withFills(byFury(trap, stumble), fills), second: withFills(stumble, fills), breakdown: beat('.... .... p... ....').velocity(.6), rise: shortRoll('snarePop', .45), switchUp: withFills(beat('K... .... .... K...', '.... .... S... ....'), fills), lull: beat('.... .... r... ....') })
+$: tops({ 'intro build': hats.velocity(.7), 'drop finale': byMotion(stack(hats, rolls, clicks), stack(hats, rolls, clicks, beat('..e. ..e. ..e. ..e.'))), second: stack(byMotion(hats, stack(hats, hats.late(.0625).velocity(.5))), rolls, clicks), switchUp: stack(rolls, clicks), 'breakdown lull': clicks })
+$: sub({ 'drop second finale': subDropped(bassOver(bassline, harmony)), switchUp: subBoom(bassOver(bassline, harmony)), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.5) })
+$: bass({ 'drop finale': warpedBass(bassOver(bassline, harmony, 1), "<-5 -5 7 -12>").velocity(.6), second: stack(warpedBass(bassOver(bassline, harmony, 1), -7).velocity(.6), foghorn(bassOver(bassline, harmony, 1), 3).velocity(.35)), switchUp: warpedBass(bassOver(bassline, harmony, 1), 12).velocity(.55) })
+$: hook({ 'intro lull': frost(ice), build: ghosts(lament, 3), drop: stack(wheeze(lament, 3), frost(ice), flowing(ghosts(lament, 4).gain(.45))), breakdown: stack(ghosts(lament, 4), struck('piano', lament, 3).gain(.6)), rise: frost("0 2 4 7 9 11 14 16"),
+  second: stack(struck('piano', lament, 4), ghosts(lament, 3).gain(.7), frost(ice), flowing(struck('harp', ice, 3).gain(.6))), switchUp: stack(chopped('organ', lament, 3).struct("x x ~ x x ~ x ~"), frost(ice)), finale: stack(wheeze(lament, 3), frost(ice), ghosts(lament, 4).gain(.55)) })
+$: pads({ 'intro breakdown lull': stack(dirge.gain(.55), bowedPad('violinsTremolo', voiced(harmony, triad, 57)).gain(.3)), 'build switchUp': bowedPad('violinsTremolo', voiced(harmony, triad, 57)).gain(.35), 'drop finale': dirge.gain(.5), second: stack(dirge.gain(.55), wheeze(harmony, 3).velocity(.35)) })
+$: softTransitions()

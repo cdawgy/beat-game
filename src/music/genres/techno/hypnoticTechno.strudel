@@ -1,0 +1,28 @@
+const harmony = "<0 0 1 0>"
+const beat = drummer(kitOf('kickHard', 'snarePop', .95))
+
+const fourFloor = beat('K... K... K... K...')
+const clapped = stack(fourFloor, beat('.... p... .... p...'))
+const pressing = stack(beat('K... K... K... K...', 'K... K... K... K.k.'), beat('.... p... .... p..p', '.... p..g .... p...'), beat('.... .... ..t. ....', '.... .... .... ..T.').velocity(.7))
+const fills = [stack(fourFloor, beat('.... p... .... pppp')), stack(fourFloor, beat('.... p... T.T. TTtt')), stack(beat('K... K... K... ....'), beat('.... p... ..a. a.aa')), stack(fourFloor, beat('.... p... t.t. TTTT'))]
+const metal = stack(s('anvil').struct("{~ ~ ~ x ~ ~ ~ ~ ~ x ~}%16").gain(.22), s('rimClick').struct("{x ~ ~ x ~ ~ x}%16").gain(.4))
+const openHats = beat('..O. ..O. ..O. ..O.')
+const ride = s('ride').struct("x*8").gain("[.25 .4]*4")
+const rumble = lowRumble("[~ x x x]*4").gain("[0 .35 .5 .65]*4")
+const deep = shortSub(bassOver("[~ 0 ~ 0]*4", harmony)).gain(.7)
+
+const turning = chosen('bass', ["[0 0 0 0 0 0 1 -1]*2", "<[0 0 0 0 0 0 1 -1]*2 [0 0 0 0 0 0 1 -1 0 0 0 0 3 1 0 -1]>", "<[0 0 0 0 0 0 1 -1]*2 [0 0 0 0 0 0 1 -1 0 0 4 0 3 0 1 -1]>"])
+const cellos = (line) => playedOn('cellosShort', bassOver(line, "0", 1)).gain("[.7 .3 .4 .3]*4")
+const pulse = playedOn('danTranh', pitched("{0 ~ 7 0 1 ~ 0 3 ~ 0 5}%16", 3)).clip(.8)
+const answering = playedOn('handChimes', pitched("{7 ~ ~ 8 ~ 7 ~ ~ 5 ~ ~ 4 ~}%16", 4)).clip(.8)
+const bell = asWritten('tubularBells', "<4 ~ ~ ~ 5 ~ 4 ~>", 4)
+const chant = sampled('choir', voiced(harmony, fifths, 52).struct("<[x@3 ~ ~ x ~ ~] [~ ~ x@2 ~ ~ x ~]>"), .9).vowel('o')
+const wind = playedOn('violinsTremolo', pitched("<[3,7] [3.5,8]>/2", 4)).attack(.5).release(.5)
+
+$: drums({ 'intro breakdown': fourFloor.velocity(.7).lpf(500), rise: stack(fourFloor.velocity(.7).lpf(500), shortRoll('tomLow', .45)), 'lull build': stack(fourFloor, eightBarRoll('tomLow', .5)), 'drop finale': withFills(byFury(clapped, pressing), fills), second: stack(withFills(pressing, fills), everyOtherPhrase(beat('..a. .... .... a...').velocity(.8))), switchUp: stack(fourFloor, beat('.... r... .... r...', '.... r... ..r. r...')) })
+$: tops({ 'intro breakdown rise': metal, 'lull build switchUp': stack(metal, openHats.velocity(.9)), 'drop finale': stack(metal, openHats, ride), second: stack(metal, openHats, ride, secondHalf(beat('hhhh hhhh hhhh hhhh').velocity(.5))) })
+$: sub({ 'lull build': rumble.velocity(.5), 'drop second finale': stack(rumble, deep), switchUp: rumble.velocity(.8) })
+$: bass({ 'intro breakdown rise': cellos("0*16").lpf(700).velocity(.85), 'lull build': sweptOpen(cellos("[0 0 0 0 0 0 1 -1]*2"), 500, 5000), 'drop finale': cellos(turning), second: stack(cellos(turning), acid(bassOver("[~ 0 ~ 0]*4", harmony, 1), sine.range(200, 800).slow(8)).velocity(.4)), switchUp: cellos("[0 0 0 0 0 0 1 -1]*2").lpf(1400) })
+$: hook({ 'intro breakdown rise': bell.gain(.6), 'lull build': swelling(pulse.gain(.7), .3, 1), 'drop finale': stack(pulse.gain(.75), bell.gain(.45)), second: stack(pulse.gain(.75), bell.gain(.45), everyOtherPhrase(answering.gain(.4)), flowing(playedOn('psaltery', pitched("<~ ~ ~ [11 ~ 8 ~ 7 ~ ~ ~]>", 4)).gain(.4))), switchUp: stack(pulse.gain(.6).lpf(1800), bell.gain(.5)) })
+$: pads({ 'lull build': swelling(wind.gain(.55), .2, 1), 'drop finale': chant.gain(.65), second: stack(chant.gain(.65), secondHalf(bowedPad('cellosTremolo', voiced(harmony, fifths, 40)).gain(.4))), switchUp: chant.gain(.4) })
+$: transitions()

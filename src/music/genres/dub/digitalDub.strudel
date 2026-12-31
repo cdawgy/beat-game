@@ -1,0 +1,35 @@
+const harmony = chosen('harmony', ["<0 0 6 6>", "<0 0 0 0 3 3 4 4>", "<0 6 3 0>"])
+const beat = drummer(kitOf('kickBreak', 'snarePop', .7))
+
+const machine = stack(beat('K... .... K.k. ....'), thrown(beat('.... S... .... ....'), .35), beat('.... .... .... p...'))
+const machined = stack(beat('K... .... K.k. ....', 'K... ..k. K.k. ....'), thrown(beat('.... S... .... ....', '.... S... .... ..s.'), .4), beat('.... .... .... p...', '.... .... .... p.pp'))
+const fills = [beat('K... S... TtTt ....'), beat('K.K. S... K.K. SSSS'), stack(beat('K... .... K... ....'), thrown(beat('.... S... S... S.S.'), .6)), beat('K... .... .... tTTt')]
+const tin = beat('hhHh hhHh hhHh hhHh')
+const skipping = beat('h.hh h.h. hhh. h.hH', 'h.hh h.h. h.hh .hhH')
+const clonk = beat('..l. .... ..l. ..l.', '..l. .... .l.. ..l.')
+
+const bassline = chosen('bass', [
+  "<[0 0 ~ 0 ~ 0 ~ ~ 1 1 ~ 1 ~ 2 ~ ~] [0 0 ~ 0 ~ 0 ~ ~ 6 6 ~ 4 ~ 3 ~ ~]>",
+  "<[0@2 7 ~ ~@2 0 0 4@2 3 ~ 2@2 0 ~] [0@2 7 ~ ~@2 0 0 5@2 4 ~ 3@2 2 ~]>",
+  "<[4 ~ 4 ~ 0 ~ ~ ~ 3 ~ 3 ~ -1 ~ ~ ~] [4 ~ 4 ~ 0 ~ ~ ~ 2 ~ 3 4 6 ~ 7 ~]>",
+])
+const circuit = chosen('bass', ["<[0 ~ 0 7 0 ~ 4 ~ 0 ~ 0 7 6 ~ 4 ~] [0 ~ 0 7 0 ~ 4 ~ 2 3 4 ~ 3 2 0 ~]>", "<[0 0 0 ~ 3 3 3 ~ 4 4 4 ~ 6 4 3 2]>"])
+
+const byte = chosen('hook', [
+  "<[0 ~ 4 ~ 0 ~ 5 4] [~@8] [0 ~ 4 ~ 0 ~ 7 6] [~@4 4 3 2 ~] [0 ~ 4 ~ 0 ~ 5 4] [~@8] [9 ~ 7 ~ 5 ~ 4 2] [0@2 ~@6]>",
+  "<[7 7 ~ 4 ~ ~ ~ ~] [~@4 9 9 ~ 7] [7 7 ~ 4 ~ ~ ~ ~] [~@4 6 7 ~ 4]>",
+  "<[~ ~ 2 4 ~ 2 ~ ~] [~ ~ 3 5 ~ 3 ~ ~] [~ ~ 2 4 ~ 6 ~ ~] [7 ~ 6 ~ 4 ~ 2 ~]>",
+])
+const beep = chosen('hook', ["<~ [~@6 11 14] ~ [~@4 12 ~ 11 ~]>", "<~ [~ ~ 11 ~ 11 ~ ~ ~] ~ [~@6 9 11]>"])
+const chords = voiced(harmony, triad, 57)
+const chips = chords.struct("<[~ ~ ~ ~ x ~ ~ ~ ~ ~ ~ ~ x ~ ~ ~] [~ ~ ~ ~ x ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~]>")
+
+$: drums({ intro: beat('K... .... K.k. ....'), build: stack(beat('K... .... K... ....'), roll('snarePop', .4)), drop: withFills(byFury(machine, machined), fills), 'breakdown lull': thrown(beat('.... .... .... S...', '.... .... .... ....'), .65),
+  rise: shortRoll('snarePop', .4), second: withFills(machined, fills), switchUp: withFills(stack(beat('K... ..k. .... k...', 'K... .... K... ....'), thrown(beat('.... S... .... ..S.'), .6)), fills), finale: withFills(machined, fills) })
+$: tops({ 'intro build': clonk, 'drop finale': byMotion(tin, stack(tin, clonk)), second: stack(skipping, byMotion(silence, clonk)), switchUp: skipping.ply("<1 [1 1 1 2] 1 [1 3 1 1]>"), breakdown: thrown(clonk).velocity(.7) })
+$: sub({ 'intro drop finale': subTone(bassOver(bassline, harmony)).gain(.7), 'second switchUp': subTone(bassOver(circuit, harmony)).gain(.7), build: subTone(bassOver("0@3 0@3 ~@2 0@8", harmony)).gain(.55), breakdown: subTone(bassOver("0@16", harmony)).gain(.45) })
+$: bass({ 'intro drop finale': squelchBass(bassOver(bassline, harmony, 1), 300), second: stack(squelchBass(bassOver(circuit, harmony, 1), 420), octaveSaw(bassOver(circuit, harmony, 1), 500).velocity(.45)), switchUp: acid(bassOver(circuit, harmony, 1), 240).velocity(.7) })
+$: hook({ 'intro build': struck('harpsichord', byte, 3).gain(.4).lpf(2200), drop: stack(struck('harpsichord', byte, 4), struck('marimba', byte, 3).gain(.7), flowing(thrown(struck('glockenspiel', beep, 5), .4).gain(.35))), breakdown: stack(thrown(struck('marimba', byte, 4)), sung('choir', beep, 3).vowel("e").gain(.5)),
+  second: stack(struck('harpsichord', byte, 4), thrown(struck('marimba', beep, 4), .4), flowing(struck('vibraphone', byte, 4).gain(.5))), switchUp: stack(struck('marimba', byte, 4).ply("<1 2 1 1>"), struck('harpsichord', beep, 4)), lull: struck('vibraphone', byte, 4).gain(.5), finale: stack(struck('harpsichord', byte, 4), struck('marimba', byte, 4).late(.25).gain(.6), struck('glockenspiel', beep, 5).gain(.35)) })
+$: pads({ 'drop finale': thrown(sampled('fmKeys', chips, .2), .45).gain(.55), second: thrown(sawStab(chips, 1100), .5).gain(.55), 'intro breakdown lull': warmPad(voiced(harmony, fifths, 48), 500).gain(.25), 'build switchUp': thrown(sampled('organ', chips, .2), .65).gain(.5) })
+$: transitions()

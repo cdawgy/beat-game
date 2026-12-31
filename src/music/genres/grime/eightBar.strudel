@@ -1,0 +1,40 @@
+const harmony = chosen('harmony', ["<0 0 4 4>", "<0 0 0 0 5 5 4 4>", "<0 5 3 4>"])
+const beat = drummer(kitOf('kickGarage', 'snareGarage', .7))
+const echoed = (part, gap = .1875, level = .42) => stack(part, part.late(gap).velocity(level))
+const eights = (first, second) => slowcatPrime(...Array(8).fill(first), ...Array(8).fill(second))
+const squareBass = (line, brightness = 1200) => line.s('square').attack(.002).decay(.12).sustain(.6).release(.03).lpf(brightness).lpenv(2).lpdecay(.1).lpq(4).ftype('24db').distort(1.4).gain(.58)
+const bowed = (line) => playedOn('cellosShort', line).release(.05).gain(.95)
+
+const skank = beat('K... ..K. S..K ....', 'K..K .... S... .K..')
+const jagged = beat('K.K. .K.. S... K..K', 'K... K.K. S..K ..K.')
+const halfstep = beat('K... .... S... ....', 'K... .... S... ..K.')
+const fills = [beat('K... .... S.SS SSSS'), beat('K.K. K.K. S... SSSS'), beat('K... S.S. .S.S SSSS'), beat('K... .... .... tTtT')]
+const claps = beat('.... .... p... ....')
+const skips = beat('h.hh ..h. h.hh .hh.', 'h.hh ..h. h.hh hhoh')
+const ticks = beat('..h. ..h. ..h. ..hh', '..h. .hh. ..h. h.hh')
+
+const bassline = chosen('bass', [
+  "<[0 ~ 0 ~ ~ ~ 4 ~ 0 ~ ~ 6 ~ ~ 7 ~] [0 ~ 0 ~ ~ ~ 4 ~ 5 ~ ~ 4 ~ ~ 2 ~]>",
+  "<[0 7 ~ ~ 0 ~ 0 6 ~ ~ 4 ~ ~ ~ ~ ~] [0 7 ~ ~ 0 ~ 0 4 ~ ~ 2 ~ ~ -1 ~ ~]>",
+  "<[0@4 ~@3 0 6@4 ~@2 4@2] [0@4 ~@3 0 7@4 ~@2 2@2]>",
+])
+const otherBass = chosen('bass', [
+  "<[0 0 0 ~ 7 ~ 6 ~ 4 4 4 ~ 2 ~ -1 ~]>",
+  "<[0@3 7@3 0@2 6@3 4@3 2@2] [0@3 7@3 0@2 5@3 4@3 -1@2]>",
+  "<[0 ~ ~ 0 ~ ~ 0 ~ 4 ~ ~ 4 ~ ~ 6 7]>",
+])
+const tune = chosen('hook', [
+  "<[0 2 4 6 ~ 4 ~ ~] [7 ~ 6 ~ 4 ~ ~ ~] [0 2 4 6 ~ 9 ~ ~] [8 ~ 7 ~ 6 ~ ~ ~] [0 2 4 6 ~ 4 ~ ~] [7 ~ 6 ~ 2 ~ ~ ~] [11 ~ 9 ~ 7 6 ~ 4] [6 ~ 7 ~ ~ ~ ~ ~]>",
+  "<[7 ~ 7 ~ 6 ~ 7 ~] [~ ~ 9 ~ 7 ~ ~ ~] [4 ~ 4 ~ 2 ~ 4 ~] [~ ~ 6 ~ 4 ~ ~ ~]>",
+  "<[4@3 6@3 7@2] [~ ~ 6@2 4@4] [2@3 4@3 6@2] [~ ~ 4@2 -1@4]>",
+])
+const reply = chosen('hook', ["<~ [~ ~ ~ ~ 14 13 11 7]>", "<~ [~ ~ ~ ~ ~ 6 ~ 7] ~ [~ ~ ~ ~ 11 9 7 6]>", "<~ [~ ~ 7 7 ~ 6 ~ ~]>"])
+const brassless = voiced(harmony, triad, 52).struct("<[x ~ ~ ~ ~ ~ x ~ ~ ~ ~ ~ ~ ~ ~ ~] [~ ~ ~ x ~ ~ ~ ~ ~ ~ x ~ x ~ ~ ~]>")
+
+$: drums({ intro: halfstep.velocity(.8), build: stack(beat('K... K... K... K...'), roll('rimClick', .45)), drop: withFills(byFury(eights(skank, jagged), jagged), fills), second: withFills(eights(jagged, halfstep), fills), finale: withFills(stack(eights(skank, jagged), claps), fills), switchUp: withFills(halfstep, fills), 'breakdown lull': claps.velocity(.6), rise: shortRoll('snareGarage') })
+$: tops({ 'intro build': ticks, 'drop finale': byMotion(eights(ticks, skips), skips), second: byMotion(eights(skips, ticks), stack(skips, beat('..l. .... .l.. ..l.').velocity(.5))), switchUp: skips, 'breakdown lull': beat('.... h... .... h...') })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.75), 'second switchUp': subTone(bassOver(otherBass, harmony)).gain(.75), breakdown: subTone(bassOver("0@12 ~ ~ ~ ~", harmony)).gain(.5) })
+$: bass({ 'intro build': bowed(bassOver("0 ~ ~ 0 ~ ~ 0 ~", harmony, 1)).velocity(.7), drop: eights(squareBass(bassOver(bassline, harmony, 1)), bowed(bassOver(bassline, harmony, 1))), second: eights(bowed(bassOver(otherBass, harmony, 1)), squareBass(bassOver(otherBass, harmony, 1), 1800)), switchUp: squareBass(bassOver(otherBass, harmony, 1), saw.range(400, 2000).slow(8)), finale: stack(squareBass(bassOver(eights(bassline, otherBass), harmony, 1), 1600), bowed(bassOver(bassline, harmony, 1)).velocity(.5)) })
+$: hook({ intro: struck('psaltery', tune, 4).velocity(.65), build: struck('harpsichord', tune, 4).velocity(.7), drop: stack(eights(echoed(struck('strumstick', tune, 4)), echoed(struck('psaltery', tune, 4))), flowing(chopped('violinsShort', reply, 4).gain(.6))), second: stack(eights(struck('harpsichord', tune, 4), struck('danTranh', tune, 4)), struck('marimba', tune, 4).late(.5).velocity(.6), flowing(struck('tubularBells', reply, 3).gain(.45))), 'breakdown lull': echoed(struck('harp', tune, 4).velocity(.7), .375, .5), switchUp: echoed(struck('psaltery', tune, 4).ply("<1 2 1 [1 4]>"), .125, .5), finale: stack(struck('strumstick', tune, 4), struck('psaltery', tune, 4).late(1).velocity(.6), flowing(chopped('violinsShort', reply, 4).gain(.6))) })
+$: pads({ 'drop finale': sampled('cellosShort', brassless, .5).gain(.7), second: sampled('violinsPluck', brassless, .7), switchUp: sawStab(brassless, 650), 'intro breakdown lull': bowedPad('violinsTremolo', voiced(harmony, fifths, 55)).gain(.4), build: bowedPad('cellosTremolo', voiced(harmony, fifths, 46)) })
+$: transitions()

@@ -1,0 +1,32 @@
+const harmony = chosen('harmony', ["<0 0 5 6>", "<0 0 3 3 5 5 6 4>", "<0 5 2 6>"])
+const beat = drummer(kitOf('kickHouse', 'snarePop', .7))
+
+const march = stack(beat('K... .... K.K. ....'), beat('.... S... .... S...').room(.45))
+const restless = stack(beat('K... ..K. K.K. ....', 'K... ..K. K... ..K.'), beat('.... S... .... S...', '.... S... .... S.gg').room(.45))
+const fills = [beat('K... S... K... S.SS'), beat('K... S... TtTt SSSS'), beat('K.K. S... K.K. S.S.'), beat('K... S... .... SSSS')]
+const eighths = beat('h.h. h.h. h.h. h.h.', 'h.h. h.h. h.h. h.hO')
+const busy = beat('hhH. hhH. hhH. hhHO', 'hhH. hhH. hhHh hhHO')
+const picked = (line) => stack(playedOn('bassPluck', line).release(.04), line.s('sawtooth').attack(.002).decay(.14).sustain(.3).release(.03).lpf(950).lpenv(1.8).lpdecay(.08).gain(.5))
+
+const bassline = chosen('bass', [
+  "<[0 0 0 0 0 0 7 0] [0 0 0 0 0 0 4 2]>",
+  "<[0 0 4 0 6 0 4 0] [0 0 4 0 7 6 4 2]>",
+  "<[0 7 0 7 0 7 0 6] [0 7 0 7 4 4 2 1]>",
+])
+const sorrow = chosen('hook', [
+  "<[7@6 6@2 4@8] [5@6 4@2 2@8] [7@6 6@2 9@8] [8@4 7@4 6@8]>",
+  "<[4 ~ 4 5 4 ~ 2 ~] [3@3 2@5] [4 ~ 4 5 7 ~ 6 ~] [4@6 ~@2]>",
+  "<[11@4 9@4 8@4 7@4] [9@12 ~@4] [7@4 8@4 9@4 4@4] [6@12 ~@4]>",
+])
+const answer = chosen('hook', ["<~ [~ ~ ~ ~ 9 8 7 4] ~ [~ ~ ~ ~ 11 9 8 ~]>", "<[~ ~ ~ ~ ~ ~ 7 9] ~ [~ ~ ~ ~ ~ ~ 11 9] ~>", "<~ [~ ~ 4 7 ~ ~ 9 7]>"])
+const shiver = (chords) => playedOn('violinsTremolo', chords).attack(.2).release(.35).gain(.5)
+const cold = (line) => pluck(line, 1400).delay(.35).delayfeedback(.35)
+
+$: drums({ intro: beat('K... .... K... ....', 'K... .... K... .g..'), build: stack(beat('K... K... K... K...'), roll('snarePop', .4)), 'drop finale': withFills(byFury(march, restless), fills), second: withFills(restless, fills), breakdown: beat('.... .... .... S...').room(.6).velocity(.7), rise: shortRoll('snarePop', .5), switchUp: withFills(stack(beat('K... K... K... K...'), beat('.... S... .... S...').room(.45)), fills), lull: beat('.... .... .... r...') })
+$: tops({ 'intro build': eighths.velocity(.7), 'drop finale': byMotion(eighths, busy), second: stack(byMotion(eighths, busy), beat('..m. ..m. ..m. ..mm').velocity(.6)), switchUp: beat('d.d. d.d. d.d. d.d.'), 'breakdown lull': beat('j.j. j.j. j.j. j.j.').velocity(.4) })
+$: sub({ 'drop finale second': subTone(bassOver("0@16", harmony)).velocity(.55), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.45) })
+$: bass({ 'intro build': picked(bassOver(bassline, harmony, 1)).velocity(.7), 'drop finale': picked(bassOver(bassline, harmony, 1)), second: picked(bassOver(chosen('bass', [bassline], 1), harmony, 1)), switchUp: picked(bassOver("0 0 7 0 0 7 0 0", harmony, 1)) })
+$: hook({ intro: struck('piano', sorrow, 4).gain(.6), build: sung('violinsLong', sorrow, 4).gain(.6), drop: stack(sung('violinsLong', sorrow, 4), cold(tuned(sorrow, 4)).gain(.5), flowing(struck('handChimes', answer, 4).gain(.5))), breakdown: stack(struck('piano', sorrow, 4), sung('choir', sorrow, 3).gain(.6)), rise: cold(tuned("0 4 7 4 0 4 7 9", 4)),
+  second: stack(sung('flute', sorrow, 4).gain(.8), struck('piano', sorrow, 4).gain(.7), struck('handChimes', answer, 4).gain(.6), flowing(cold(tuned(answer, 4)).gain(.4))), switchUp: stack(cold(tuned(sorrow, 3)), struck('handChimes', answer, 4).gain(.6)), lull: struck('piano', sorrow, 4).gain(.6), finale: stack(sung('violinsLong', sorrow, 4), struck('piano', sorrow, 4).gain(.6), struck('handChimes', answer, 4).gain(.5)) })
+$: pads({ 'intro lull': shiver(voiced(harmony, triad, 57)), 'build drop': stack(shiver(voiced(harmony, triad, 57)), warmPad(voiced(harmony, fifths, 48), 700).gain(.22)), 'breakdown switchUp': stack(shiver(voiced(harmony, seventh, 57)), bowedPad('cellosTremolo', voiced(harmony, fifths, 45))), 'second finale': stack(warmPad(voiced(harmony, triad, 52), 1100).gain(.26), shiver(voiced(harmony, fifths, 64))) })
+$: transitions()

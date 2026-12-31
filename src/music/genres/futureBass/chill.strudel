@@ -1,0 +1,35 @@
+const harmony = chosen('harmony', ["<0 0 3 3 0 0 6 6>", "<2 2 3 3 0 0 0 0>", "<0 0 4 4 3 3 3 3>"])
+const beat = drummer(handKitOf('kickDeep', 'snareSoft', .7))
+
+const resting = stack(beat('K... .... ..K. ....'), beat('.... .... S... ....'), beat('.... .... p... ....'))
+const rocking = stack(beat('K... .... ..K. ....', 'K... .... ..K. .k..'), beat('.... .... S... ....', '.... .... S... ...g'), beat('.... .... p... ....'), beat('..i. ..i. ..i. ..i.'))
+const weightless = stack(beat('.... .... S... ....'), beat('.... .... I... ....'))
+const breathing = slowcatPrime(resting, resting, resting, rocking, resting, resting, weightless, weightless)
+const fills = [beat('K... .... S... ..gg'), beat('.... .... S... q.Qq'), beat('K... .... S.g. gGsS'), beat('.... .... S... b.B.')]
+const rain = beat('h... h.h. h... h.h.', 'h... h.h. h... h.ho')
+const drizzle = beat('h.hh h.h. h.hh h.h.').velocity(.85)
+
+const tide = chosen('bass', ["<[0@10 0@6] [0@10 4@6]>", "<[0@10 7@6] [0@10 3@6]>", "<[0@10 6@6] [0@10 2@6]>"])
+const sigh = "<[2 3] [3 4] [2 4] [4 3]>"
+const pumped = (line, brightness = 420) => line.s('triangle').attack(.01).decay(.1).sustain(1).release(.1).lpf(brightness).distort(.6).tremolosync(sigh).tremolodepth(.85).tremoloskew(.5).gain(.8)
+
+const calm = chosen('hook', [
+  "<[4@6 6@2] [7@4 9@4] [6@6 4@2] [2@8] [4@6 6@2] [7@4 11@4] [9@6 7@2] [6@8]>",
+  "<[9@3 7@3 6@2] [4@6 ~@2] [9@3 7@3 11@2] [9@8] [9@3 7@3 6@2] [4@4 2@4] [3@3 4@3 6@2] [7@8]>",
+  "<[0@2 4@2 7@4] [~@2 6@2 4@4] [0@2 4@2 9@4] [~@2 7@2 6@4]>",
+])
+const drip = chosen('hook', ["<~ [~@8 14 ~@3 11 ~@3]>", "<[~@12 11 ~ 13 ~] ~>"])
+const pulse = voiced(harmony, [2, 6, 8], 55).struct("x@3 x@3 x@2 x@3 x@3 x@2")
+const glow = (brightness) => stack(bowedPad('violinsLong', pulse), sampled('choir', pulse, .9), sampled('harp', pulse, .9)).lpf(brightness)
+const lull = arpeggio("<[0 1 2 3 4 3 2 1] [0 2 1 3 2 4 3 1]>", harmony, seventh, 4)
+
+$: drums({ intro: beat('.... .... i... ....'), build: stack(beat('K... .... K... ....'), roll('snareSoft', .4)), 'drop finale': withFills(byFury(breathing, rocking), fills), breakdown: beat('.... .... R... ....').velocity(.6), rise: shortRoll('conga', .4), second: withFills(rocking, fills), switchUp: withFills(weightless, fills), lull: beat('.... .... S... ....').velocity(.5) })
+$: tops({ 'intro breakdown lull': beat('j.jj j.jj j.jj j.jj').velocity(.4), 'build switchUp': rain.velocity(.7), 'drop finale': byMotion(rain, drizzle), second: stack(byMotion(rain, drizzle), beat('.... m... .... m...').velocity(.6)) })
+$: sub({ 'drop second finale': subTone(bassOver(tide, harmony)).gain(.65), 'switchUp breakdown lull': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ 'drop finale': pumped(bassOver(tide, harmony, 1)), second: pumped(bassOver(tide, harmony, 1), 700), switchUp: pumped(bassOver("0@16", harmony, 1), 600), build: sweptOpen(pumped(bassOver("0@16", harmony, 1), 300), 150, 600).velocity(.55) })
+$: hook({ intro: playedOn('harp', lull).gain(.5), 'build rise': playedOn('harp', lull).gain(.6), drop: stack(sung('flute', calm, 4).gain(.7), struck('handChimes', calm, 4).gain(.45), flowing(struck('marimba', drip, 4).gain(.45))), breakdown: stack(pianoInReach(struck('piano', calm, 4)).gain(.65), playedOn('harp', lull).gain(.3)),
+  second: stack(struck('marimba', calm, 4).gain(.75), struck('handChimes', calm, 4).gain(.45), playedOn('harp', lull).gain(.3), flowing(sung('flute', drip, 4).gain(.45))), switchUp: stack(playedOn('harp', lull).gain(.65), struck('handChimes', drip, 4).gain(.5)), lull: sung('choir', calm, 3).vowel("u").gain(.5),
+  finale: stack(sung('flute', calm, 4).gain(.65), struck('marimba', calm, 4).gain(.65), struck('handChimes', calm, 4).gain(.4)) })
+$: pads({ 'intro breakdown lull': glow(900).velocity(.35), build: sweptOpen(glow(3000), 500, 3000).velocity(.45), 'drop finale': glow(1900).velocity(.55), second: glow(2600).velocity(.55), 'rise switchUp': bowedPad('choir', voiced(harmony, seventh, 55)).gain(.35) })
+$: windVoice(false)
+$: softTransitions()

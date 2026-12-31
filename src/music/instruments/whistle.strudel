@@ -1,0 +1,1 @@
+const whistle = (melody, octave = 4) => tuned(melody, octave).s('triangle').vib(6).vibmod(.35).penv(-2).pdecay(.05).attack(.012).decay(.1).sustain(.85).release(.06).gain(.34)

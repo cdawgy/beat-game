@@ -1,0 +1,38 @@
+const harmony = chosen('harmony', ["<0 0 3 3 6 6 0 0>", "<0 3 0 4>", "<0 6 3 4>"])
+const beat = drummer(kitOf('kickHouse', 'rimClick', .7))
+
+const island = stack(beat('K... K... K... K...'), beat('...R ..R. ...R ..R.', '...R ..R. ..RR ..R.'), beat('.... p... .... p...').velocity(.7))
+const carnival = stack(beat('K... K... K... K...'), beat('...R ..S. ...R ..S.', '...R ..S. .R.R ..SS'), beat('..b. .B.b ..b. B.B.', '.b.. B..b ..bB ..B.').velocity(.65))
+const fills = [beat('K... ..S. K.tt ttTT'), stack(beat('K... K... K... K...'), beat('...R ..R. RRRR SSSS')), beat('K... S..S ..S. TTtt'), beat('K... .... RR.R R.SS')]
+const sway = beat('j.Oj j.Oj j.Oj j.Oj', 'j.Oj j.Oj j.Oj jjOj')
+const surf = beat('jhOj jhOj jhOj jhOj', 'jhOj jhOj jhOh jhOO')
+
+const skank = chosen('bass', [
+  "<[0@3 ~ ~ ~ 0 ~ 4@2 ~ ~ 2 ~ 4 ~] [0@3 ~ ~ ~ 0 ~ 7@2 ~ ~ 4 ~ 2 ~]>",
+  "<[~ ~ 0 ~ 0 ~ 2 ~ 4@3 ~ 4 ~ 2 ~] [~ ~ 0 ~ 0 ~ 2 ~ 7@3 ~ 6 ~ 4 ~]>",
+  "<[0 ~ ~ 0 ~ ~ 4 ~ 0 ~ ~ 0 ~ ~ -3 ~] [0 ~ ~ 2 ~ ~ 4 ~ 7 ~ ~ 4 ~ ~ 2 ~]>",
+])
+const bubble = chosen('bass', [
+  "<[~ ~ 0 0 ~ ~ 4 4 ~ ~ 0 0 ~ ~ 2 4] [~ ~ 0 0 ~ ~ 7 7 ~ ~ 4 4 ~ ~ 2 1]>",
+  "<[0@3 0@3 4@2 0@3 -3@3 -1@2] [0@3 0@3 4@2 7@3 4@3 2@2]>",
+  "<[~ ~ 0@2 ~ ~ 0@2 ~ ~ 4@2 ~ ~ 2@2] [~ ~ 0@2 ~ ~ 0@2 ~ ~ 7@2 ~ ~ 6@2]>",
+])
+
+const sunset = chosen('hook', [
+  "<[4 ~ ~ 4 ~ ~ 2 4] [~ ~ 6 ~ 4 ~ 2 ~] [3 ~ ~ 3 ~ ~ 5 7] [~ ~ 5 ~ 3 ~ ~ ~] [4 ~ ~ 4 ~ ~ 2 4] [~ ~ 7 ~ 9 ~ 7 ~] [6 ~ ~ 8 ~ ~ 6 4] [7 ~ ~ ~ ~ ~ ~ ~]>",
+  "<[7@3 9@3 7@2] [4@6 ~@2] [7@3 9@3 11@2] [10@6 ~@2] [7@3 9@3 7@2] [4@3 7@3 9@2] [8@3 6@3 4@2] [7@6 ~@2]>",
+  "<[0 2 ~ 4 ~ 4 ~ 2] [3 5 ~ 7 ~ ~ ~ ~] [6 8 ~ 10 ~ 10 ~ 8] [7 ~ 4 ~ ~ ~ ~ ~]>",
+])
+const chat = chosen('hook', ["<~ [~ ~ ~ ~ 9 ~ 7 9] ~ [~ ~ ~ ~ 11 9 7 ~]>", "<~ [~ ~ ~ ~ ~ 7 ~ 7] ~ [~ ~ 9 ~ ~ 11 ~ 9]>", "<~ [~ ~ ~ ~ 4 7 9 11] ~ [~ ~ ~ ~ 14 ~ 11 ~]>"])
+const chop = voiced(harmony, triad, 62).struct("[~ x]*4")
+
+$: drums({ intro: beat('...R ..R. ...R ..R.'), build: stack(beat('K... K... K... K...'), roll('rimClick', .5)), drop: withFills(byFury(island, carnival), fills), breakdown: beat('...r ..r. ...r ..r.'), rise: shortRoll('snareSoft', .45),
+  second: withFills(carnival, fills), switchUp: withFills(beat('.... .... K..S ....', '.... S... K... ..S.'), [beat('K.tt ..TT t.t. TTTT'), ...fills.slice(1)]), lull: beat('...r ..r. ...r ..rr'), finale: withFills(carnival, fills) })
+$: tops({ 'intro build': sway, 'drop finale': byMotion(sway, surf), second: byMotion(surf, stack(surf, beat('..l. .... ..l. ..l.').velocity(.5))), switchUp: beat('j.jj j.jj j.jj jjjj'), 'breakdown lull': sway.velocity(.5) })
+$: sub({ 'drop finale': subTone(bassOver(skank, harmony)), 'second switchUp': subTone(bassOver(bubble, harmony)), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.5) })
+$: bass({ 'intro lull build': organBass(bassOver(skank, harmony, 1)).velocity(.7), drop: stack(organBass(bassOver(skank, harmony, 1)), roundBass(bassOver(skank, harmony, 1), 340).velocity(.7)), second: stack(organBass(bassOver(bubble, harmony, 1)), roundBass(bassOver(bubble, harmony, 1), 420).velocity(.7)),
+  switchUp: organBass(bassOver(bubble, harmony, 1)), finale: stack(offbeatBass(bassOver(bubble, harmony, 1)), organBass(bassOver(bubble, harmony, 1)).velocity(.6)) })
+$: hook({ intro: struck('marimba', sunset, 4), build: struck('marimba', sunset, 4).gain(.8), drop: stack(sung('choir', sunset, 4).gain(.9), superLead(tuned(sunset, 4), 3000).velocity(.5), flowing(struck('marimba', chat, 4))), breakdown: stack(sung('flute', sunset, 4), playedOn('harp', arpeggio("0 1 2 3 2 1 2 3", harmony, triad, 4)).gain(.55)), rise: struck('marimba', sunset, 4).fast(2),
+  second: stack(superLead(tuned(sunset, 4), 3800).velocity(.6), struck('marimba', sunset, 4).gain(.8), flowing(sung('choir', chat, 4).gain(.8))), switchUp: struck('vibraphone', sunset, 4).gain(.9), lull: struck('marimba', sunset, 4).gain(.8), finale: stack(sung('choir', sunset, 4), superLead(tuned(sunset, 4), 3600).velocity(.5), flowing(struck('marimba', chat, 4))) })
+$: pads({ 'intro build drop switchUp': sampled('piano', chop, .4), second: stack(sampled('piano', chop, .4), sampled('organ', chop, .35).gain(.4)), finale: sampled('piano', chop, .4), 'breakdown lull': bowedPad('violinsLong', voiced(harmony, ninth, 58)) })
+$: transitions()

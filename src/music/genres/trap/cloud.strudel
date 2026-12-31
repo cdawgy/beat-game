@@ -1,0 +1,32 @@
+const harmony = chosen('harmony', ["<5 5 0 0 3 3 4 4>", "<0 0 5 5 3 3 0 0>", "<3 4 0 0>"])
+const beat = drummer(handKitOf('kickDeep', 'snareGhost', .5))
+
+const hazy = stack(beat('K... .... ..K. ....', '.... ...K .... ....'), beat('.... .... S... ....'), beat('.... .... p... ....').room(.6))
+const drifty = stack(beat('K... .... ..K. ....', 'K... ...K .... ....'), beat('.... .... S... ....', '.... .... S... ...g'), beat('.... .... p... ....', '.... .... p... ..p.').room(.6))
+const adrift = stack(beat('.... .... S... ....'), beat('.... .... i... ....'))
+const clouds = slowcatPrime(hazy, hazy, hazy, drifty, hazy, hazy, adrift, drifty)
+const fills = [beat('K... .... S... ..SS'), beat('.... .... S.g. g.gg'), beat('K... .... S... .t.T'), beat('.... .... S... S.S.')]
+const soft = s('hatTight').struct("<[x x x x x x x x] [x x x x x x [x x x] x] [x x x x x x x x] [x x [x*6]@2 x x x x]>").gain("[.4 .28]*4")
+const fine = s('hatTight').struct("<[x x x x x x [x*3] x] [x x x [x*3] x x [x*3] x]>").gain("[.45 .3]*4")
+
+const mist = chosen('bass', ["<[0@11 0@5] [0@11 4@5]>", "<[0@11 7@5] [0@11 -1@5]>", "<[0@11 2@5] [0@11 1@5]>"])
+const fall = (line) => subTone(line).penv("<[0 -7] [0 5] [0 12] [0 -5]>").pattack(.001).pdecay(.3)
+
+const float = chosen('hook', [
+  "<[4@6 7@2] [9@8] [8@6 6@2] [4@8] [4@6 7@2] [11@8] [9@4 8@4] [7@8]>",
+  "<[7@3 9@3 11@2] [~@4 9@4] [6@3 8@3 9@2] [~@4 4@4]>",
+  "<[0@2 4@2 7@4] [6@8] [0@2 4@2 9@4] [8@4 ~@4]>",
+])
+const sprinkle = arpeggio("<[0 2 1 3 2 4 3 2] [0 1 2 3 4 3 2 1]>", harmony, seventh, 4)
+const sigh = chosen('hook', ["<~ [~@4 14 ~ 11 ~]>", "<[~@6 9 11] ~>"])
+
+$: drums({ intro: beat('.... .... i... ....'), build: stack(beat('K... .... ..K. ....'), roll('snareGhost', .5)), 'drop finale': withFills(byFury(clouds, drifty), fills), breakdown: beat('.... .... R... ....').velocity(.5), rise: shortRoll('snareGhost', .6), second: withFills(drifty, fills), switchUp: withFills(adrift, fills), lull: beat('K... .... .... ....').velocity(.6) })
+$: tops({ 'intro breakdown lull': beat('..h. ..h. ..h. ..h.').velocity(.5), 'build switchUp': soft.velocity(.7), 'drop finale': byMotion(soft, fine), second: stack(byMotion(soft, fine), beat('.... .... .... ..o.').velocity(.5)) })
+$: sub({ 'drop second finale': fall(bassOver(mist, harmony)).gain(.8), 'switchUp breakdown lull': subTone(bassOver("0@16", harmony)).gain(.45) })
+$: bass({ 'drop second finale': playedOn('cellosPluck', bassOver(mist, harmony, 1)).release(.3).gain(.6), switchUp: playedOn('cellosPluck', bassOver("0@4 ~@4 4@4 ~@4", harmony, 1)).release(.2).gain(.7), build: sweptOpen(roundBass(bassOver("0@16", harmony, 1), 300), 150, 600).velocity(.45) })
+$: hook({ intro: playedOn('harp', sprinkle).gain(.5).lpf(1800), 'build rise': playedOn('harp', sprinkle).gain(.55), drop: stack(sung('flute', float, 4).gain(.65), sung('choir', float, 3).vowel("u").gain(.45), playedOn('harp', sprinkle).gain(.4)), breakdown: stack(struck('piano', float, 3).gain(.55), playedOn('harp', sprinkle).gain(.3)),
+  second: stack(struck('tubularBells', float, 4).gain(.55), pianoInReach(struck('piano', float, 4)).gain(.55), playedOn('harp', sprinkle).gain(.35), flowing(struck('tubularBells', sigh, 4).gain(.3))), switchUp: stack(playedOn('harp', sprinkle).gain(.6), sung('flute', sigh, 4).gain(.5)), lull: sung('choir', float, 3).vowel("o").gain(.5),
+  finale: stack(sung('flute', float, 4).gain(.65), struck('tubularBells', float, 4).gain(.45), playedOn('harp', sprinkle).gain(.45)) })
+$: pads({ 'intro breakdown rise lull': bowedPad('violinsLong', voiced(harmony, seventh, 60)).gain(.35), 'build drop finale': warmPad(voiced(harmony, ninth, 55), 900).velocity(.75), 'second switchUp': warmPad(voiced(harmony, ninth, 55), 1500).velocity(.7) })
+$: windVoice(false)
+$: softTransitions()

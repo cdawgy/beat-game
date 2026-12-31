@@ -1,0 +1,35 @@
+const harmony = chosen('harmony', ["<0 0 6 6>", "<0 3 6 0>", "<2 2 6 6 3 3 4 4>"])
+const beat = drummer(handKitOf('kickHouse', 'snareSoft', .45))
+
+const lilt = stack(beat('K... K... K... K...'), beat('...S ..S. ...S ..S.').velocity(.75))
+const lilted = stack(beat('K... K... K... K...'), beat('...S ..S. ...S ..S.', '...S ..S. ...S ..S.', '...S ..S. ...S ..S.', '...S ..S. .g.S ..SS').velocity(.8), beat('.... .... .... ....', '.... .... ..w. ...w'))
+const fills = [beat('K... K... QQqq QqQQ'), beat('K..S ..S. S.S. SSSS'), beat('K... K... bBbB BBBB'), beat('K... .... ..ww wwww')]
+const maraca = beat('jjJj jjJj jjJj jjJj')
+const tumbao = beat('..qq ...Q ..qq ..QQ', '..qq ...Q ..qq .qQQ')
+const clave = beat('w..w ..w. ..w. w...').velocity(.6)
+
+const bassline = chosen('bass', [
+  "<[0@3 ~ ~@2 4@2 0@3 ~ ~@2 -3@2] [0@3 ~ ~@2 4@2 2@3 ~ 4@2 -1@2]>",
+  "<[0 ~ ~ 2 4@2 ~@2 5 ~ ~ 4 2@2 ~@2] [0 ~ ~ 2 4@2 ~@2 7 ~ ~ 6 4@2 ~@2]>",
+  "<[~ ~ 0@2 ~ ~ 4@2 ~ ~ 7@2 4@4] [~ ~ 0@2 ~ ~ 2@2 ~ ~ 4@2 -3@4]>",
+])
+const strolling = chosen('bass', ["<[0@2 2@2 4@2 5@2 6@2 5@2 4@2 2@2] [0@2 4@2 7@2 6@2 4@2 2@2 -1@2 -3@2]>", "<[0@3 0 ~@2 4@2 4@3 4 ~@2 2@2] [3@3 3 ~@2 0@2 4@3 4 ~@2 -3@2]>"])
+
+const ballad = chosen('hook', [
+  "<[4 ~ 4 5 ~ 4 2 ~] [3 ~ 3 4 ~ ~ ~ ~] [4 ~ 4 5 ~ 7 6 ~] [5@3 4 ~@4] [4 ~ 4 5 ~ 4 2 ~] [3 ~ 3 1 ~ ~ ~ ~] [2 ~ 2 3 ~ 4 6 ~] [7@3 ~@5]>",
+  "<[0 2 4 ~ 4 ~ 4 ~] [5 4 2 ~ ~ ~ ~ ~] [1 3 5 ~ 5 ~ 5 ~] [6 5 4 ~ ~ ~ ~ ~]>",
+  "<[7@3 7 ~ 6 4 ~] [6@3 4 ~@4] [7@3 7 ~ 8 9 ~] [8@3 6 ~@4]>",
+])
+const quip = chosen('hook', ["<~ [~@4 9 7 9 11] ~ [~ ~ 8 ~ 6 ~ 4 ~]>", "<~ [~ ~ 7 7 9 ~ ~ ~] ~ [~@4 11 9 7 4]>"])
+const chords = voiced(harmony, triad, 58)
+const strum = chords.struct("[~ ~ x x ~ ~ x ~]*2")
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), roll('snareSoft', .35)), drop: withFills(byFury(lilt, lilted), fills), 'breakdown lull': tumbao.velocity(.8),
+  rise: shortRoll('snareSoft', .4), second: withFills(stack(lilted, tumbao.velocity(.5)), fills), switchUp: withFills(stack(beat('K... K... K... K...'), clave, beat('...S .... ...S ....')), fills), finale: withFills(stack(lilted, tumbao.velocity(.5)), fills) })
+$: tops({ 'intro build': maraca.velocity(.8), 'drop finale': byMotion(maraca, stack(maraca, clave)), second: stack(maraca, clave, byMotion(silence, beat('..h. ..h. ..h. ..h.'))), switchUp: tumbao, breakdown: maraca.velocity(.5) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.55), 'second switchUp': subTone(bassOver(strolling, harmony)).gain(.55), breakdown: subTone(bassOver("0@3 ~ ~@4 4@3 ~ ~@4", harmony)).gain(.45) })
+$: bass({ 'drop finale': uprightBass(bassOver(bassline, harmony, 1)), 'second switchUp': uprightBass(bassOver(strolling, harmony, 1)), build: uprightBass(bassOver("0 ~ ~ ~ 4 ~ ~ ~", harmony, 1)) })
+$: hook({ 'intro build': struck('marimba', ballad, 4).gain(.5), drop: stack(steelPan(ballad), flowing(sung('flute', quip, 4).gain(.6))), breakdown: stack(sung('flute', ballad, 4).gain(.7), steelPan(quip).velocity(.6)),
+  second: stack(steelPan(ballad), sung('flute', ballad, 4).late(.125).gain(.45), flowing(struck('harp', quip, 4))), switchUp: stack(steelPan(quip), struck('strumstick', quip, 3).late(.25)), lull: struck('vibraphone', ballad, 4).gain(.6), finale: stack(steelPan(ballad.ply("<1 1 2 1>")), sung('flute', quip, 4).gain(.6)) })
+$: pads({ 'intro breakdown': sampled('strumstick', strum, .3).gain(.35), 'build drop finale': sampled('strumstick', strum, .3).gain(.5), 'second switchUp': stack(sampled('strumstick', strum, .3).gain(.45), skanked('piano', chords, .3).gain(.4)), lull: bowedPad('cellosLong', voiced(harmony, fifths, 48)).gain(.4) })
+$: transitions()

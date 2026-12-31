@@ -1,0 +1,40 @@
+const harmony = chosen('harmony', ["<0 0 0 0>", "<0 0 3 3>", "<0 0 0 0 6 6 3 3>"])
+const beat = drummer(kitOf('kickBreak', 'snareBreak', .4))
+
+const socket = beat('K... S.Kg .gK. S..K', 'K..g S.Kg ..K. S.Kg')
+const cranking = beat('K..K S.Kg .gKK S..g', 'K.g. S.Kg .gK. SgKg')
+const fills = [beat('K... S.Kg T.Tt TtSS'), beat('K.TT S.TT .tt. SSSS'), beat('K..K S.Kg QQqq QQSS'), beat('K... S... ..tt TTSS')]
+const congas = beat('q.qQ ..qQ q.qQ .qQQ', 'q.qQ ..qQ .qQ. qqQQ', 'qqQ. q.qQ q.qQ .bBb')
+const bells = beat('L..L ..l. L.l. L...', 'L..L ..l. ..Ll .l..').velocity(.9)
+const pocketHats = beat('h..h h..h h..h h.oh', 'h..h h.oh h..h h..h')
+
+const bassline = chosen('bass', [
+  "<[0@3 0 ~ ~ 3 4 ~ ~ 0@2 ~ ~ 6 ~] [0@3 0 ~ ~ 3 4 ~ ~ 7@2 ~ 6 4 ~]>",
+  "<[0 ~ ~ ~ 0 ~ 2 3 ~ 4@2 ~ ~ ~ 0 ~] [0 ~ ~ ~ 0 ~ 2 3 ~ 4@2 ~ 6 4 3 2]>",
+  "<[0@2 ~@2 4@2 ~@2 0@2 6 7 ~@2 4 ~] [0@2 ~@2 4@2 ~@2 2@2 3 4 ~@4]>",
+])
+const rolling = chosen('bass', ["<[0 0 ~ 7 ~ ~ 6 ~ 4 ~ ~ 3 ~ 4 ~ ~] [0 0 ~ 7 ~ ~ 9 ~ 7 ~ ~ 6 ~ 4 ~ ~]>", "<[0@4 3@2 4@2 ~@2 0 0 6@4] [0@4 3@2 4@2 ~@2 7 7 4@4]>"])
+
+const caller = chosen('hook', [
+  "<[4 4 ~ 4 6 ~ 4 ~] ~ [4 4 ~ 4 7 ~ 6 ~] ~ [4 4 ~ 4 6 ~ 4 ~] ~ [7 7 ~ 7 9 ~ 7 6] ~>",
+  "<[7 ~ 4 ~ 6 7 ~ ~] ~ [7 ~ 4 ~ 3 2 0 ~] ~>",
+  "<[0 ~ 0 2 ~ 0 4 ~] ~ [0 ~ 0 2 ~ 0 6 ~] ~>",
+])
+const crowd = chosen('hook', [
+  "<~ [~ 2 ~ 3 4 ~ 4 ~] ~ [~ 3 ~ 2 0 ~ 0 ~] ~ [~ 2 ~ 3 4 ~ 6 ~] ~ [~ 4 ~ 3 2 ~ 0 ~]>",
+  "<~ [6 6 ~ 4 ~ ~ ~ ~] ~ [3 3 ~ 4 ~ ~ ~ ~]>",
+  "<~ [~ ~ 7 ~ 7 ~ 6 4] ~ [~ ~ 7 ~ 9 ~ 7 4]>",
+])
+const stabs = voiced(harmony, seventh, 57).struct("<[x ~ ~ x ~ ~ ~ ~ ~ ~ x ~ ~ ~ ~ ~] ~ [~ ~ ~ x ~ ~ x ~ ~ ~ ~ ~ ~ ~ x ~] ~>")
+const gang = voiced(harmony, fifths, 52).struct("<~ [~ ~ ~ ~ x ~ ~ ~ ~ ~ ~ ~ x ~ ~ ~]>")
+
+$: drums({ intro: stack(congas, beat('K... .... ..K. ....')), build: stack(congas, socket.velocity(.7), roll('tomHigh', .3)), drop: stack(withFills(byFury(socket, cranking), fills), secondHalf(congas).velocity(.8), congas.velocity(.5)),
+  'breakdown lull': stack(congas, bells.velocity(.7), beat('K... .... ..K. ....').velocity(.7)), rise: shortRoll('tomHigh', .45), second: stack(withFills(cranking, fills), congas), switchUp: stack(congas.ply("<1 1 1 [1 1 2 1]>"), beat('K... ..K. K... ..K.')), finale: stack(withFills(cranking, fills), congas) })
+$: tops({ 'intro build': pocketHats, 'drop finale': stack(byMotion(pocketHats, stack(pocketHats, beat('.jj. .jj. .jj. .jj.'))), bells), second: stack(pocketHats, everyOtherPhrase(bells), beat('m.mm m.mm m.mm mmMm').velocity(.6)), switchUp: stack(bells, beat('..m. ..M. ..m. ..MM')) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.55), 'second switchUp': subTone(bassOver(rolling, harmony)).gain(.55), breakdown: subTone(bassOver("0@3 0 ~@12", harmony)).gain(.5) })
+$: bass({ 'drop finale': stack(uprightBass(bassOver(bassline, harmony, 1)).velocity(.8), roundBass(bassOver(bassline, harmony, 1), 420).velocity(.7)), 'second switchUp': stack(uprightBass(bassOver(rolling, harmony, 1)).velocity(.8), roundBass(bassOver(rolling, harmony, 1), 520).velocity(.7)) })
+$: hook({ 'intro build': chopped('organ', caller, 4).gain(.6), drop: stack(chopped('organ', caller, 4), chopped('saxophone', crowd, 3)), breakdown: stack(struck('marimba', caller, 4), flowing(struck('vibraphone', crowd, 4))),
+  second: stack(chopped('saxophone', caller, 3), chopped('organ', crowd, 4).gain(.85), flowing(struck('marimba', crowd, 4).gain(.6))), switchUp: stack(struck('marimba', caller, 4), chopped('choir', crowd, 3).vowel("a").gain(.7)), lull: chopped('organ', crowd, 4).gain(.6), finale: stack(chopped('organ', caller, 4), chopped('saxophone', crowd, 3), chopped('choir', crowd, 3).vowel("o").gain(.4)) })
+$: pads({ 'drop finale': sampled('organ', stabs, .7).gain(.6), second: stack(sampled('organ', stabs, .7).gain(.5), sampled('strumstick', stabs, .5).gain(.5)), 'build switchUp': sampled('choir', gang, .5).vowel("e").gain(.55), 'intro breakdown lull': bowedPad('cellosLong', voiced(harmony, fifths, 45)).gain(.5) })
+$: effects({ rise: s('ballWhistle').gain(.25), 'drop second': oneAndDone(s('vibraslap').gain(.3), 8) })
+$: transitions()

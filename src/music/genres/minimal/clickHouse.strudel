@@ -1,0 +1,37 @@
+const harmony = chosen('harmony', ["<0 0 0 0 0 0 3 3>", "<0 0 5 5>", "<0 0 0 0 6 6 0 0>"])
+const beat = drummer(handKitOf('kickDeep', 'snareSoft', .6))
+
+const soft = stack(beat('K... K... K... K...'), beat('.... r... .... r..r', '.... r... ..r. r...'), beat('.... g... .... p...'))
+const fidget = stack(beat('K... K... K... K..k'), beat('.... r..r .r.. r...', '..r. r... .... r.r.'), beat('.... p..g .... p..g'))
+const fills = [stack(beat('K... K... K... K...'), beat('.... r... r.r. rrrr')), beat('K... K... w.w. wwww'), stack(beat('K... K... K... ....'), beat('.... p... .... p.pp')), beat('K... K... .... ....')]
+const clicks = beat('..h. .j.h ..h. .j..', '..h. .j.. ..h. j.hj')
+const busier = beat('.jhj .jh. .jhj .jhj', '.jh. .jhj .jhj .jo.')
+const wood = beat('...w .... ..w. ....', '...w .... .... .w..', '...w .... ..w. ....', '.... ..w. .... w..w')
+
+const blips = chosen('bass', [
+  "[~ ~ ~ 0 ~ ~ 0 ~ ~ ~ 4 ~ ~ ~ 7 ~]",
+  "<[~ ~ 0 ~ ~ ~ ~ 0 ~ ~ 0 ~ ~ 4 ~ ~] [~ ~ 0 ~ ~ ~ ~ 0 ~ ~ 6 ~ ~ 4 ~ ~]>",
+  "[0 ~ ~ ~ ~ ~ 7 ~ ~ 0 ~ ~ ~ 6 ~ ~]",
+])
+const hops = chosen('bass', [
+  "[~ 0 ~ ~ 0 ~ ~ 4 ~ ~ 0 ~ ~ 7 ~ 6]",
+  "<[~ ~ 0 0 ~ ~ ~ 4 ~ ~ 0 ~ ~ ~ 2 ~] [~ ~ 0 0 ~ ~ ~ 7 ~ ~ 6 ~ ~ ~ 4 ~]>",
+  "[0 ~ ~ 4 ~ ~ 7 ~ ~ ~ 4 ~ ~ 2 ~ ~]",
+])
+const figure = chosen('hook', [
+  "<[0 ~ ~ 4 ~ ~ 2 ~ ~ 7 ~ ~ 4 ~ ~ ~]>",
+  "<[4 ~ 7 ~ ~ 4 ~ ~ 2 ~ 4 ~ ~ ~ ~ ~] [4 ~ 7 ~ ~ 9 ~ ~ 7 ~ 4 ~ ~ ~ ~ ~]>",
+  "<[~ 0 ~ ~ 2 ~ 4 ~ ~ ~ 6 ~ ~ 4 ~ ~]>",
+])
+const drifting = figure.iter(16)
+const cut = chopped('choir', "<~ [~ ~ ~ 4 ~ ~ ~ ~] ~ [~ ~ ~ 6 ~ 4 ~ ~]>", 4).vowel("<a o>").clip(.5)
+const air = voiced(harmony, ninth, 57).struct("<[~ ~ ~ ~ ~ ~ x ~] [~ ~ x ~ ~ ~ ~ ~]>")
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), beat('.... r... .... r..r')), 'drop finale': withFills(byFury(soft, fidget), fills), second: withFills(fidget, fills), breakdown: beat('.... r... .... r...'), rise: shortRoll('rimClick', .5), switchUp: withFills(beat('K... ..r. K... ..r.', 'K... .r.. K... ..rr'), fills), lull: beat('k... .... k... ....') })
+$: tops({ 'intro build': clicks, 'drop finale': stack(byMotion(clicks, busier), wood), second: stack(byMotion(clicks, busier), wood), breakdown: wood, switchUp: beat('.ji. .j.j .ji. .jjj'), lull: clicks.velocity(.6) })
+$: sub({ 'intro build': subTone(bassOver("~ ~ 0 ~ ~ ~ ~ ~", harmony)).decay(.08).sustain(0).gain(.7), 'drop finale': subTone(bassOver(blips, harmony)).decay(.11).sustain(0), 'second switchUp': subDropped(bassOver(hops, harmony)).decay(.11).sustain(0), breakdown: subTone(bassOver("0@16", harmony)).gain(.35) })
+$: bass({ 'drop finale': roundBass(bassOver(blips, harmony, 1), 520).clip(.5).velocity(.6), second: roundBass(bassOver(hops, harmony, 1), 640).clip(.5).velocity(.6), switchUp: organBass(bassOver(hops, harmony, 2)).clip(.6).velocity(.5) })
+$: hook({ intro: struck('marimba', figure, 4).velocity(.6), build: struck('marimba', drifting, 4).velocity(.8), drop: stack(struck('marimba', drifting, 4).gain(1), cut.gain(.7), flowing(struck('glockenspiel', drifting, 6).gain(.2))), breakdown: stack(struck('marimba', figure, 4).gain(.9), struck('vibraphone', figure.iter(8), 4).gain(.6)), rise: struck('marimba', "0 2 4 2 0 2 4 7", 4).gain(.7),
+  second: stack(struck('marimba', drifting, 4).gain(.9), struck('marimba', figure, 3).gain(.55), cut.gain(.6), flowing(struck('vibraphone', figure, 5).gain(.35))), switchUp: struck('vibraphone', drifting, 4).gain(.85), lull: struck('marimba', figure, 3).gain(.7), finale: stack(struck('marimba', drifting, 4).gain(1), struck('vibraphone', figure, 4).gain(.45), flowing(struck('glockenspiel', figure, 6).gain(.2))) })
+$: pads({ 'drop finale': sampled('fmKeys', air, .7).gain(.55), second: sampled('fmKeys', air, 1).gain(.6), 'breakdown lull': bowedPad('cellosLong', voiced(harmony, fifths, 50)).velocity(.6), switchUp: sampled('organ', air, .4).gain(.4) })
+$: softTransitions()

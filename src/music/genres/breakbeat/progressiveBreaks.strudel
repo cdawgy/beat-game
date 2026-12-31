@@ -1,0 +1,40 @@
+const harmony = "<0 2 -1 3>"
+const beat = drummer(handKitOf('kickBreak', 'snareBreak', .75))
+
+const kicks = beat('K... ...K ..K. ....', 'K..K .... ..K. .K..')
+const broken = stack(kicks, beat('.... S..g .g.. S..g', '..g. S..g .g.. S.g.'))
+const driven = stack(beat('K... ...K ..K. ..k.', 'K..K .... ..K. .K.k'), beat('.... S..g .g.g S..g', '..g. S.gg .g.. S.gg'))
+const fills = [stack(kicks, beat('.... S..g .g.. SgSS')), beat('K... ...K ..t. TtTT'), stack(kicks, beat('.... S... ..SS S.SS')), beat('K..K .... S.S. SSSS')]
+const congas = beat('.... q... ..q. ..q.', '.... q... ..q. .Qq.', '.... q..q ..q. ..q.')
+const eighths = beat('H.h. H.h. H.h. H.h.')
+const shakers = beat('Jjjj Jjjj Jjjj Jjjj').velocity(.45)
+const backbeatTambourine = beat('.... m... .... m...')
+
+const bassline = chosen('bass', [
+  "<[0 ~ ~ 0 ~ ~ ~ 0 ~ ~ 4 ~ 6 ~ 7 ~] [0 ~ ~ 0 ~ ~ 7 ~ ~ ~ 0 ~ 4 ~ 2 ~]>",
+  "<[0 ~ ~ 0 ~ ~ ~ 0 ~ ~ 7 ~ 6 ~ 4 ~] [0 ~ ~ 0 ~ ~ 4 ~ ~ ~ 0 ~ 2 ~ 4 ~]>",
+  "<[0 ~ ~ 0 ~ ~ ~ 0 ~ ~ 4 ~ 6 ~ 7 ~] [0 ~ 0 ~ ~ ~ 7 ~ ~ 7 0 ~ 4 ~ 2 ~]>",
+])
+const plainBass = "<[0 ~ ~ 0 ~ ~ ~ ~ ~ ~ 4 ~ ~ ~ ~ ~] [0 ~ ~ 0 ~ ~ ~ ~ ~ ~ 0 ~ 4 ~ ~ ~]>"
+
+const riff = chosen('hook', [
+  "<[7 ~ 4 ~ ~ 7 ~ 9 ~ ~ 8 ~ 7 ~ 4 ~] [7 ~ 4 ~ ~ 7 ~ 11 ~ ~ 9 ~ 8 ~ 6 ~]>",
+  "<[7 ~ 4 ~ ~ 7 ~ 9 ~ ~ 8 ~ 7 ~ 4 ~] [9 ~ 7 ~ ~ 4 ~ 6 ~ ~ 7 ~ 4 ~ 2 ~]>",
+  "<[7 ~ 4 ~ ~ 7 ~ 9 ~ ~ 11 ~ 9 ~ 7 ~] [7 ~ 4 ~ ~ 7 ~ 11 ~ ~ 9 ~ 8 ~ 6 ~]>",
+])
+const song = "<[7@6 8 9] [11@5 9@3] [8@6 6 4] [5@4 6@4] [7@6 8 9] [11@4 13@4] [12@3 11@3 9@2] [10@8]>"
+const descant = "<~ [~@5 13@3] ~ [9@4 8@4] ~ [~@4 15@4] ~ [14@4 13@4]>"
+const harpRiff = playedOn('harp', rooted(riff, 3))
+const fluteSong = asWritten('flute', song, 4).attack(.02).release(.15)
+const keys = rooted("[0,2,4,6]", 3).struct("<[~ ~ ~ x ~ ~ x ~] [~ x ~ ~ ~ x ~ ~]>")
+const strings = bowedPad('violinsLong', rooted("[0,2,4]", 4))
+
+$: drums({ 'intro breakdown': congas, rise: stack(congas, shortRoll('snareSoft', .35)), 'lull build': stack(kicks, congas, s('snareRoll').struct("<~!6 x ~>").gain(.5)), 'drop finale': stack(withFills(byFury(broken, driven), fills), congas.velocity(.6)),
+  second: stack(withFills(driven, fills), congas, everyOtherPhrase(beat('..b. .B.. b..b ..B.').velocity(.7))), switchUp: stack(kicks, beat('.... r... .... r..r', '.... r... .r.. r...'), congas) })
+$: tops({ 'intro breakdown rise': shakers, 'lull build switchUp': stack(shakers, eighths.velocity(.8)), 'drop finale': stack(eighths, backbeatTambourine, byMotion(shakers.velocity(.5), shakers)), second: stack(eighths, backbeatTambourine, shakers, secondHalf(beat('d... d... d... d...').velocity(.5))) })
+$: sub({ 'drop second finale': subTone(bassOver(bassline, harmony)), 'lull build': subTone(bassOver(bassline, harmony)).gain(.5), switchUp: subTone(bassOver(plainBass, harmony)).gain(.8) })
+$: bass({ 'drop finale': uprightBass(bassOver(bassline, harmony, 1)), second: stack(uprightBass(bassOver(bassline, harmony, 1)), roundBass(bassOver(bassline, harmony, 1), 380).velocity(.6)), switchUp: uprightBass(bassOver(plainBass, harmony, 1)).velocity(.8) })
+$: hook({ 'intro breakdown rise': harpRiff.gain(.8), 'lull build': sweptOpen(harpRiff.gain(.8), 700, 6000), 'drop finale': stack(harpRiff.gain(.75), fluteSong.gain(.75)),
+  second: stack(harpRiff.gain(.75), fluteSong.gain(.7), everyOtherPhrase(asWritten('psaltery', song, 5).gain(.4)), flowing(asWritten('handChimes', descant, 4).gain(.45))), switchUp: stack(harpRiff.gain(.7), struck('violinsPluck', "<[~ ~ 4 ~ ~ ~ 7 ~] [~ ~ 4 ~ ~ 9 ~ ~]>", 4).gain(.5)) })
+$: pads({ 'intro breakdown rise': strings.gain(.5), 'lull build': stack(strings.gain(.55), sampled('fmKeys', keys, .7).gain(.5)), 'drop finale': sampled('fmKeys', keys, .7), second: stack(sampled('fmKeys', keys, .7), secondHalf(strings.gain(.4))), switchUp: sampled('fmKeys', keys, .6).gain(.6) })
+$: softTransitions()

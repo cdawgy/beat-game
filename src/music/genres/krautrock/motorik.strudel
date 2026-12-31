@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 0 0 0 0 0 0>", "<0 0 0 0 0 0 3 3>", "<0 0 0 0 6 6 0 0>"])
+const beat = drummer(kitOf('kickHouse', 'snareSoft', .45))
+
+const motor = stack(beat('K.k. ..k. K.k. ..k.'), beat('.... S... .... S...'))
+const pushing = stack(beat('K.k. ..k. K.k. ..kk', 'K.k. ..k. K.k. ..k.'), beat('.... S... .... S...', '.... S..g .g.. S...'))
+const fills = [stack(beat('K.k. ..k. K.k. ..k.'), beat('.... S... .... S.SS')), beat('K.k. S.k. K.k. TtTT'), stack(beat('K.k. ..k. K.k. K.K.'), beat('.... S... ..S. S...')), beat('K.k. ..k. S.t. t.T.')]
+const hats = beat('H.h. H.h. H.h. H.h.')
+const wider = beat('H.hh H.h. H.hh H.o.', 'H.h. H.hh H.h. H.Oh')
+const riding = beat('d.d. d.d. D.d. d.d.')
+
+const bassline = chosen('bass', [
+  "0 0 0 0 0 0 0 0",
+  "<[0 0 0 0 0 0 0 0] [0 0 0 0 0 0 4 6]>",
+  "0 0 7 0 0 0 7 0",
+])
+const otherBass = chosen('bass', [
+  "<[0 0 0 7 0 0 6 4] [0 0 0 7 0 0 4 3]>",
+  "0 7 0 7 0 7 0 7",
+  "<[0 0 0 0 4 4 0 0] [0 0 0 0 6 6 4 4]>",
+])
+const line = chosen('hook', [
+  "<[4@6 ~ 6] [7@4 6@4] [4@6 ~ 2] [3@4 4@4]>",
+  "<[0@3 2@3 4@2] [6@4 4@4] [3@3 4@3 2@2] [0@6 ~ ~]>",
+  "<[7@2 ~ 7 6@4] [4@8] [7@2 ~ 7 9@4] [8@4 6@4]>",
+])
+const figure = arpeggio("<[0 2 1 2 0 2 3 2] [0 2 1 2 4 2 3 1]>", harmony, [0, 4, 7, 8], 4)
+const organ = sung('organ', "<[0,4] [0,4] [0,3] [0,4]>", 3)
+
+$: drums({ intro: motor, build: motor, 'drop finale': withFills(byFury(motor, pushing), fills), second: withFills(pushing, fills), breakdown: beat('k... .... k... ....'), rise: shortRoll('snareSoft', .4), switchUp: withFills(beat('K.k. S.k. K.k. S.k.'), fills), lull: beat('k... .... k... ..k.') })
+$: tops({ 'intro build': hats.velocity(.8), 'drop finale': byMotion(hats, wider), second: byMotion(riding, stack(riding, beat('..h. ..h. ..h. ..h.'))), switchUp: beat('m.h. m.h. m.h. m.hh'), breakdown: beat('h... h... h... h...') })
+$: sub({ 'drop finale second switchUp': subTone(bassOver("0 ~ ~ ~ 0 ~ ~ ~", harmony)).gain(.55), 'breakdown lull': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ 'intro build': roundBass(bassOver(bassline, harmony, 1), 240).lpf(saw.range(200, 520).slow(4)), 'drop finale': roundBass(bassOver(bassline, harmony, 1), 520), 'second switchUp': stack(roundBass(bassOver(otherBass, harmony, 1), 620), doubleBass(bassOver(otherBass, harmony, 1)).velocity(.4)), lull: roundBass(bassOver(bassline, harmony, 1), 260).velocity(.7) })
+$: hook({ build: playedOn('piano', figure).velocity(saw.range(.2, .7).slow(4)), drop: stack(playedOn('piano', figure).gain(.8), secondHalf(sung('organ', line, 4).gain(.5)), flowing(playedOn('harp', figure).gain(.45))), breakdown: stack(sung('violinsLong', line, 4).gain(.7), struck('piano', line, 3).gain(.5)), rise: playedOn('piano', figure.fast(2)).gain(.6),
+  second: stack(sung('organ', line, 4).gain(.6), playedOn('strumstick', figure).gain(.7), flowing(sung('violinsLong', line, 4).gain(.45))), switchUp: playedOn('strumstick', figure).gain(1), lull: struck('piano', line, 3).gain(.6), finale: stack(playedOn('piano', figure).gain(.7), sung('organ', line, 4).gain(.55), sung('violinsLong', line, 5).gain(.45), flowing(playedOn('harp', figure).gain(.4))) })
+$: pads({ build: organ.gain(saw.range(.05, .45).slow(4)), drop: organ.gain(.45), 'second finale': stack(organ.gain(.4), bowedPad('violinsLong', voiced(harmony, fifths, 55)).velocity(.6)), 'breakdown lull switchUp': bowedPad('cellosLong', voiced(harmony, triad, 50)).gain(.55) })
+$: softTransitions()

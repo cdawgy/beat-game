@@ -1,0 +1,88 @@
+.m-codex .m-page-body { --book-height: clamp(22rem, calc(100dvh - 17.5rem), 46rem); width: min(74rem, 100%); }
+.m-ribbons { display: flex; justify-content: center; gap: 0.5rem; margin-bottom: 0.7rem; }
+.m-ribbon { padding-inline: 1.7rem; font: 700 1.6rem/1 var(--lettering); }
+.m-ribbon .m-rune { font-size: 1.25rem; color: var(--dim); }
+.m-ribbon small { font: 700 1rem/1 var(--words); color: var(--dim); font-variant-numeric: tabular-nums lining-nums; }
+.m-ribbon[aria-current='true'] { --pane: var(--lit-amber); color: var(--ink); }
+.m-ribbon[aria-current='true'] :is(small, .m-rune) { color: inherit; }
+
+.m-book { position: relative; --left: 48%; --gap: 0.9rem; display: grid; grid-template-columns: calc(var(--left) - var(--gap) / 2) 1fr; gap: var(--gap); height: var(--book-height); perspective: 2200px; overflow: clip; overflow-clip-margin: 1rem; }
+.m-left { --rise: clamp(7rem, 18vh, 11rem); --lead-width: 6px; }
+.m-plate { position: absolute; inset: var(--lead-width); }
+.m-plate .m-model { position: absolute; left: 6%; top: 14%; width: 88%; height: 82%; }
+.m-right { --cut: 1.4rem; --lead-width: 6px; display: flex; min-width: 0; min-height: 0; padding: 1.4rem 1rem 1.4rem 1.9rem; }
+.m-writing { flex: 1; min-height: 0; overflow-y: auto; padding: 0.3rem 0.9rem 0.3rem 0.4rem; scrollbar-width: thin; scrollbar-color: #6b5a86 transparent; }
+.m-leaf { --lead-width: 6px; --pane: linear-gradient(105deg, #4b2f80 0 30%, #3b2466 30% 62%, #2c1b50 62%); position: absolute; z-index: 1; top: 0; bottom: 0; visibility: hidden; pointer-events: none; backface-visibility: hidden; }
+.m-leaf.m-turning { visibility: visible; }
+.m-leaf-right { left: calc(var(--left) + var(--gap) / 2); right: 0; transform-origin: left center; }
+.m-leaf-left {
+  --rise: clamp(7rem, 18vh, 11rem);
+  --shape: polygon(50% 0, 82% calc(var(--rise) * 0.32), 100% var(--rise), 100% 100%, 0 100%, 0 var(--rise), 18% calc(var(--rise) * 0.32));
+  left: 0; right: calc(100% - var(--left) + var(--gap) / 2); transform-origin: right center;
+}
+
+.m-name { font-size: clamp(2.4rem, 4.4vw, 3.8rem); line-height: 0.95; }
+.m-kind { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.35rem; font-size: 1.125rem; font-weight: 700; color: var(--amber-light); }
+.m-kind .m-rune { font-size: 1.25rem; }
+.m-description { margin: 0.8rem 0; font-size: 1.35rem; line-height: 1.3; }
+.m-levels { list-style: none; counter-reset: level; display: grid; gap: 0.32rem; }
+.m-levels li { counter-increment: level; display: grid; grid-template-columns: 1.7rem 1fr; align-items: center; gap: 0.6rem; font-size: 1.125rem; line-height: 1.2; }
+.m-levels li::before { content: counter(level); display: grid; place-items: center; height: 1.95rem; clip-path: var(--hex); background: #4b2f80; font-size: 1rem; font-weight: 700; }
+.m-note { margin-top: 0.8rem; font-size: 1.0625rem; color: var(--dim); }
+.m-recipe { --cut: 0.8rem; --lead-width: 0px; --pane: linear-gradient(105deg, #6b4413 0 30%, #57360f 30%); margin-top: 1rem; padding: 0.8rem 1.2rem 0.9rem; font-size: 1.125rem; }
+.m-recipe h4 { margin-bottom: 0.2rem; font-size: 1.5rem; color: var(--amber-light); }
+.m-link { padding: 0; border: 0; background: none; font-weight: 700; color: var(--amber-light); text-decoration: underline; text-underline-offset: 0.2em; }
+.m-link:hover { color: #fff; }
+.m-link:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+.m-scrawl { display: grid; gap: 0.8rem; margin-top: 1.6rem; }
+.m-scrawl i { height: 0.7rem; width: 92%; margin-left: 0.3rem; background: linear-gradient(90deg, var(--unlit) 0 58%, #0000 58% 60%, var(--unlit) 60%); transform: var(--slash); opacity: 0.6; }
+.m-scrawl i:nth-child(even) { width: 78%; }
+.m-scrawl i:last-child { width: 45%; }
+
+.m-turn { --lead-width: 3px; --pane: var(--lit-violet); position: absolute; bottom: 1rem; width: 2.9rem; height: 3.3rem; padding: 0 0 0.3rem; font: 700 2rem/1 var(--lettering); }
+.m-turn:hover { --lead-colour: var(--dim); }
+.m-turn-back { left: 1.2rem; }
+.m-turn-next { right: 1.2rem; }
+
+.m-index { display: flex; justify-content: center; gap: 0.2rem; margin-top: 0.9rem; }
+.m-thumb { --lead-width: 3px; --pane: linear-gradient(135deg, color-mix(in srgb, var(--glass) 80%, #fff) 0 30%, var(--glass) 30% 62%, color-mix(in srgb, var(--glass) 62%, #120a20) 62%); flex: 0 1 3.6rem; display: grid; place-items: center; min-width: 0; aspect-ratio: 0.88; padding: 0; }
+.m-thumb.unlit { --glass: #4a3580; }
+.m-thumb.golden { --glass: #d9921f; }
+.m-thumb img { display: block; width: 78%; aspect-ratio: 1; object-fit: contain; }
+.m-thumb:hover { --lead-colour: var(--dim); }
+.m-thumb[aria-current='true'] { --lead-colour: var(--cream); z-index: 1; }
+
+@media (max-width: 760px) {
+  .m-ribbons { gap: 0.3rem; }
+  .m-ribbon { --cut: 0.7rem; padding-inline: 1.1rem; font-size: 1.4rem; }
+  .m-ribbon .m-rune, .m-ribbon small { display: none; }
+  .m-book { --left: 0%; --gap: 0rem; grid-template-columns: 1fr; gap: 0.6rem; height: auto; }
+  .m-left { --rise: 4.6rem; --lead-width: 4px; height: min(66vw, 18rem); }
+  .m-right { --cut: 1rem; --lead-width: 4px; min-height: 19rem; padding: 1.1rem 0.7rem 1.1rem 1.1rem; }
+  .m-name { font-size: 2.5rem; }
+  .m-description { font-size: 1.25rem; }
+  .m-turn-back { left: 0.8rem; bottom: 0.8rem; }
+  .m-turn-next { right: 0.8rem; bottom: 0.8rem; }
+  .m-index { flex-wrap: wrap; gap: 0.25rem; }
+  .m-thumb { flex: none; width: 3.1rem; }
+}
+@media (min-width: 641px) and (max-height: 560px) {
+  .m-codex .m-page-body { --book-height: 17.5rem; }
+  .m-ribbons { margin-bottom: 0.5rem; }
+  .m-ribbon { min-height: 2.75rem; font-size: 1.35rem; }
+  .m-left, .m-leaf-left { --rise: 4rem; }
+  .m-book { --left: 36%; }
+  .m-right { padding: 1rem 0.8rem 1rem 1.2rem; }
+  .m-description { margin: 0.4rem 0; font-size: 1.2rem; }
+}
+@media (min-width: 761px) and (min-height: 561px) and (max-height: 860px) {
+  .m-codex .m-page-body { --book-height: clamp(22rem, calc(100dvh - 16.5rem), 46rem); }
+  .m-name { font-size: 2.8rem; }
+  .m-right { padding-block: 1.1rem; }
+  .m-description { margin: 0.5rem 0; font-size: 1.25rem; }
+  .m-levels { gap: 0.2rem; }
+  .m-levels li { font-size: 1.0625rem; }
+  .m-levels li::before { height: 1.75rem; width: 1.55rem; }
+  .m-note { margin-top: 0.5rem; }
+  .m-recipe { margin-top: 0.6rem; padding-block: 0.5rem 0.6rem; }
+}

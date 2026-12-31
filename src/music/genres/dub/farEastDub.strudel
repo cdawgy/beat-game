@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 3 0>", "<0 0 0 0 6 6 0 0>", "<0 3 0 6>"])
+const beat = drummer(handKitOf('kickHouse', 'snareSoft', .45))
+
+const flying = stack(beat('K... .k.. K... ....', 'K... .k.. K... ..k.'), thrown(beat('.... .... S... ....', '.... .... S... ....'), .4), beat('.... .... R... ....'))
+const soaring = stack(beat('K..k .k.. K... .k..', 'K... .k.. K..k ....'), thrown(beat('.... .... S... ....', '.... .... S... ..g.', '.... .... S... ....', '.... ..g. S... .g.g'), .45), beat('.... .... R... ....'), beat('.... ..n. .... ..N.').velocity(.7))
+const fills = [beat('K... .... K... VvVv'), beat('K... VV.v K.vv VvVV'), stack(beat('K... .... K... ....'), thrown(beat('.... .... .... S.S.'), .6)), beat('y.yY y.yY Y.YY yYYY')]
+const cymbals = beat('..O. ..O. ..O. ..O.', '..O. ..O. ..O. ..OO')
+const bells = beat('i... .... ..i. ....', '.... i... .... ..I.')
+const pattering = beat('W.vW ..v. W.vW .vv.', 'W.vW ..v. ..vv W.vv')
+
+const bassline = chosen('bass', [
+  "<[0@2 ~@2 2@2 3@2 4@4 ~@4] [7@2 6@2 4@2 3@2 4@4 0@4] [0@2 ~@2 2@2 3@2 4@4 ~@4] [6@2 4@2 3@2 2@2 0@8]>",
+  "<[4@3 4@3 7@2 6@3 4@3 3@2] [4@8 ~@4 2@2 3@2] [4@3 4@3 9@2 7@3 6@3 4@2] [3@4 2@4 0@8]>",
+  "<[0@4 0@2 1@2 2@4 ~@4] [3@4 3@2 2@2 0@4 ~@4] [0@4 0@2 1@2 4@4 ~@4] [5@2 4@2 3@2 2@2 0@8]>",
+])
+const caravan = chosen('bass', ["<[0 ~ 0 2 ~ 3 4 ~ 0 ~ 0 2 ~ 3 6 ~] [7 ~ 6 4 ~ 3 4 ~ 2 ~ 3 2 0@4]>", "<[0@3 4@3 7@2 8@3 7@3 4@2] [3@3 4@3 3@2 2@4 0@4]>"])
+
+const pipe = chosen('hook', [
+  "<[4@6 5@2 4@4 2@4] [3@4 4@2 3@2 0@8] [4@6 5@2 4@4 7@4] [6@12 ~@4] [7@6 8@2 7@4 5@4] [6@4 7@2 6@2 4@8] [3@4 4@4 5@4 3@4] [4@12 ~@4]>",
+  "<[0 ~ 1 2 ~ 4 ~ ~] [5 4 ~ 2 4@2 ~@2] [0 ~ 1 2 ~ 4 ~ 6] [5@3 4@3 ~@2]>",
+  "<[11@3 9 ~@2 11 9] [8@4 7@4] [9@3 8 ~@2 9 8] [7@6 ~@2]>",
+])
+const drifting = chosen('hook', ["<~ [~@4 7@2 9@2] ~ [~ ~ 6 7 9@4]>", "<~ [~ ~ 7 ~ 9 8 7 ~] ~ [~@4 4@2 7@2]>"])
+const chords = voiced(harmony, seventh, 57)
+const skankThrows = skanked('piano', chords, .2)
+
+$: drums({ intro: beat('K... .k.. K... ....'), build: stack(beat('K... .k.. K... ....'), roll('darbuka', .45)), drop: withFills(byFury(flying, soaring), fills), 'breakdown lull': pattering.velocity(.7),
+  rise: shortRoll('snareSoft', .35), second: withFills(soaring, fills), switchUp: withFills(stack(beat('K... .... .... ....'), pattering, thrown(beat('.... .... S... ....'), .6)), fills), finale: withFills(soaring, fills) })
+$: tops({ 'intro build': bells, 'drop finale': byMotion(cymbals, stack(cymbals, pattering.velocity(.5))), second: stack(cymbals, bells, byMotion(silence, pattering.velocity(.6))), switchUp: beat('Z.Z. ..Z. Z.Z. ..ZZ'), breakdown: bells })
+$: sub({ 'intro drop finale': subTone(bassOver(bassline, harmony)).gain(.8), 'second switchUp': subTone(bassOver(caravan, harmony)).gain(.8), build: subTone(bassOver("0@16", harmony)).gain(.55), breakdown: subTone(bassOver("0@8 ~@8", harmony)).gain(.45) })
+$: bass({ 'drop finale': stack(uprightBass(bassOver(bassline, harmony, 1)), roundBass(bassOver(bassline, harmony, 1), 260).velocity(.6)), 'second switchUp': stack(uprightBass(bassOver(caravan, harmony, 1)), roundBass(bassOver(caravan, harmony, 1), 320).velocity(.6)) })
+$: hook({ 'intro build': sung('recorder', pipe, 4).gain(.55), drop: stack(sung('ocarina', pipe, 4), flowing(thrown(struck('danTranh', drifting, 4), .4).gain(.6))), breakdown: stack(sung('recorder', pipe, 4).gain(.8), thrown(struck('harp', drifting, 4))),
+  second: stack(sung('recorder', pipe, 4), struck('marimba', pipe, 3).gain(.45), flowing(struck('danTranh', drifting, 4))), switchUp: stack(thrown(sung('ocarina', drifting, 4)), struck('danTranh', pipe, 3).gain(.7)), lull: struck('danTranh', pipe, 3).gain(.6), finale: stack(sung('ocarina', pipe, 4), sung('recorder', pipe, 4).late(.25).gain(.5), struck('danTranh', drifting, 4)) })
+$: pads({ 'drop finale': thrown(skankThrows, .4).gain(.4), second: stack(thrown(skankThrows, .4).gain(.35), bubbled(chords).gain(.3)), 'intro breakdown lull': bowedPad('violinsLong', voiced(harmony, fifths, 57)).gain(.3), 'build switchUp': thrown(sampled('strumstick', chords.struct("<[~ ~ ~ ~ x ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~] ~>"), .4), .65).gain(.45) })
+$: effects({ 'intro lull': s('windChimes').gain(.2), 'drop second': oneAndDone(s('gong').gain(.22), 8) })
+$: transitions()

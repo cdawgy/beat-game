@@ -1,0 +1,40 @@
+const harmony = chosen('harmony', ["<0 0 6 3>", "<0 3 0 4>", "<0 0 0 0 5 5 6 6>"])
+const beat = drummer({ ...kitOf('kickHouse', 'snarePop', .85), n: { s: 'white', gain: .2, attack: .001, decay: .03, sustain: 0 }, N: { s: 'white', gain: .3, attack: .001, decay: .09, sustain: 0 }, y: { s: 'pink', gain: .5, attack: .001, decay: .12, sustain: 0 } })
+const triangleWave = (line) => line.s('user').withValue((value) => ({ ...value, partials: [1, 0, -.111, 0, .04, 0, -.02, 0, .012] }))
+const triBass = (line) => triangleWave(line).attack(.002).decay(.1).sustain(.9).release(.02).gain(1.1)
+const squareWave = (line) => line.s('square').attack(.002).decay(.09).sustain(.55).release(.03).lpf(5200).gain(.24)
+const thinWave = (line) => line.s('square').attack(.001).decay(.05).sustain(.25).release(.02).hpf(900).gain(.2)
+const singing = (line) => line.s('square').vib(6).vibmod(.18).attack(.004).decay(.15).sustain(.7).release(.05).lpf(4200).gain(.23)
+
+const floor = stack(beat('K... K... K... K...'), beat('.... S... .... S...'), beat('..N. ..N. ..N. ..N.'))
+const overclock = stack(beat('K... K... K... K...', 'K... K... K... K.kk'), beat('.... S..s .... S...', '.... S... .s.. S.ss'), beat('..N. ..N. ..N. ..Ny'))
+const fills = [stack(beat('K... K... K... K...'), beat('.... S... SS.S SSSS')), stack(beat('K... K... K... ....'), beat('.... N... N.N. NNNN')), beat('K... K... T.T. tttt'), stack(beat('K.K. K.K. K.K. KKKK'), beat('.... S... .... SSSS'))]
+const offs = beat('..n. ..n. ..n. ..n.')
+const rush = beat('nnNn nnNn nnNn nnNN')
+
+const rolling = chosen('bass', [
+  "~ 0 0 0 ~ 0 0 0 ~ 0 0 0 ~ 0 7 6",
+  "0 0 7 0 0 7 0 0 7 0 0 7 0 4 6 7",
+  "<[~ 0 7 0 ~ 0 7 0 ~ 0 7 0 ~ 4 7 4] [~ 0 7 0 ~ 0 9 0 ~ 0 7 0 ~ 6 4 3]>",
+])
+const hopping = chosen('bass', [
+  "0 7 0 7 0 7 0 7 4 7 4 7 6 7 9 7",
+  "~ 0 7 ~ 0 7 ~ 0 ~ 4 7 ~ 4 7 ~ 6",
+  "0 0 0 7 ~ 0 6 ~ 0 0 0 4 ~ 3 2 ~",
+])
+const scroller = chosen('hook', [
+  "<[0 ~ ~ 3 ~ ~ 4 ~ 7 ~ ~ 4 ~ 3 4 ~] [5 ~ ~ 4 ~ ~ 3 ~ 4@4 ~ ~ ~ ~] [0 ~ ~ 3 ~ ~ 4 ~ 7 ~ ~ 9 ~ 10 9 ~] [7@3 4@3 3@2 4@4 ~@4]>",
+  "<[7 9 10 ~ 9 ~ 7 ~ ~ 4 ~ 7 ~ ~ ~ ~] [6 7 9 ~ 7 ~ 6 ~ ~ 3 ~ 6 ~ ~ ~ ~]>",
+  "<[4 ~ 4 ~ 3 4 ~ 0 ~ ~ 2 3 4 ~ ~ ~] [5 ~ 5 ~ 4 5 ~ 7 ~ ~ 5 4 3 ~ ~ ~]>",
+])
+const ladder = arpeggio("<[0 1 2 3 4 5 6 5 4 3 2 1 0 1 2 3] [3 2 1 0 4 3 2 1 5 4 3 2 6 5 4 3]>", harmony, triad, 4)
+const blink = arpeggio("[0 1 2]*8", harmony, triad, 4)
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), roll('snarePop', .5)), 'drop finale': withFills(byFury(floor, overclock), fills), second: withFills(overclock, fills), breakdown: beat('.... S... .... ....', '.... S... .... ..N.'), rise: shortRoll('snarePop', .5), switchUp: withFills(stack(beat('K..K ..K. K..K ..K.'), beat('.... S... .... S...'), beat('..N. .N.. N... ..N.')), fills), lull: beat('.... N... .... N.N.') })
+$: tops({ 'intro build': offs, 'drop finale': byMotion(offs, rush), second: stack(byMotion(offs, rush), beat('.h.h .h.h .h.h .hhh').velocity(.6)), switchUp: rush, 'breakdown lull': offs.velocity(.6) })
+$: sub({ 'drop finale second': subTone(bassOver("0 ~ ~ ~ 0 ~ ~ ~", harmony)).gain(.5), 'switchUp breakdown': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ 'intro build': squareWave(bassOver(rolling, harmony, 1)).lpf(saw.range(300, 2400).slow(4)), 'drop finale': triBass(bassOver(rolling, harmony, 1)).clip(.8), second: stack(triBass(bassOver(hopping, harmony, 1)).clip(.8), squareWave(bassOver(hopping, harmony, 1)).lpf(1500).velocity(.6)), switchUp: squareWave(bassOver(hopping, harmony, 1)).lpf(2400) })
+$: hook({ intro: thinWave(blink).velocity(.6), build: singing(tuned(scroller, 4)).velocity(saw.range(.3, 1).slow(4)), drop: stack(singing(tuned(scroller, 4)), flowing(thinWave(blink).velocity(.6))), breakdown: stack(triangleWave(tuned(scroller, 4)).attack(.01).release(.15).gain(.6), thinWave(ladder).velocity(.5)), rise: squareWave(ladder),
+  second: stack(squareWave(ladder).velocity(.8), singing(tuned(scroller, 4)), flowing(struck('glockenspiel', scroller, 5).gain(.18))), switchUp: thinWave(ladder), lull: triangleWave(tuned(scroller, 3)).gain(.5), finale: stack(singing(tuned(scroller, 4)), squareWave(ladder).velocity(.7), flowing(struck('piano', scroller, 3).gain(.55))) })
+$: pads({ 'drop finale': thinWave(arpeggio("[0 1 2 3]*8", harmony, triad, 4)).velocity(.35), second: sawStab(memorised(harmony, minorStab, 4).struct("~ x ~ x"), 1800).velocity(.5), 'breakdown lull': bowedPad('violinsLong', voiced(harmony, triad, 57)).velocity(.6), 'build switchUp': thinWave(blink).velocity(.4) })
+$: transitions()

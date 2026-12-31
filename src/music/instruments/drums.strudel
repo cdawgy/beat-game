@@ -1,0 +1,43 @@
+const percussionLetters = {
+  g: { s: 'snareSoft', gain: .34 }, G: { s: 'snareSoft', gain: .55 },
+  r: { s: 'rimClick', gain: .5 }, R: { s: 'rimClick', gain: .8 },
+  p: { s: 'clapWide', gain: .55 }, P: { s: 'clapWide', gain: .85 },
+  h: { s: 'hatTight', gain: .4 }, H: { s: 'hatTight', gain: .66 },
+  o: { s: 'hatOpen', gain: .36 }, O: { s: 'hatOpen', gain: .56 },
+  d: { s: 'ride', gain: .42 }, D: { s: 'ride', n: 2, gain: .6 },
+  c: { s: 'crash', n: 1, gain: .45 }, C: { s: 'crash', n: 0, gain: .6 },
+  j: { s: 'shaker', gain: .4 }, J: { s: 'shaker', gain: .62 },
+  e: { s: 'cabasa', n: 1, gain: .34 }, E: { s: 'cabasa', n: 0, gain: .6 },
+  b: { s: 'bongo', n: 0, gain: .5 }, B: { s: 'bongo', n: 1, gain: .6 },
+  q: { s: 'conga', n: 0, gain: .5 }, Q: { s: 'conga', n: 2, gain: .62 },
+  t: { s: 'tomHigh', gain: .6 }, T: { s: 'tomLow', gain: .7 },
+  w: { s: 'woodblock', gain: .5 }, l: { s: 'cowbell', n: 1, gain: .4 }, L: { s: 'cowbell', n: 0, gain: .5 },
+  m: { s: 'tambourine', gain: .4 }, M: { s: 'tambourine', gain: .6 },
+  f: { s: 'frameDrum', gain: .6 }, F: { s: 'warDrum', gain: .8 },
+  x: { s: 'fieldSnare', gain: .45 }, X: { s: 'fieldSnare', gain: .7 },
+  z: { s: 'giantDrum', n: 0, gain: .7 }, a: { s: 'anvil', n: 1, gain: .3 },
+}
+
+const kitOf = (kick, snare, duck = .8) => ({
+  ...percussionLetters,
+  k: { s: kick, gain: .74, pump: duck * .75 }, K: { s: kick, gain: 1, pump: duck },
+  s: { s: snare, gain: .66 }, S: { s: snare, gain: .95 },
+})
+
+const drummer = (kit) => (...bars) => {
+  const playBar = (letters) => {
+    const steps = [...letters.replaceAll(' ', '')]
+    return fastcat(...steps.map((letter) => (letter === '.' ? silence : pure(kit[letter]))))
+  }
+  return slowcatPrime(...bars.map(playBar))
+}
+
+const withFills = (groove, fills) =>
+  slowcatPrime(...Array.from({ length: fills.length * 4 }, (_, bar) => (bar % 4 === 3 ? fills[(bar - 3) / 4] : bar % 16 < 8 ? groove : groove.late(1))))
+
+const roll = (sound, strength = .5) => {
+  const hits = (count, from, to) => s(sound).fast(count).gain(saw.range(from, to))
+  return slowcatPrime(hits(4, .3, .36), hits(4, .36, .42), hits(8, .42, .5), hits(16, .4, .8)).velocity(strength * 2)
+}
+const shortRoll = (sound, strength = .5) => slowcatPrime(s(sound).fast(8).gain(saw.range(.35, .5)), s(sound).fast(16).gain(saw.range(.4, .85))).velocity(strength * 2)
+const oneAndDone = (part, bars) => slowcatPrime(part, ...Array(bars - 1).fill(silence))

@@ -1,0 +1,34 @@
+const harmony = chosen('harmony', ["<0 0 3 3>", "<0 5 3 4>", "<5 5 4 4 3 3 0 0>"])
+const beat = drummer(handKitOf('kickDeep', 'snareSoft', .5))
+
+const still = stack(beat('k... .... k... ....', 'k... .... k... ..k.'), beat('.... .... .... g...', '.... .... .... g..g'), beat('..r. .r.. ...r ..r.', '..r. .r.. ..r. .r..').velocity(.7))
+const leaning = stack(beat('K... .... K... ..k.', 'K... .... K... .k..'), beat('.... g... .... g..g', '.... g... .g.. g...'), beat('..r. .r.. ...r ..r.').velocity(.8), beat('.... .... ..q. .q.q').velocity(.7))
+const fills = [beat('k... .... g.g. ggSS'), beat('K... ..r. .r.r rrRR'), beat('k... .... .nn. NnNN'), beat('k... g..g .... qqQQ')]
+const sift = beat('jjJj jjJj jjJj jjJj')
+const air = beat('..h. ..h. ..h. ..hh')
+
+const stroll = chosen('bass', [
+  "<[~ ~ ~ 0 ~ ~ 0 ~ ~ ~ 4 3 ~ ~ 0 ~] [~ ~ ~ 0 ~ ~ 2 ~ ~ ~ 4 4 ~ ~ 1 ~]>",
+  "<[~ ~ ~ 7 ~ ~ 4 ~ ~ ~ 0 0 ~ ~ 2 ~] [~ ~ ~ 4 ~ ~ 4 ~ ~ ~ 2 0 ~ ~ -1 ~]>",
+  "<[~ ~ ~ 0 ~ ~ 0 ~ ~ ~ 7 6 ~ ~ 4 ~] [~ ~ ~ 2 ~ ~ 0 ~ ~ ~ 0 -3 ~ ~ 0 ~]>",
+])
+const ripple = chosen('bass', ["<[~ ~ ~ 0 ~ ~ 4 ~ ~ ~ 7 7 ~ ~ 4 2] [~ ~ ~ 0 ~ ~ 4 ~ ~ ~ 9 7 ~ ~ 6 4]>", "<[~ ~ ~ 4 ~ ~ 2 ~ 0 ~ 0 0 ~ ~ 7 ~] [~ ~ ~ 4 ~ ~ 2 ~ -3 ~ -3 -1 ~ ~ 0 ~]>"])
+
+const lesson = chosen('hook', [
+  "<[4@3 7 ~@4] [~@2 6 4 2@4] [4@3 7 ~@2 9 8] [7@4 ~@4] [4@3 7 ~@4] [~@2 6 4 8@4] [7@2 6@2 4@2 2@2] [0@5 ~@3]>",
+  "<[7 ~ ~ 6 ~ 4 ~ ~] [~ ~ 2 4 6@4] [9 ~ ~ 7 ~ 6 ~ ~] [~ ~ 4 2 4@4]>",
+  "<[0@2 2 4 ~@2 6@2] [4@6 ~@2] [2@2 4 6 ~@2 7@2] [8@3 7 4@4]>",
+])
+const reply = chosen('hook', ["<~ [~@4 11 ~ 9 ~] ~ [~ ~ 7 9 ~ 11@3]>", "<~ [~@5 9 11 9] ~ [~@3 7 ~ 4 7@2]>"])
+const chords = voiced(harmony, ninth, 56)
+const keys = chords.struct("<[x@6 ~@2 ~@4 x@4] [~@2 x@6 ~@8]>")
+
+$: drums({ intro: beat('.... .... .... ....', '..r. .r.. ...r ..r.').velocity(.6), build: stack(beat('k... .... k... ....'), roll('rimClick', .35)), drop: withFills(byFury(still, leaning), fills), 'breakdown lull': beat('..r. .r.. ...r ..r.').velocity(.5),
+  rise: shortRoll('snareSoft', .3), second: withFills(leaning, fills), switchUp: withFills(stack(beat('k... .... .... ....'), beat('...r ..r. ...r .r.r'), beat('.... .... .... g...')), fills), finale: withFills(leaning, fills) })
+$: tops({ 'intro build': sift.velocity(.8), 'drop finale': byMotion(sift, stack(sift, air)), second: stack(sift, air), switchUp: beat('j.jJ j.jJ j.jJ jjJJ'), 'breakdown lull': sift.velocity(.45) })
+$: bass({ 'drop finale': logLine(bassOver(stroll, harmony)).velocity(.85), 'second switchUp': logLine(bassOver(ripple, harmony)).velocity(.85), build: logLine(bassOver("~ ~ ~ 0 ~ ~ 0 ~ ~ ~ ~ ~ ~ ~ ~ ~", harmony)).velocity(.6) })
+$: hook({ 'intro build': struck('piano', lesson, 4).gain(.45), drop: stack(sung('recorder', lesson, 4), struck('piano', lesson, 4).gain(.45), flowing(struck('vibraphone', reply, 4).gain(.6))),
+  breakdown: stack(struck('piano', lesson.slow(2), 4).gain(.7), struck('vibraphone', reply, 4).gain(.5)), second: stack(struck('piano', lesson, 4), sung('recorder', reply, 4), flowing(struck('marimba', reply, 4).late(.25).gain(.5))),
+  switchUp: stack(struck('vibraphone', lesson, 4).gain(.8), struck('piano', reply, 3).late(1)), lull: struck('vibraphone', lesson, 4).gain(.45), finale: stack(sung('recorder', lesson, 4), struck('piano', lesson, 4).gain(.6), sung('violinsLong', lesson, 4).gain(.35)) })
+$: pads({ 'intro breakdown lull': sampled('piano', keys, .95).gain(.4), 'build drop finale': sampled('piano', keys, .9).gain(.45), 'second switchUp': stack(sampled('piano', keys, .9).gain(.4), bowedPad('violinsLong', voiced(harmony, fifths, 58)).velocity(.35)) })
+$: softTransitions()

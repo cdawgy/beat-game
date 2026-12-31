@@ -1,0 +1,40 @@
+const harmony = chosen('harmony', ["<0 0 6 6>", "<0 0 0 0 5 5 6 6>", "<0 3 0 4>"])
+const beat = drummer(kitOf('kickHouse', 'clapWide', .8))
+
+const motor = stack(beat('K... K... K... K...'), beat('.... S... .... S...', '.... S... .... S..s'))
+const turbo = stack(beat('K... K... K... K...'), beat('.... S... .... S..s', '.... S..s .... S.ss'), beat('..l. ..l. ..l. ..ll', '..l. .Ll. ..l. l.Ll').velocity(.7))
+const toms = beat('.... .... .... ..tT', '.... .... ..t. tTTT').velocity(.8)
+const fills = [stack(beat('K... K... K... K...'), beat('.... S... tttt TTTT')), beat('K... K... t.tt T.TT'), stack(beat('K... K... K... ....'), beat('.... S... S.SS tTTT')), beat('K... S... K.K. SSSS')]
+const sixteen = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOh hOOh')
+const fizz = beat('jhOj jhOj jhOj jhOJ', 'jhOj jhOJ jhOj JJOJ')
+
+const gallop = chosen('bass', [
+  "<[0 ~ 7 7 0 ~ 7 7 0 ~ 7 7 0 ~ 7 7] [0 ~ 7 7 0 ~ 7 7 0 ~ 7 7 0 6 7 4]>",
+  "<[0 7 0 7 0 7 0 7 0 7 0 7 0 7 4 6] [0 7 0 7 0 7 0 7 0 7 0 7 6 4 2 4]>",
+  "<[0 0 7 0 0 0 7 0 0 0 7 0 0 7 6 7] [0 0 7 0 0 0 7 0 2 2 9 2 4 4 11 4]>",
+])
+const overdrive = chosen('bass', [
+  "<[0 ~ 0 7 0 ~ 0 7 0 ~ 0 7 0 ~ 4 7] [0 ~ 0 7 0 ~ 0 7 4 ~ 4 11 6 ~ 6 13]>",
+  "<[0 7 7 0 7 7 0 7 0 7 7 0 7 7 4 6] [0 7 7 0 7 7 0 7 2 9 9 2 4 11 6 13]>",
+  "<[0 4 7 4 0 4 7 4 0 4 7 4 0 4 9 7] [0 4 7 4 0 4 7 4 6 4 2 4 6 7 9 11]>",
+])
+
+const siren = chosen('hook', [
+  "<[4 ~ 4 ~ 7 ~ 4 ~] [6 ~ 4 ~ 2 ~ ~ ~] [4 ~ 4 ~ 7 ~ 9 ~] [8 ~ 6 ~ 4 ~ ~ ~] [4 ~ 4 ~ 7 ~ 4 ~] [9 ~ 7 ~ 6 ~ ~ ~] [11 ~ 9 ~ 7 ~ 6 ~] [7 ~ ~ ~ ~ ~ ~ ~]>",
+  "<[7@3 6@3 4@2] [2@3 4@3 6@2] [7@3 9@3 11@2] [8@6 ~@2] [7@3 6@3 4@2] [9@3 11@3 13@2] [14@3 11@3 9@2] [11@6 ~@2]>",
+  "<[0 2 4 ~ 4 ~ 7 ~] [~ ~ 6 ~ 4 ~ 2 ~] [0 2 4 ~ 4 ~ 9 ~] [~ ~ 8 ~ 6 ~ ~ ~]>",
+])
+const spark = chosen('hook', ["<~ [~ ~ ~ ~ 11 14 11 9] ~ [~ ~ ~ ~ 13 11 9 7]>", "<~ [~ ~ ~ ~ 7 ~ 7 9] ~ [~ ~ 11 ~ 9 ~ 7 ~]>", "<~ [~ ~ ~ 4 7 9 11 14] ~ [~ ~ ~ ~ 14 ~ 14 ~]>"])
+const stabs = voiced(harmony, triad, 57).struct("<[~ ~ x ~ ~ ~ x ~] [~ ~ x ~ ~ x ~ ~]>")
+const bright = stack(pluck(tuned(siren, 4), 2200), struck('piano', siren, 4).gain(.8))
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), roll('clapWide', .45)), drop: stack(withFills(byFury(motor, turbo), fills), everyOtherPhrase(toms)), breakdown: beat('.... S... .... S...'), rise: shortRoll('snarePop', .45),
+  second: withFills(turbo, fills), switchUp: stack(withFills(beat('K... K... K... K...'), fills), beat('t.tt ..T. t.tt ..TT', 'tt.t .T.. TT.T ttTT'), beat('..l. ..l. ..l. ..l.')), lull: beat('.... S... .... S.SS'), finale: stack(withFills(turbo, fills), toms) })
+$: tops({ 'intro build': sixteen, 'drop finale': byMotion(sixteen, fizz), second: byMotion(fizz, stack(fizz, beat('..O. ..O. ..O. ..O.').velocity(.5))), switchUp: beat('hhHh hhHh hhHh hHHh'), 'breakdown lull': beat('j.j. j.j. j.j. j.jj').velocity(.6) })
+$: sub({ 'drop finale': subTone(bassOver("0@3 ~ 0@3 ~ 0@3 ~ 0@3 ~", harmony)).velocity(.7), 'second switchUp': subTone(bassOver("0@3 ~ 0@3 ~ 0@3 ~ 0@3 ~", harmony)).velocity(.7), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.5) })
+$: bass({ 'intro build': roundBass(bassOver(gallop, harmony, 1), saw.range(200, 700).slow(4)), drop: stack(acid(bassOver(gallop, harmony, 1), "<600 800 500 900>"), roundBass(bassOver(gallop, harmony, 1), 420)), second: offbeatBass(bassOver(overdrive, harmony, 1)),
+  switchUp: roundBass(bassOver(overdrive, harmony, 1), 600), finale: stack(offbeatBass(bassOver(gallop, harmony, 1)), organBass(bassOver(gallop, harmony, 2)).velocity(.3)), lull: roundBass(bassOver(gallop, harmony, 1), 260).velocity(.6) })
+$: hook({ 'intro lull': pluck(tuned(siren, 4), 800), build: pluck(tuned(siren, 4), saw.range(500, 3000).slow(4)), drop: stack(bright, flowing(struck('glockenspiel', spark, 4).gain(.45))), breakdown: stack(sung('violinsLong', siren, 4), struck('piano', spark, 4)), rise: struck('piano', siren, 4).fast(2),
+  second: stack(bright.velocity(.8), sung('violinsLong', siren, 4).gain(.5), flowing(chopped('violinsShort', spark, 4).gain(.7))), switchUp: struck('piano', siren, 3), finale: stack(bright, flowing(chopped('violinsShort', spark, 5).gain(.55))) })
+$: pads({ 'drop finale': sawStab(stabs, 1400), second: stack(sawStab(stabs, 1600), sampled('piano', stabs, .5).gain(.6)), 'intro build switchUp': warmPad(voiced(harmony, fifths, 50), 800), 'breakdown lull': bowedPad('violinsLong', voiced(harmony, seventh, 57)) })
+$: transitions()

@@ -1,0 +1,35 @@
+const harmony = chosen('harmony', ["<0 0 0 1>", "<0 0 5 6>", "<0 0 0 0 1 1 6 6>"])
+const beat = drummer(handKitOf('kickDeep', 'clapWide', .95))
+
+const club = stack(beat('K... K... K... K...'), beat('...S ..S. ...S ..S.'), beat('.... ..a. .... ....', '.... ..a. .... ..a.').velocity(.6))
+const acido = stack(beat('K... K... K... K...', 'K... K... K... KK..', 'K... K... K... K...', 'K... K.k. K... K.kk'), beat('...S ..S. ...S ..S.', '...S ..S. ...S ..Ss'), beat('.g.g .... .g.g ....').velocity(.55), beat('..a. .... ..a. ..a.').velocity(.5))
+const fills = [beat('K... K... SsSs SsSS'), beat('K.K. K.K. .... UUUU'), beat('K... K... aaaa SSSS'), beat('KK.. KK.. K... SSSS')]
+const ticks = beat('h.hh h.hh h.hh hhhh')
+const stutter = beat('h..h ..h. h..h h.hh')
+
+const bassline = chosen('bass', [
+  "<[0 ~ ~ ~ ~ ~ 0 ~ ~ ~ ~ ~ 1 ~ ~ ~] [0 ~ ~ ~ ~ ~ 0 ~ ~ ~ ~ ~ 5 ~ 4 ~]>",
+  "<[0@3 0@3 ~@2 ~@4 1@4] [0@3 0@3 ~@2 ~@4 6@4]>",
+  "<[0 0 ~ ~ 0 0 ~ ~ 0 0 ~ ~ 1 1 0 0]>",
+])
+const grind = chosen('bass', ["<[0 ~ 0 0 ~ 0 7 ~ 0 ~ 0 0 ~ 1 8 ~]>", "<[~ 0 0 0 ~ 0 0 0 ~ 1 1 1 ~ 5 4 1]>"])
+
+const hex = chosen('hook', [
+  "<[0 ~ ~ 1 ~ ~ 0 ~] [~ ~ ~ ~ 4 ~ 5 4] [0 ~ ~ 1 ~ ~ 0 ~] [~ ~ 8 7 ~ 4 ~ ~] [0 ~ ~ 1 ~ ~ 0 ~] [~ ~ ~ ~ 4 ~ 5 4] [7 ~ 8 ~ 7 ~ 5 ~] [4 ~ 1 0 ~ ~ ~ ~]>",
+  "<[7 7 ~ ~ 8 ~ ~ ~] [5 5 ~ ~ 4 ~ ~ ~] [7 7 ~ ~ 8 ~ ~ 11] [~ 8 ~ 7 ~ ~ ~ ~]>",
+  "<[4 ~ 4 ~ ~ 5 ~ 1] [~ ~ 0 ~ ~ ~ ~ ~] [4 ~ 4 ~ ~ 5 ~ 8] [~ ~ 7 ~ ~ ~ ~ ~]>",
+])
+const glitch = chosen('hook', ["<~ [~@4 14 ~ 12 11] ~ [~@6 8 7]>", "<~ [~ 11 ~ 11 ~ ~ 12 ~] ~ [~@4 7 ~ 8 11]>"])
+const stabs = voiced(harmony, fifths, 54).struct("<[x ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ x ~ ~ ~ ~] [~ ~ ~ ~ ~ ~ x ~ ~ ~ x ~ ~ ~ ~ ~]>")
+
+$: drums({ intro: beat('K... .... K... ....', 'K... .... K... ..kk'), build: stack(beat('K... K... K... K...'), roll('clapWide', .35)), drop: withFills(byFury(club, acido), fills), 'breakdown lull': beat('...r ..r. ...r ..r.'),
+  rise: shortRoll('clapWide', .5), second: withFills(acido, fills), switchUp: withFills(stack(beat('K..K ..K. K..K ..K.'), beat('...S ..S. ...S ..S.')), fills), finale: withFills(acido, fills) })
+$: tops({ 'intro build': stutter, 'drop finale': byMotion(ticks.velocity(.8), stack(ticks, stutter.velocity(.6))), second: stack(ticks, beat('..O. .... ..O. ..O.')), switchUp: stutter, breakdown: ticks.velocity(.3) })
+$: sub({ 'drop finale': subBoom(bassOver(bassline, harmony)).velocity(.6), 'second switchUp': subTone(bassOver(grind, harmony)).gain(.55), breakdown: subBoom(bassOver("0@16", harmony)).velocity(.5) })
+$: bass({ 'drop finale': warpedBass(bassOver(bassline, harmony, 1), -5).velocity(.8), 'second switchUp': squelchBass(bassOver(grind, harmony, 1), 340), 'intro build': roundBass(bassOver("0 ~ ~ ~ ~ ~ 0 ~", harmony, 1), 260) })
+$: hook({ 'intro build': thrown(struck('marimba', hex, 3).gain(.6), .5), drop: stack(chopped('choir', hex, 3).vowel("o"), struck('marimba', hex, 4).gain(.7), flowing(struck('glockenspiel', glitch, 5).gain(.3))),
+  breakdown: stack(sung('choir', hex.slow(2), 3).vowel("u").gain(.7), thrown(struck('marimba', glitch, 4), .6)), second: stack(chopped('choir', hex, 3).vowel("<e a>").gain(.9), struck('danTranh', hex, 4).gain(.7), flowing(struck('marimba', glitch, 4))),
+  switchUp: stack(chopped('choir', glitch, 3).ply("<1 2 1 4>").vowel("a"), struck('danTranh', glitch, 3).late(.5)), lull: thrown(struck('harp', hex, 4).gain(.5), .55), finale: stack(chopped('choir', hex, 3).vowel("a"), struck('marimba', hex, 4), struck('danTranh', hex, 3).gain(.6), chopped('violinsShort', glitch, 4).gain(.5)) })
+$: pads({ 'drop finale': superChord(stabs, 1100).gain(.22), 'second switchUp': sampled('violinsShort', stabs, .5).gain(.45), 'intro build breakdown lull': warmPad(voiced(harmony, fifths, 49), 600) })
+$: effects({ 'drop finale': oneAndDone(s('cymbalScrape').gain(.2), 8), second: oneAndDone(s('vibraslap').gain(.3), 4) })
+$: transitions()

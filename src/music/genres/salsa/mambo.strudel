@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 3 4>", "<4 4 0 0>", "<0 5 4 4 3 3 4 4>"])
+const beat = drummer(handKitOf('kickDeep', 'fieldSnare', .45))
+
+const clave = beat('w..w ..w. ..w. w...').velocity(.55)
+const paila = stack(beat('.... ..k. .... ..k.').velocity(.65), beat('r.rr .r.r r.r. rr.r').velocity(.7), beat('..q. ..QQ ..q. ..QQ'))
+const mambeado = stack(beat('.... ..k. .... ..k.', '.... ..k. ...k ..k.').velocity(.7), beat('r.rr .r.r r.r. rr.r').velocity(.6), beat('..q. .qQQ ..q. .qQQ'), beat('.... .... .... x.x.', '.... x... .... xx.x').velocity(.6), beat('b.bB b.bb b.bB bBbb').velocity(.45))
+const fills = [beat('t.t. TTTT t.tt TTTT'), beat('x..x ..x. xxxx XXXX'), beat('..q. ..QQ .S.S SSSS'), beat('K..K ..K. ..K. TTTT')]
+const campana = beat('L.l. l.L. l.L. L.l.')
+const shake = beat('jjJj jjJj jjJj jjJj')
+
+const tumbao = chosen('bass', [
+  "<[~@6 4@6 7@4] [~@6 4@6 3@4]>",
+  "<[0@3 ~@3 4@3 4@3 0@4] [0@3 ~@3 4@3 4@3 6@4]>",
+  "<[~@6 0@3 2@3 4@4] [~@6 7@3 6@3 4@4]>",
+])
+const drive = chosen('bass', ["<[0 ~ ~ 2 ~ ~ 4@6 5 ~ 4 ~]>", "<[~@3 4@3 7@5 ~ 4@2 2@2]>"])
+
+const riff = chosen('hook', [
+  "<[~ 4 ~ 4 7 ~ 4 ~] [6 ~ 7 ~ ~ ~ ~ ~] [~ 4 ~ 4 7 ~ 9 ~] [8 ~ 7 ~ ~ ~ ~ ~] [~ 4 ~ 4 7 ~ 4 ~] [6 ~ 7 ~ 9 ~ 11 ~] [9 9 ~ 8 ~ 6 ~ 4] [7@3 ~@5]>",
+  "<[0 2 4 ~ 0 2 4 ~] [7 6 4 ~ ~ ~ ~ ~] [1 3 4 ~ 1 3 4 ~] [8 6 4 ~ ~ ~ ~ ~]>",
+  "<[11 ~ 9 7 ~ 4 ~ ~] [10 ~ 8 6 ~ 4 ~ ~] [9 ~ 7 4 ~ 2 ~ ~] [4 6 8 ~ 11@4]>",
+])
+const respuesta = chosen('hook', ["<~ [~@4 14 ~ 11 ~] ~ [~@3 9 11 ~ 7@2]>", "<~ [~ ~ 7 7 ~ 9 ~ ~] ~ [~@4 11 9 8 7]>"])
+const montuno = chosen('hook', ["<[0 4 ~ 2 4 ~ 7 4 ~ 2 4 ~ 0 4 ~ 2]>", "<[7 ~ 9 7 ~ 4 7 ~ 9 ~ 11 9 ~ 7 4 ~]>"])
+const comp = montunoInOctaves(montuno, .5)
+
+$: drums({ intro: stack(clave, beat('r.rr .r.r r.r. rr.r').velocity(.7)), build: stack(clave, paila.velocity(.8), roll('fieldSnare', .35)), drop: stack(clave, withFills(byFury(paila, mambeado), fills)), 'breakdown lull': stack(clave, beat('..q. ..QQ ..q. ..QQ').velocity(.6)),
+  rise: shortRoll('tomHigh', .6), second: stack(clave, withFills(mambeado, fills)), switchUp: stack(clave, withFills(stack(beat('K... ..K. .... ..K.'), beat('X..X ..X. ..X. X...').velocity(.6)), fills)), finale: stack(clave, withFills(mambeado, fills)) })
+$: tops({ 'intro build': shake.velocity(.5), 'drop finale': stack(campana, byMotion(silence, shake.velocity(.6))), second: stack(campana, shake.velocity(.6)), switchUp: campana, 'breakdown lull': shake.velocity(.4) })
+$: bass({ 'drop finale': uprightBass(bassOver(tumbao, harmony, 1)), 'second switchUp': uprightBass(bassOver(drive, harmony, 1)), 'build lull': uprightBass(bassOver("~@6 4@6 0@4", harmony, 1)) })
+$: sub({ 'drop finale': subTone(bassOver(tumbao, harmony)).gain(.35), 'second switchUp': subTone(bassOver(drive, harmony)).gain(.35) })
+$: hook({ 'intro build': struck('vibraphone', riff, 4).gain(.6), drop: stack(chopped('saxophone', riff, 3), pianoInOctaves(riff).gain(.55), flowing(struck('vibraphone', respuesta, 4).gain(.7))),
+  breakdown: stack(sung('saxophone', riff.slow(2), 3).gain(.7), struck('vibraphone', respuesta, 4)), second: stack(pianoInOctaves(riff), chopped('saxophone', respuesta, 3), flowing(chopped('violinsShort', riff, 4).gain(.55))),
+  switchUp: stack(chopped('saxophone', respuesta, 3).ply("<1 2>"), pianoInOctaves(respuesta.late(1)).gain(.8)), lull: struck('vibraphone', riff, 4).gain(.5), finale: stack(chopped('saxophone', riff, 3), pianoInOctaves(riff).gain(.65), sung('choir', respuesta, 3).vowel("a").gain(.6), struck('glockenspiel', respuesta, 5).gain(.25)) })
+$: pads({ 'drop finale': comp.gain(.3), second: comp.gain(.22), 'intro breakdown lull': bowedPad('cellosLong', voiced(harmony, fifths, 48)).gain(.3), switchUp: comp.gain(.35), build: comp.gain(.2) })
+$: transitions()

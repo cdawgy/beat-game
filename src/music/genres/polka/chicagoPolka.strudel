@@ -1,0 +1,38 @@
+const harmony = chosen('harmony', ["<0 0 6 6 0 0 3 4>", "<0 3 0 4 0 3 4 0>", "<2 2 3 3 6 6 0 0>"])
+const beat = drummer(kitOf('kickGarage', 'snarePop', .6))
+
+const push = stack(beat('K... K... K... K...', 'K... K..k .... K...'), beat('..S. ..S. ..S. ..S.', '..S. ..S. ..S. .SS.'), beat('.x.x .x.x .x.x .x.x').velocity(.35))
+const shove = stack(beat('K..k K... K..k K...', 'K... K..k ..K. K...'), beat('..S. .gS. ..S. .gSg', '.gS. ..S. .SS. ..Sg'))
+const fills = [beat('K.S. K.S. SxSx SSSS'), stack(beat('K... K... K..K ..K.'), beat('..S. ..S. ..S. SSSS')), beat('K..S ..K. S.S. XXXX'), beat('K.SS K.SS K.S. ....')]
+const ride = beat('d.dd d.dd d.dd d.dd', 'd.dd d.dd d.dd DdDd')
+const drive = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOO hhOO')
+
+const bounce = chosen('bass', [
+  "<[0 ~ ~ -3 ~ -3 -2 ~] [0 ~ ~ -3 ~ -3 -1 ~] [0 ~ ~ -3 ~ -3 -2 ~] [0 ~ 2 ~ 4 ~ 2 ~]>",
+  "<[0 0 ~ -3 ~ ~ -3 ~] [0 0 ~ -3 ~ ~ 2 ~] [0 0 ~ -3 ~ ~ -3 ~] [0 ~ 1 ~ 2 ~ -3 ~]>",
+  "<[0 ~ -3 ~ 0 2 4 2] [0 ~ -3 ~ 0 ~ -3 ~] [0 ~ -3 ~ 4 2 1 0] [-3 ~ -3 ~ -2 ~ -1 ~]>",
+])
+const runner = chosen('bass', [
+  "<[0 1 2 4 -3 -1 0 2] [0 ~ -3 ~ 0 ~ -3 ~]>",
+  "<[0 ~ 0 -3 -2 ~ 2 ~] [0 ~ 4 ~ 2 ~ 1 ~]>",
+  "<[0 2 4 2 -3 ~ 2 ~] [0 2 4 5 4 2 1 -1]>",
+])
+const horn = (line) => stack(playedOn('tubasShort', line).release(.07).gain(.75), playedOn('bassPluck', line).release(.05).gain(.7))
+
+const tune = chosen('hook', [
+  "<[~ 4 7 4 9 ~ 7 ~] [~ 4 7 4 9 ~ 11 ~] [~ 3 6 3 8 ~ 6 ~] [10 8 6 8 6 ~ ~ ~] [~ 4 7 4 9 ~ 7 ~] [~ 9 11 9 14 ~ 11 ~] [10 ~ 9 10 8 ~ 6 ~] [7 ~ 4 ~ 7 ~ ~ ~]>",
+  "<[7 ~ 7 8 9 7 4 ~] [7 ~ 7 8 9 ~ ~ ~] [8 ~ 8 9 10 8 6 ~] [9 ~ 7 ~ 4 ~ ~ ~] [11 ~ 11 10 9 7 9 ~] [10 ~ 10 9 8 6 8 ~] [9 8 7 6 5 4 3 1] [0 ~ 4 ~ 7 ~ ~ ~]>",
+  "<[0@3 2@3 4@2] [7@6 4@2] [3@3 5@3 7@2] [10@6 7@2] [6@3 8@3 10@2] [13@6 11@2] [9@3 7@3 4@2] [7@6 ~@2]>",
+])
+const trill = chosen('hook', ["<~ [~ ~ ~ ~ 11 12 11 12] ~ [~ ~ ~ ~ 14 12 11 9]>", "<~ [~ ~ ~ ~ ~ 4 7 11] ~ [~ ~ 9 7 9 11 14 ~]>", "<~ [~ ~ ~ ~ 9 ~ 7 ~] ~ [~ ~ ~ ~ 11 10 9 8]>"])
+const pah = voiced(harmony, triad, 60).struct("<[~ x ~ x ~ x ~ x] [~ x ~ x ~ x x x]>")
+
+$: drums({ intro: beat('..S. ..S. ..S. ..Sg'), build: stack(beat('K... K... K... K...'), roll('fieldSnare', .45)), drop: withFills(byFury(push, shove), fills), breakdown: beat('.... r... .... r.rr'), rise: shortRoll('fieldSnare', .45),
+  second: withFills(shove, fills), switchUp: withFills(beat('K... K... K... K...', 'K..K ..K. K... K.K.'), [beat('xxSx xxSx xxSx SSSS'), ...fills.slice(1)]), lull: beat('.... r... .... r...'), finale: withFills(shove, fills) })
+$: tops({ 'intro build': ride, 'drop finale': byMotion(ride, drive), second: byMotion(drive, stack(drive, beat('..M. ..M. ..M. ..MM').velocity(.6))), switchUp: beat('j.j. j.jj j.j. jjJj'), 'breakdown lull': ride.velocity(.5) })
+$: sub({ 'drop second switchUp finale': subTone(bassOver("0 ~ ~ ~ -3 ~ ~ ~", harmony)).velocity(.5) })
+$: bass({ 'intro lull': playedOn('bassPluck', bassOver(bounce, harmony, 1)), 'build drop': horn(bassOver(bounce, harmony, 1)), breakdown: doubleBass(bassOver("0@8 -3@8", harmony, 1)), second: horn(bassOver(runner, harmony, 1)), switchUp: doubleBass(bassOver(runner, harmony, 1)), finale: stack(horn(bassOver(bounce, harmony, 1)), organBass(bassOver(bounce, harmony, 1)).velocity(.3)) })
+$: hook({ intro: struck('strumstick', tune, 3), build: struck('strumstick', tune, 3), drop: stack(struck('strumstick', tune, 3).gain(1.1), chopped('organ', tune, 4).gain(.55), flowing(chopped('recorder', trill, 5).gain(.6))), breakdown: stack(sung('recorder', tune, 4), struck('harp', trill, 4).gain(.8)), rise: chopped('organ', tune, 4).fast(2),
+  second: stack(chopped('recorder', tune, 4), struck('piano', tune, 4).gain(.8), flowing(struck('glockenspiel', trill, 4).gain(.45))), switchUp: struck('psaltery', tune, 4), lull: struck('harp', tune, 4), finale: stack(chopped('recorder', tune, 4), struck('strumstick', tune, 3), flowing(chopped('organ', trill, 5).gain(.5))) })
+$: pads({ 'intro lull': sampled('piano', pah, .5).gain(.6), 'build drop': sampled('organ', pah, .5).gain(.6), second: stack(sampled('fmKeys', pah, .5), sampled('organ', pah, .4).gain(.4)), 'switchUp finale': sampled('fmKeys', pah, .5), breakdown: bowedPad('violinsLong', voiced(harmony, triad, 58)) })
+$: transitions()

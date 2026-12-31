@@ -1,0 +1,26 @@
+#powers { position: absolute; left: 27.5rem; right: 1.4rem; bottom: 1.2rem; display: flex; flex-wrap: wrap-reverse; justify-content: center; gap: 0.5rem; }
+.power {
+  --lead-width: 3px;
+  --pane: linear-gradient(105deg, color-mix(in srgb, var(--power-colour) 34%, var(--night)) 0 24%, color-mix(in srgb, var(--power-colour) 20%, var(--night)) 24% 66%, var(--night) 66%);
+  display: grid; flex: none; grid-template-columns: 1.8rem auto auto; align-items: center; column-gap: 0.55rem; padding: 0.4rem 1.2rem 0.95rem 1.2rem; text-shadow: none; animation: reveal 0.3s ease-out both;
+}
+.power svg { grid-row: span 2; width: 1.8rem; height: 1.8rem; overflow: visible; }
+.power polygon { fill: var(--power-colour); stroke: var(--lead); stroke-width: 0.12; }
+.power strong { font: 700 1.4rem/1 var(--lettering); color: color-mix(in srgb, var(--power-colour) 60%, #fff); }
+.power small { grid-column: 2; grid-row: 2; font-size: 1rem; line-height: 1.1; }
+.power-time { grid-column: 3; grid-row: span 2; min-width: 1.2rem; font: 700 1.9rem/1 var(--lettering); text-align: right; }
+.power-time:empty { display: none; }
+.power-drain { position: absolute; left: 1rem; right: 1.2rem; bottom: 0.45rem; height: 0.32rem; background: #0e0818; transform: var(--slash); overflow: hidden; }
+.power-drain i { display: block; height: 100%; background: var(--power-colour); transform-origin: left; }
+@keyframes reveal { from { opacity: 0; scale: 0.6; } 60% { scale: 1.06; } }
+
+@media (min-width: 1650px) { #powers { right: 27.5rem; } }
+@media (max-width: 640px), (max-height: 560px) {
+  #powers { left: 0.4rem; right: 0.4rem; bottom: 0.6rem; gap: 0.1rem; }
+  .power { --cut: 0.4rem; --lead-width: 2px; grid-template-columns: 0.95rem auto auto; column-gap: 0.25rem; padding: 0.2rem 0.45rem 0.4rem 0.45rem; }
+  .power svg { grid-row: auto; width: 0.95rem; height: 0.95rem; }
+  .power strong { font-size: 0.9rem; }
+  .power small { display: none; }
+  .power-time { grid-row: auto; min-width: 0; font-size: 1rem; }
+  .power-drain { left: 0.4rem; right: 0.6rem; bottom: 0.2rem; height: 0.18rem; }
+}

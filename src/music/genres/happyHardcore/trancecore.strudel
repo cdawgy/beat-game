@@ -1,0 +1,32 @@
+const harmony = chosen('harmony', ["<0 0 5 5 2 2 6 6>", "<5 5 6 6 0 0 0 0>", "<0 0 3 3 5 5 4 4>"])
+const beat = drummer(kitOf('kickHard', 'snarePop', 1))
+
+const pumping = stack(beat('K... K... K... K...'), beat('.... p... .... p...'))
+const galloping = stack(beat('K... K... K... K...'), beat('.... P..g .... P.gg', '..g. P... .g.. P.sg'))
+const fills = [stack(beat('K... K... K... K...'), beat('.... p... S.S. SSSS')), beat('K... K... K.K. K.K.'), stack(beat('K... K... .... ....'), beat('.... p... SSSS SSSS')), beat('K... K... K... ....')]
+const opens = beat('..O. ..O. ..O. ..O.')
+const sixteenths = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOh hhOO')
+
+const gate = chosen('hook', [
+  "[0 2 1 3 2 4 3 2 5 4 3 4 2 3 1 2]",
+  "<[0 3 2 4 1 3 2 5 4 3 2 3 1 2 0 1] [5 4 3 4 2 3 1 2 4 3 2 3 1 2 0 2]>",
+  "<[0 0 3 0 2 0 4 3 0 0 5 0 4 3 2 1] [0 0 3 0 2 0 5 4 6 5 4 3 4 3 2 1]>",
+])
+const sequence = arpeggio(gate, harmony, triad, 4)
+const melody = chosen('hook', [
+  "<[4@4 2@2 4@2] [7@6 6@2] [5@4 4@2 5@2] [9@6 7@2] [6@4 4@2 6@2] [9@4 8@4] [8@4 6@2 8@2] [10@4 9@2 8@2]>",
+  "<[7@3 9@3 7@2] [5@4 7@4] [8@3 10@3 8@2] [6@4 8@4] [7@3 9@3 11@2] [9@4 7@4] [4@3 6@3 7@2] [7@8]>",
+  "<[0@2 2@2 4@2 7@2] [6@4 4@4] [3@2 5@2 7@2 9@2] [8@4 7@4] [5@2 7@2 9@2 11@2] [9@4 7@4] [4@2 6@2 8@2 9@2] [8@8]>",
+])
+const offbeats = "[~ ~ 0@2]*4"
+const rollingBass = chosen('bass', ["[~ 0 0 0]*4", "<[~ 0 0 0 ~ 0 0 7 ~ 0 0 0 ~ 7 0 4]>", "[~ ~ 0 0 ~ ~ 0 0 ~ ~ 0 0 ~ 0 7 0]"])
+const wide = voiced(harmony, [0, 2, 4, 7], 58)
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), roll('snarePop', .5)), 'drop finale': withFills(byFury(pumping, galloping), fills), second: withFills(galloping, fills), rise: shortRoll('snarePop', .5), switchUp: withFills(stack(beat('K..K ..K. K..K ..K.'), beat('.... P... .... P...')), fills) })
+$: tops({ 'intro build': opens, 'drop second finale': byMotion(opens, sixteenths), switchUp: beat('h.hO h.hO h.hO hhhO') })
+$: sub({ 'drop finale': subTone(bassOver(offbeats, harmony)), second: subTone(bassOver(rollingBass, harmony)), switchUp: subTone(bassOver("~ 0@2 ~ 0@2 ~ 0 ~ 0@2 ~ 0@2 ~ 0", harmony)), breakdown: subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ 'drop finale': offbeatBass(bassOver(offbeats, harmony, 1)), second: stack(offbeatBass(bassOver(rollingBass, harmony, 1)), acid(bassOver(rollingBass, harmony, 2), sine.range(200, 900).slow(8)).velocity(.45)), switchUp: acid(bassOver("~ 0@2 ~ 0@2 ~ 0 ~ 0@2 ~ 0@2 ~ 0", harmony, 1), sine.range(260, 1100).slow(8)) })
+$: hook({ intro: pluck(sequence, 500), build: pluck(sequence, saw.range(400, 2600).slow(4)), drop: stack(pluck(sequence, 1500), flowing(sung('ocarina', melody, 4).gain(.8))), breakdown: stack(struck('handChimes', melody, 4), pluck(sequence, 600).velocity(.5)), rise: pluck(sequence, 2600), second: stack(superLead(tuned(melody, 4)), pluck(sequence, 1300).velocity(.6), flowing(struck('glockenspiel', melody, 5).gain(.35))),
+  switchUp: playedOn('psaltery', sequence).attack(.004).release(.04).gain(.8), lull: struck('handChimes', melody, 4), finale: stack(superLead(tuned(melody, 4)), sung('ocarina', melody, 5).gain(.5)) })
+$: pads({ 'intro build': warmPad(wide, 800), 'drop second finale': superChord(wide.struct("[~ x x ~ ~ x x ~]*2"), 2400).velocity(.8), 'breakdown lull': stack(bowedPad('violinsLong', voiced(harmony, triad, 62)), warmPad(wide, 1500)), switchUp: bowedPad('violinsTremolo', voiced(harmony, triad, 64)).gain(.5) })
+$: transitions()

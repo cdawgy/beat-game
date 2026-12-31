@@ -1,0 +1,33 @@
+const harmony = chosen('harmony', ["<0 5 2 6>", "<5 6 0 2>", "<0 3 5 6>"])
+const beat = drummer(kitOf('kickDeep', 'snareDub', .9))
+
+const soaring = beat('K... .... S... ....', 'K... ..k. S... .k..')
+const driven = beat('K..k .... S..k ..g.', 'K... ..k. S.g. .k.g')
+const fills = [beat('K... .... S... ..SS'), beat('K... ..k. S... TtTT'), beat('K... .... S.S. SSSS'), beat('K..k ..k. S... ..PP')]
+const shimmer = beat('h.h. H.h. h.h. H.h.', 'h.h. H.h. h.hh H.ho')
+const glitter = beat('hhhh Hhhh hhhh Hhho', 'hhhh Hhhh hhoh Hhhh')
+
+const bassline = chosen('bass', [
+  "<[0@8 0@4 0@4] [0@6 0@2 4@4 0@4] [0@8 0@4 7@4] [0@4 0@4 4@4 6@4]>",
+  "<[0@6 ~@2 0@8] [0@6 ~@2 7@4 4@4] [0@6 ~@2 0@8] [0@4 4@4 7@8]>",
+  "<[0@4 0@4 ~@2 0@6] [0@4 7@4 ~@2 4@6] [0@4 0@4 ~@2 0@6] [2@4 4@4 6@4 7@4]>",
+])
+const rates = chosen('bass', ["<[4 8 6 3] [6 12 4 8] [3 6 8 4] [8 16 12 6]>", "<[2 4 6 8] [3 3 6 12] [4 6 8 6] [12 8 6 4]>", "<[6 6 3 12] [4 8 8 16] [6 3 4 8] [3 6 12 16]>"])
+
+const anthem = chosen('hook', [
+  "<[4@3 7@3 6@2] [4@4 2@2 4@2] [7@3 9@3 8@2] [6@6 ~@2] [7@3 11@3 9@2] [7@4 6@2 4@2] [9@3 8@3 7@2] [6@4 4@4]>",
+  "<[0@2 2@2 4@4] [7@3 6@3 4@2] [4@2 6@2 9@4] [8@3 6@3 ~@2] [0@2 2@2 7@4] [9@3 7@3 5@2] [4@2 6@2 11@4] [8@8]>",
+  "<[7@4 6@2 7@2] [9@6 7@2] [5@4 4@2 5@2] [6@6 4@2] [7@4 6@2 7@2] [12@6 11@2] [9@4 7@2 9@2] [8@4 6@4]>",
+])
+const bells = arpeggio("<[0 2 1 3 2 4 3 5] [5 3 4 2 3 1 2 0]>", harmony, seventh, 5)
+const wall = voiced(harmony, [0, 2, 4, 8], 57)
+
+$: drums({ intro: beat('K... .... .... ....'), build: stack(beat('K... K... K... K...').gone(2), roll('snareDub', .4)), 'drop finale': withFills(byFury(soaring, driven), fills), second: withFills(driven, fills), rise: shortRoll('snareDub', .4), switchUp: withFills(beat('K... S... K... S..k', 'K.k. S... K..k S...'), fills), breakdown: beat('F... .... .... ....') })
+$: tops({ 'intro build': shimmer, 'drop finale second': stack(byMotion(shimmer, glitter), beat('c... .... .... ....', '.... .... .... ....')), switchUp: beat('..O. ..O. ..O. ..Oo') })
+$: sub({ 'drop second finale': subTone(bassOver(bassline, harmony)), switchUp: subTone(bassOver("0@2 ~ 0@3 ~@2 0@2 ~ 0@3 ~@2", harmony)), breakdown: subTone(bassOver("0@16", harmony)).gain(.45) })
+$: bass({ drop: wobble(bassOver(bassline, harmony, 1), rates, 2000), second: stack(wobble(bassOver(bassline, harmony, 1), rates, 2600), growl(bassOver(bassline, harmony, 2), "<a o e a>", rates).velocity(.4)), switchUp: reese(bassOver("0@2 ~ 0@3 ~@2 0@2 ~ 0@3 ~@2", harmony, 1), 900), finale: stack(wobble(bassOver(bassline, harmony, 1), rates, 2800), reese(bassOver(bassline, harmony, 1), 700).velocity(.5)) })
+$: hook({ intro: sung('horns', anthem, 3).lpf(1600), build: stack(sung('horns', anthem, 3), superLead(tuned(anthem, 4), saw.range(600, 4000).slow(4)).velocity(.6)), drop: stack(superLead(tuned(anthem, 4)), flowing(sung('horns', anthem, 3).gain(.7))), breakdown: stack(sung('horns', anthem, 3), playedOn('glockenspiel', bells).gain(.4)), second: stack(superLead(tuned(anthem, 4), 5200), sung('trumpets', anthem, 4).gain(.5), flowing(playedOn('handChimes', bells).gain(.45))),
+  switchUp: playedOn('harp', bells), lull: sung('horns', anthem, 3), finale: stack(superLead(tuned(anthem, 5), 5200).velocity(.7), sung('horns', anthem, 3)) })
+$: pads({ intro: bowedPad('cellosLong', voiced(harmony, triad, 50)), 'build drop finale': superChord(wall.struct("<[x@3 x@5] [x@4 x@4]>"), 2200), second: superChord(wall.struct("x*2"), 3200), 'breakdown lull': stack(bowedPad('violinsLong', voiced(harmony, seventh, 62)), warmPad(wall, 900)), switchUp: superChord(wall.struct("~ x ~ x"), 2600) })
+$: effects({ breakdown: oneAndDone(s('windChimes').gain(.4), 8) })
+$: transitions()

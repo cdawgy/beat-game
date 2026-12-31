@@ -1,0 +1,34 @@
+const harmony = "<0 0 0 0 1 1 1 1>"
+const beat = drummer(handKitOf('kickHard', 'snarePop', .8))
+
+const fourFloor = beat('K... K... K... K...')
+const darbukas = beat('V..v ..V. .v.. V.vv', 'V..v ..V. v.v. Vvvv')
+const clapped = stack(fourFloor, beat('.... s... .... s...'))
+const whirling = stack(beat('K... K... K... K...', 'K... K... K... K.k.'), beat('.... s..g .... s.g.', '..g. s... .g.. s..s'))
+const fills = [stack(fourFloor, beat('.... s... .... ssss')), stack(fourFloor, beat('.... s... Y.Y. YyYY')), stack(beat('K... K... K... ....'), beat('.... s... ..ss s.ss')), stack(fourFloor, beat('.... s... y.y. YYYY'))]
+const openHats = beat('..o. ..o. ..o. ..o.')
+const tight = beat('Hhhh Hhhh Hhhh Hhhh').velocity(.55)
+const frameRoll = s('frameDrumSmall').struct("<x*4 x*4 x*8 x*8 x*12 x*12 x*16 x*16>").gain(saw.range(.2, .7).slow(8))
+
+const bassNotes = chosen('bass', [
+  "<[~ 0 0 0]*4 [~ 0 0 0]*4 [~ 0 0 0]*4 [[~ 0 0 0]*2 [~ 1 1 1] [~ 3 1 0]]>",
+  "<[~ 0 0 0]*4 [~ 0 0 0]*4 [~ 0 0 0]*4 [[~ 0 0 0]*2 [~ 3 3 3] [~ 1 1 0]]>",
+  "<[~ 0 0 0]*4 [[~ 0 0 0]*3 [~ 0 0 7]] [~ 0 0 0]*4 [[~ 0 0 0]*2 [~ 1 1 1] [~ 3 1 0]]>",
+])
+const gallop = (line) => gallopSaw(bassOver(line, "0", 1))
+const spiral = playedOn('harpsichord', pitched("<{0 2 3 4 7 4 3}%16 {0 1 2 4 5 7 5 4 2}%16>/4", 3)).clip(.6)
+const orbiting = playedOn('vibraphone', pitched(reify("{7 9 11 8 14 11}%16").add("<0 0 1 0>/2"), 3)).pan(sine.range(.15, .85).slow(3))
+const tripping = playedOn('danTranh', pitched("<[0 4 7 4 3 2]*2 [1 5 8 5 4 3]*2>", 4))
+const moonsong = asWritten('ocarina', "<[4@6 5@2] [4@4 2@4] [1@6 2@2] [0@8] [7@6 8@2] [7@4 5@4] [4@3 5@3 4@2] [2@4 1@4]>", 4).attack(.05).release(.3)
+const moonEcho = asWritten('handChimes', "<~ [~@4 9@4] ~ [7@8] ~ [~@4 12@4] ~ [9@4 8@4]>", 4)
+const halo = playedOn('choir', pitched("<[0,4,7] [1,5,8]>/4", 3)).attack(.6).release(.8).vowel("<a o>/4")
+
+$: drums({ 'intro breakdown': darbukas.velocity(.65), rise: stack(darbukas.velocity(.65), shortRoll('frameDrumSmall', .4)), 'lull build': stack(fourFloor, darbukas, frameRoll), 'drop finale': stack(withFills(byFury(clapped, whirling), fills), darbukas),
+  second: stack(withFills(whirling, fills), darbukas, everyOtherPhrase(beat('n..N ..n. .N.. n.n.').velocity(.7))), switchUp: stack(fourFloor.velocity(.9), darbukas, beat('.... r... .... r...')) })
+$: tops({ 'lull build switchUp': tight, 'drop finale': stack(openHats, tight), second: stack(openHats, tight, secondHalf(beat('d... d... d... d...').velocity(.45))) })
+$: sub({ 'drop second finale': shortSub(bassOver(bassNotes, "0"), .1), switchUp: shortSub(bassOver("[~ 0 0 0]*4", "0"), .1).gain(.75) })
+$: bass({ 'lull build': sweptOpen(gallop("[~ 0 0 0]*4"), 100, 700), 'drop finale': gallop(bassNotes), second: gallopSaw(bassOver(bassNotes, "0", 1), sine.range(240, 620).slow(8)), switchUp: gallopSaw(bassOver("[~ 0 0 0]*4", "0", 1), 200).velocity(.8) })
+$: hook({ 'intro breakdown rise': stack(orbiting.gain(.6), moonsong.gain(.7)), 'lull build': stack(orbiting.gain(.45), swelling(spiral.gain(.55), .2, 1)), 'drop finale': stack(spiral.gain(.5), everyOtherPhrase(tripping.gain(.4)).late(8), moonsong.gain(.65)),
+  second: stack(spiral.gain(.5), tripping.gain(.38), moonsong.gain(.65), everyOtherPhrase(moonEcho.gain(.45)), flowing(orbiting.gain(.35))), switchUp: stack(orbiting.gain(.55), spiral.gain(.4)) })
+$: pads({ 'intro breakdown rise': halo.gain(.4), 'lull build': halo.gain(.5), 'drop second finale': halo.gain(.32), switchUp: halo.gain(.4) })
+$: softTransitions()

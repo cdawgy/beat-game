@@ -1,0 +1,28 @@
+const harmony = "<0 -3 -2 3 0 -3 3 4>"
+const beat = drummer(kitOf('kickHard', 'snareBreak', 1))
+
+const fourFloor = beat('K... K... K... K...')
+const backbeat = beat('.... S... .... S...').velocity(.8)
+const ghosts = s('snareGarage').struct("<[~ ~ ~ ~ ~ ~ ~ x ~ x ~ ~ ~ ~ ~ x] [~ ~ x ~ ~ ~ ~ x ~ x ~ ~ ~ x x x]>").gain(.4)
+const sunlit = stack(fourFloor, backbeat, ghosts)
+const blazing = stack(beat('K... K... K... K..k', 'K... K... K.k. K...'), backbeat, ghosts, beat('..g. .... .g.. ....').velocity(.9))
+const fills = [stack(fourFloor, beat('.... S... S.S. SSSS')), stack(fourFloor, beat('.... S... P.P. PPPP')), stack(beat('K... K... K... ....'), beat('.... S... ..SS S.SS')), beat('K... K... KK.. KKKK')]
+const openHats = beat('..O. ..O. ..O. ..O.')
+const tambourines = beat('Mmmm Mmmm Mmmm Mmmm').velocity(.55)
+
+const bounceLine = chosen('bass', ["[~ 0]*4", "<[~ 0]*4 [~ 0 ~ 0 ~ 0 ~ 7]>", "<[~ 0]*4 [~ 0 ~ 0 ~ 4 ~ 0]>"])
+const pianoRhythm = chosen('hook', ["<[x ~ ~ x ~ ~ x ~] [x ~ ~ x ~ x ~ x]>", "<[x ~ ~ x ~ ~ x ~] [x ~ x ~ ~ x ~ x]>", "<[x ~ ~ x ~ ~ x ~] [x ~ ~ x ~ x x ~]>"])
+const chord = rooted("[0,2,4,7]", 4)
+const pianoBounce = sampled('piano', chord.struct(pianoRhythm), .8)
+const euphoria = "<[7 ~ 7 8 9 ~ 11 ~] [11 ~ 9 8 8@2 6 ~] [7 ~ 7 8 9 ~ 12 ~] [11@2 9@2 8@2 9@2] [7 ~ 7 8 9 ~ 11 ~] [13 ~ 12 11 11@2 9 ~] [10 ~ 10 11 12 ~ 14 ~] [13@4 11@4]>"
+const choirVoices = pitched(euphoria, 4).s('choir').vowel("<a e o i>").clip(.8)
+const sunrise = bowedPad('violinsLong', rooted("[0,4,7]", 4))
+
+$: drums({ rise: shortRoll('clapWide', .4), 'lull build': stack(fourFloor, eightBarRoll('clapWide', .5)), 'drop finale': withFills(byFury(sunlit, blazing), fills), second: stack(withFills(blazing, fills), everyOtherPhrase(beat('.... p... .... p...').velocity(.8))), switchUp: stack(fourFloor, backbeat.velocity(.8), beat('..g. .... .g.. ..g.')) })
+$: tops({ 'lull build': tambourines, switchUp: stack(tambourines, openHats.velocity(.8)), 'drop finale': stack(openHats, tambourines), second: stack(openHats, tambourines, secondHalf(beat('d... d... d... d...').velocity(.5))) })
+$: sub({ 'lull build': shortSub(bassOver("[~ 0]*4", harmony), .16).gain(.5), 'drop second finale': shortSub(bassOver(bounceLine, harmony), .16), switchUp: shortSub(bassOver("[~ 0]*4", harmony), .16).gain(.75) })
+$: bass({ 'drop finale': offbeatBass(bassOver(bounceLine, harmony, 1)), second: stack(offbeatBass(bassOver(bounceLine, harmony, 1)), donk(bassOver(bounceLine, harmony, 2)).velocity(.4)), switchUp: offbeatBass(bassOver("[~ 0]*4", harmony, 1)).velocity(.8) })
+$: hook({ 'intro breakdown rise': choirVoices.gain(.6), 'lull build': choirVoices.gain(.45), 'drop finale': stack(asWritten('violinsShort', euphoria, 4).gain(.8), asWritten('glockenspiel', euphoria, 5).gain(.3), everyOtherPhrase(choirVoices.gain(.5)).late(8)),
+  second: stack(asWritten('violinsShort', euphoria, 4).gain(.8), asWritten('glockenspiel', euphoria, 5).gain(.3), choirVoices.gain(.45), everyOtherPhrase(asWritten('piano', euphoria, 4).gain(.6)), flowing(asWritten('flute', euphoria, 5).attack(.01).release(.1).gain(.4))), switchUp: asWritten('harp', euphoria, 4).gain(.7) })
+$: pads({ 'intro breakdown rise': sampled('piano', chord, .95).gain(.65), 'lull build': stack(sweptOpen(pianoBounce.gain(.65), 800, 9000), swelling(sunrise.gain(.5), .2, 1)), 'drop finale': stack(pianoBounce.gain(.65), sunrise.gain(.3)), second: stack(pianoBounce.gain(.65), sunrise.gain(.35)), switchUp: pianoBounce.gain(.6) })
+$: softTransitions()

@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 3 0 4 3 0 4>", "<0 0 0 0 3 3 0 0 4 3 0 4>", "<3 3 0 0 4 4 0 4>"])
+const beat = drummer({ ...kitOf('kickBreak', 'snarePop', .4), 1: { s: 'sideStick', gain: .75 } })
+
+const twoStep = stack(beat('K... .... K... ....'), beat('.... S... .... S...'), beat('..1. ..1. ..1. ..11').velocity(.7))
+const barDance = stack(beat('K... .... K..K ....', 'K... ..K. K... ....'), beat('.... S... .... S...', '.... S..s .... S...', '.... S... .... S.s.', '.... S..s .... S.ss'), beat('..11 ..1. ..11 .1.1').velocity(.6))
+const fills = [beat('S.SS S.SS S.SS SSSS'), beat('K... S... w.ww SSSS'), beat('K.K. S.S. K.K. S.SS'), beat('K... .... S..s SsSs')]
+const clip = beat('w..w..w..w..')
+const spoons = beat('e.ee.ee.ee.e')
+const jangle = beat('..M...M...M...M.')
+
+const alternate = chosen('bass', [
+  "<[0 -3 0 -3] [0 -3 0 [-2@2 -1]]>",
+  "<[0 4 0 4] [0 4 [5@2 4] [2@2 1]]>",
+  "<[0 ~ -3 2] [4 ~ -3 [2@2 1]]>",
+])
+const stroll = chosen('bass', ["<[0 2 4 5] [6 5 4 2]>", "<[7 4 2 0] [1 2 3 4]>"])
+const vamp = chosen('bass', ["<[[0@2 ~] [4@2 ~] [~@2 4] [5@2 4]]>", "<[[0@2 ~] [2@2 3] [4@2 ~] [6@2 5]] [[7@2 ~] [6@2 5] [4@2 ~] [2@2 1]]>"])
+
+const saloon = chosen('hook', [
+  "<[[9@2 7] [9@2 7] 4 [~@2 2]] [[4@2 7] 4 ~ ~] [[10@2 7] [10@2 7] 5 [~@2 3]] [[9@2 7] 4 ~ ~] [[11@2 8] [11@2 8] [6@2 4] ~] [[10@2 7] [5@2 3] ~ ~] [[2@2 3] [4@2 7] [9@2 7] [4@2 2]] [0 ~ [7@2 ~] ~]>",
+  "<[7 [~@2 9] [7@2 4] 2] [3 [~@2 4] 7 ~] [7 [~@2 9] [11@2 9] 7] [9 [~@2 7] 4 ~]>",
+  "<[[4@2 4] [4@2 ~] [2@2 4] 7] [~ ~ [9@2 7] [4@2 ~]] [[5@2 5] [5@2 ~] [3@2 5] 7] [~ ~ [6@2 4] [2@2 ~]]>",
+])
+const whoop = chosen('hook', ["<~ [~ ~ ~ [11@2 14]] ~ [~ ~ [14@2 11] [9@2 7]]>", "<~ [~ [9@2 11] ~ ~] ~ [[4@2 7] [9@2 11] 14 ~]>"])
+const chords = voiced(harmony, triad, 57)
+const chuck = chords.struct("[~ x]*4")
+
+$: drums({ intro: beat('K... .... K... ....', 'K... .... K..K ....'), build: stack(beat('K... .... K... ....'), roll('snarePop', .35)), drop: withFills(byFury(twoStep, barDance), fills), 'breakdown lull': beat('..1. .... ..1. ....'),
+  rise: shortRoll('snarePop', .4), second: withFills(barDance, fills), switchUp: withFills(stack(beat('K... K... K... K...'), beat('.... S... .... S...'), beat('1.1. 1.1. 1.1. 1.1.').velocity(.5)), fills), finale: withFills(barDance, fills) })
+$: tops({ 'intro build': clip.velocity(.7), 'drop finale': byMotion(clip, stack(clip, spoons)), second: stack(spoons, jangle), switchUp: stack(clip, jangle), 'breakdown lull': spoons.velocity(.5) })
+$: bass({ 'intro drop finale lull breakdown': stack(struck('piano', alternate, 2).velocity(.8), playedOn('bassPluck', bassOver(alternate, harmony, 1)).release(.06)), 'build second': stack(struck('piano', stroll, 2).velocity(.8), playedOn('bassPluck', bassOver(stroll, harmony, 1)).release(.06)), switchUp: stack(struck('piano', vamp, 2).velocity(.85), playedOn('bassPluck', bassOver(vamp, harmony, 1)).release(.06).velocity(.7)) })
+$: hook({ 'intro build': struck('strumstick', saloon, 3).gain(.6), drop: stack(struck('piano', saloon, 4), struck('piano', saloon, 4).late(1/48).gain(.4), flowing(struck('strumstick', whoop, 3))),
+  breakdown: stack(struck('strumstick', saloon, 3), struck('vibraphone', whoop, 4).gain(.6)), second: stack(struck('strumstick', saloon, 3), struck('piano', saloon, 4), flowing(struck('piano', whoop, 4))),
+  switchUp: stack(chopped('saxophone', whoop, 3), struck('piano', whoop, 4).late(2)), lull: struck('piano', saloon, 3).gain(.5), finale: stack(struck('piano', saloon, 4), sung('saxophone', saloon, 3).gain(.6), struck('strumstick', whoop, 3)) })
+$: pads({ 'intro breakdown lull': sampled('piano', chuck, .15).gain(.3), 'build drop finale': stack(sampled('piano', chuck, .15).gain(.4), sampled('strumstick', chuck, .2).gain(.4)), second: stack(sampled('strumstick', chords.struct("[~ x x]*4"), .12).gain(.35), sampled('piano', chuck, .15).gain(.35)), switchUp: sampled('piano', chords.struct("x ~ ~ x ~ ~ x ~"), .4).gain(.45) })
+$: transitions()

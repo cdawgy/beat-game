@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 3 0 4>", "<0 0 3 3 4 4 0 0>", "<5 4 0 0>"])
+const beat = drummer({ ...kitOf('kickDeep', 'snareGhost', .2), y: { s: 'hiHat', n: 1, gain: .55 } })
+
+const lightFoot = stack(beat('K... .... K... ....'), beat('.... S..g .... S..g'), beat('.... R... .... R...'))
+const chase = stack(beat('K... k... K... k...', 'K... k... K..k k...'), beat('.g.. S..g .g.. S..g', '..gg S... ..gg S.gg', '.g.. S..g .g.. S..g', '..gg S... S.SS S.gg'), beat('.... R... .... R...'))
+const fills = [beat('S..S S..S S..S SSSS'), beat('K... R..R K..R R.RR'), beat('.... S... tttt TTTT'), beat('K..S ..S. ..SS ..SS')]
+const rideTime = beat('d..d.dd..d.d')
+const footHat = beat('.... y... .... y...')
+const scrub = beat('e.ee.ee.ee.e')
+
+const twoFeel = chosen('bass', [
+  "<[0 ~ 4 ~] [0 ~ 4 [~@2 3]]>",
+  "<[0 ~ -3 ~] [0 ~ -3 -1]>",
+  "<[0 ~ 2 ~] [4 ~ 2 [1@2 -1]]>",
+])
+const fourFeel = chosen('bass', ["<[0 4 7 4] [0 4 6 4]>", "<[0 2 3 4] [5 4 3 1] [0 -1 -2 -3] [-1 1 2 4]>"])
+
+const gitan = chosen('hook', [
+  "<[[0@2 2] [4@2 7] [6@2 4] [2@2 ~]] [3 [5@2 7] 10 [~@2 8]] [[9@2 7] [4@2 2] [0@2 2] [4@2 ~]] [6 [~@2 4] 1 ~] [[0@2 2] [4@2 7] [9@2 11] [9@2 ~]] [[10@2 8] [7@2 5] [3@2 ~] ~] [[8@2 6] [4@2 1] [6@2 8] [11@2 8]] [7 ~ ~ ~]>",
+  "<[7 [6@2 7] 4 ~] [[5@2 6] [7@2 5] 3 ~] [7 [6@2 7] 9 ~] [[8@2 7] [6@2 4] 1 ~]>",
+  "<[[4@2 ~] [4@2 3] [4@2 7] [4@2 2]] [~ [3@2 5] [7@2 10] 8] [[9@2 ~] [9@2 8] [9@2 11] [7@2 4]] [~ [8@2 6] 4 ~]>",
+])
+const fiddle = chosen('hook', ["<~ [~ ~ [7@2 9] [11@2 ~]] ~ [~ [6@2 8] [9@2 11] ~]>", "<~ [~ [~@2 11] 9 ~] ~ [[4@2 6] [8@2 ~] ~ ~]>"])
+const chords = voiced(harmony, triad, 55)
+const pompe = stack(chords.struct("x*4").velocity("[.5 1]*2"), chords.struct("[~ ~ ~ x]*4").velocity(.3))
+
+$: drums({ intro: beat('.... R... .... R...'), build: stack(beat('K... .... K... ....'), roll('snareGhost', .5)), drop: withFills(byFury(lightFoot, chase), fills), 'breakdown lull': beat('.... R... .... R..R').velocity(.8),
+  rise: shortRoll('snareGhost', .5), second: withFills(chase, fills), switchUp: withFills(stack(beat('K... ...K .... K...'), beat('..S. .S.. ..S. .S.S')), fills), finale: withFills(chase, fills) })
+$: tops({ 'intro build': footHat, 'drop finale': byMotion(stack(rideTime.velocity(.7), footHat), stack(rideTime, footHat, scrub)), second: stack(rideTime, footHat, scrub.velocity(.6)), switchUp: stack(footHat, scrub), breakdown: scrub.velocity(.4), lull: footHat })
+$: bass({ 'intro drop finale lull breakdown': uprightBass(bassOver(twoFeel, harmony, 1)), 'build second switchUp': uprightBass(bassOver(fourFeel, harmony, 1)) })
+$: sub({ 'drop finale': subTone(bassOver(twoFeel, harmony)).gain(.3) })
+$: hook({ 'intro build': struck('strumstick', gitan, 3).gain(.65), drop: stack(struck('strumstick', gitan, 3), struck('violinsPluck', gitan, 4).gain(.6), flowing(sung('violinsShort', fiddle, 4))),
+  breakdown: stack(sung('violinsLong', gitan.slow(2), 4).gain(.7), struck('strumstick', fiddle, 3)), second: stack(sung('saxophone', gitan, 3), struck('strumstick', gitan, 3).gain(.6), flowing(struck('violinsPluck', fiddle, 4))),
+  switchUp: stack(struck('strumstick', fiddle, 3), sung('violinsShort', fiddle, 4).late(1)), lull: struck('violinsPluck', gitan, 4).gain(.5), finale: stack(struck('strumstick', gitan, 3), sung('saxophone', gitan, 3).gain(.7), sung('violinsShort', fiddle, 4)) })
+$: pads({ 'intro breakdown lull': sampled('strumstick', pompe, .15).gain(.4), 'build drop finale': sampled('strumstick', pompe, .17).gain(.6), 'second switchUp': stack(sampled('strumstick', pompe, .17).gain(.55), bowedPad('cellosLong', voiced(harmony, fifths, 45)).velocity(.5)) })
+$: transitions()

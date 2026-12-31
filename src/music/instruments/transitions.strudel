@@ -1,0 +1,11 @@
+const transitions = () => effects({
+  build: riser(4), gasp: riser(4), rise: riser(2),
+  'drop second finale frenzy rampage': arrival(8),
+  'breakdown lull switchUp': oneAndDone(downlifter, 8),
+})
+const victory = (brass, bells) => stack(
+  playedOn(brass, voiced("<0 [3 4] 0 0>", triad, 55)).struct("<[x x ~ x] [x x] [x ~ ~ ~] ~>").attack(.01).release(.3).gain(.8),
+  struck(bells, "<[0 2 4 7]*2 [3 5 7 9 4 6 8 11] [0 2 4 7 9 11 14 16] ~>", 4).gain(.5),
+  s('timpaniRoll').note(tonic + 24).struct("<~ x ~ ~>").release(.3).gain(.6),
+  boom.struct("<x ~ x ~>"),
+).orbit(5)

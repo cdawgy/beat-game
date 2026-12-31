@@ -1,0 +1,43 @@
+const harmony = chosen('harmony', ["<0 0 4 4>", "<0 5 3 4>", "<3 3 0 0 4 4 0 0>"])
+const beat = drummer(handKitOf('kickHard', 'fieldSnare', .7))
+
+const clave = beat('w..w ...w ..w. w...').velocity(.8)
+const songo = stack(beat('K... ..k. ...K ..K.'), beat('..q. ..QQ .qq. ..QQ'), beat('.... S..g .g.. S.g.').velocity(.75))
+const presion = stack(beat('K... ..K. ...K ..K.', 'K..k ..K. ...K ..Kk', 'K... ..K. ...K ..K.', 'K..K ..K. K..K ..K.'), beat('..q. .qQQ .qq. qqQQ'), beat('.g.. S..g .g.g S..g', '.g.g S.gg .g.g S.SS').velocity(.8), beat('b.bB b.bb .BbB b.BB').velocity(.45))
+const muela = stack(beat('.... ..K. .... ..K.'), beat('..q. ..QQ ..q. ..QQ'))
+const bloque = beat('K..K ..K. ..K. K...', 'S..S ..S. SSSS S...', 'K..K ..K. ..K. K...', 'X.XX .XXX XXXX XXXX')
+const fills = [beat('K..K ..K. ..K. K...'), beat('tttt TTTT tttt TTTT'), beat('S..S ..S. .SSS S.SS'), beat('XXXX .... XXXX XXXX')]
+const mambobell = beat('L..l L.l. l.L. L.ll')
+const shake = beat('jjJj jjJj jjJj jjJj')
+
+const tumbao = chosen('bass', [
+  "<[~@3 0@3 4@3 ~@3 7@4] [0 ~ ~ 0 ~ ~ 4 ~ ~ ~ 5 ~ 4@4]>",
+  "<[0 0 ~ ~ ~ ~ 4 ~ ~ ~ 7 7 4@4] [~@6 3@3 3@3 4@4]>",
+  "<[7 ~ ~ 4 ~ ~ 0@6 2 ~ 4 ~] [~@6 4@6 6@4]>",
+])
+const marcha = chosen('bass', ["<[0 ~ 0 ~ 2 ~ 4 ~ 5 ~ 4 ~ 2 ~ 1 ~]>", "<[0 ~ ~ 7 ~ ~ 0 ~ 4 ~ ~ 4 ~ 6 7 ~]>"])
+
+const mona = chosen('hook', [
+  "<[7 ~ ~ 7 ~ ~ 11 ~ ~ ~ 9 ~ 7 ~ ~ ~] [~ ~ 9 ~ 8 ~ 7 ~ 6 ~ ~ ~ 4 ~ ~ ~] [7 ~ ~ 7 ~ ~ 11 ~ ~ ~ 13 ~ 11 ~ ~ ~] [12 ~ ~ 11 ~ ~ 9 ~ 8 ~ 7 ~ ~ ~ ~ ~]>",
+  "<[4 7 ~ 9 ~ 7 11@2] [~ 9 ~ 8 6@4] [4 7 ~ 9 ~ 11 12@2] [~ 11 ~ 9 7@4]>",
+  "<[9 9 9 ~ 7 ~ 4 ~] [8 8 8 ~ 6 ~ 4 ~] [7 7 7 ~ 4 ~ 2 ~] [4 ~ 6 ~ 8 ~ 11 ~]>",
+])
+const trombon = chosen('hook', ["<~ [~@4 4 4 ~ 6] ~ [~@3 4 ~ 6 7 ~]>", "<[~@6 0 ~] [~@6 3 ~] [~@6 4 ~] [~@4 4 6 7@2]>"])
+const montuno = chosen('hook', ["<[0 4 ~ 2 4 ~ 7 ~ 9 7 ~ 4 7 ~ 2 4] [1 4 ~ 3 4 ~ 8 ~ 10 8 ~ 4 8 ~ 3 4]>", "<[~ 7 4 ~ 9 ~ 7 4 ~ 2 ~ 4 7 ~ 4 ~]>"])
+const tecla = montunoInOctaves(montuno, .55)
+const metales = (line) => chopped('trumpets', line, 4)
+const bajos = (line) => chopped('trombonesShort', line, 2)
+
+$: drums({ 'drop finale': stack(clave, withFills(byFury(songo, presion), fills)), breakdown: stack(clave, muela.velocity(.8)), rise: shortRoll('fieldSnare', .55), 'second frenzy': stack(clave, withFills(presion, fills)),
+  switchUp: stack(clave, bloque), rampage: stack(clave, withFills(presion, fills), oneAndDone(beat('C... .... .... ....'), 8)), gasp: roll('conga', .7), breath: beat('K..K ..K. SSSS SSSS') })
+$: tops({ 'drop finale': stack(mambobell.velocity(.8), byMotion(silence, shake.velocity(.7))), second: stack(mambobell, shake), 'frenzy rampage': stack(mambobell, shake, beat('..O. ..O. ..O. ..O.').velocity(.7)), switchUp: shake.velocity(.5), breakdown: shake.velocity(.35) })
+$: bass({ 'drop finale': uprightBass(bassOver(tumbao, harmony, 1)), 'second switchUp': uprightBass(bassOver(marcha, harmony, 1)), 'frenzy rampage': stack(uprightBass(bassOver(marcha, harmony, 1)), roundBass(bassOver(tumbao, harmony, 1), 700).velocity(.55)) })
+$: sub({ 'drop finale': subTone(bassOver(tumbao, harmony)).gain(.45), 'second switchUp': subTone(bassOver(marcha, harmony)).gain(.45), 'frenzy rampage': subDropped(bassOver(marcha, harmony)).gain(.55), 'breakdown afterglow': subTone(bassOver("0@14 ~ ~", harmony)).gain(.4) })
+$: hook({ drop: stack(metales(mona).gain(.75), struck('piano', mona, 3).gain(.6), flowing(bajos(trombon))), breakdown: stack(struck('piano', mona, 3), sung('choir', trombon, 3).vowel("o")),
+  second: stack(pianoInReach(struck('piano', mona, 4)).gain(.7), metales(mona).gain(.65), bajos(trombon).gain(.7), flowing(sung('choir', trombon, 3).vowel("e"))), switchUp: stack(bajos("<[0 ~ ~ 0 ~ ~ 0 ~ ~ ~ 4 ~ 7 ~ ~ ~] ~>"), metales("<~ [4 ~ ~ 4 ~ ~ 4 ~ 6 6 6 ~ 7 ~ ~ ~]>").gain(.6), sung('choir', trombon, 3).vowel("a")),
+  'finale frenzy': stack(metales(mona), bajos(trombon), pianoInReach(struck('piano', mona, 4)).gain(.65), sung('choir', trombon, 3).vowel("a").gain(.65)), rampage: stack(metales(mona.fast(2)).gain(.6), bajos(trombon.fast(2)), struck('piano', mona, 3)),
+  gasp: stack(bajos("0*8"), struck('piano', "0 2 4 6 7 9 11 13", 3)), flourish: bow('trumpets', 'vibraphone'), afterglow: stack(sung('flute', mona.slow(2), 4).gain(.55), playedOn('harp', arpeggio("0 1 2 3 4 3 2 1", "<0 3 4 0>", triad, 3)).gain(.5)) })
+$: pads({ 'drop finale': tecla.gain(.3), 'second frenzy': tecla.gain(.3), rampage: tecla.gain(.35), breakdown: bowedPad('organ', voiced(harmony, triad, 55)).gain(.3), afterglow: bowedPad('cellosLong', voiced("<0 3 4 0>", triad, 50)) })
+$: effects({ 'drop second finale frenzy rampage': oneAndDone(s('cymbalScrape').gain(.2), 8) })
+$: during('walk', walkUp({ kick: 'kickHard', snare: 'fieldSnare', hint: sung('trombones', "<[7 ~ ~ 7 ~ ~ 11 ~] ~ [7 ~ ~ 7 ~ ~ 9 ~] ~>", 2) }))
+$: transitions()

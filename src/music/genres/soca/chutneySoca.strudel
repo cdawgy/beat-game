@@ -1,0 +1,35 @@
+const harmony = chosen('harmony', ["<0 0 0 0>", "<0 0 6 6>", "<0 0 3 3 0 0 4 4>"])
+const beat = drummer(handKitOf('kickBreak', 'snarePop', .7))
+
+const skip = stack(beat('K... K... K... K...'), beat('...S ..S. ...S ..S.').velocity(.65), beat('V.vv ..V. V.vv .vV.'))
+const skipped = stack(beat('K... K... K... K...', 'K... K... K.k. K...'), beat('...S ..S. ...S ..S.').velocity(.75), beat('V.vv .vV. V.vv .vVv', 'V.vv .vV. VvvV .vVv', 'V.vv .vV. V.vv .vVv', 'V.vv .vV. VvVv WWWW'))
+const fills = [beat('K... K... VvVv VVVV'), beat('K..S ..S. WWvv VVSS'), beat('K..K ..K. S.S. SSSS'), beat('K... K... v.vV vVVV')]
+const manjira = beat('i.i. I.i. i.i. I.ii')
+const dhantal = beat('..I. ..I. ..I. ..II')
+const dholak = beat('V..V ..v. V.v. .vv.', 'V..V ..v. V.vv v.v.')
+
+const bassline = chosen('bass', [
+  "<[0 ~ ~ 0 4 ~ 0 ~ 0 ~ ~ 0 4 ~ 1 ~] [0 ~ ~ 0 4 ~ 0 ~ -1 ~ ~ -1 4 ~ -3 ~]>",
+  "<[0@3 7@3 4@2 0@3 7@3 4@2] [6@3 4@3 3@2 1@3 -1@3 -3@2]>",
+  "<[~ ~ 0 0 ~ ~ 4@2 ~ ~ 0 0 ~ ~ 7@2] [~ ~ 3 3 ~ ~ 2@2 ~ ~ 1 1 ~ ~ 0@2]>",
+])
+const whirl = chosen('bass', ["<[0 0 4 0 0 4 0 7 0 0 4 0 6 4 2 1] [0 0 4 0 0 4 0 9 0 0 7 0 6 4 3 4]>", "<[0@3 4@3 0@2 1@3 2@3 4@2] [7@3 6@3 4@2 3@3 2@3 1@2]>"])
+
+const raga = chosen('hook', [
+  "<[4 5 4 3 4 ~ 7 ~] [6 5 4 ~ ~ ~ ~ ~] [4 5 4 3 4 ~ 8 ~] [7 6 7 ~ ~ ~ ~ ~] [3 4 3 2 3 ~ 5 ~] [4 3 2 ~ ~ ~ ~ ~] [1 2 3 4 5 6 7 8] [7@4 4@4]>",
+  "<[0@2 2 3 4@2 3 2] [3 4 3 2 1@4] [0@2 2 3 4@2 5 6] [7 8 7 6 4@4]>",
+  "<[7 7 8 7 ~ 6 4 ~] [7 7 9 8 ~ 7 6 ~] [4 4 5 4 ~ 3 2 ~] [1 2 3 1 0@4]>",
+])
+const answer = chosen('hook', ["<~ [~@4 11 12 11 9] ~ [~@4 7 8 9 11]>", "<~ [~ ~ 9 8 7@4] ~ [~ ~ 4 5 4@4]>"])
+const chords = voiced(harmony, triad, 58)
+const harmonium = chords.struct("<[x@3 ~ x@3 ~ x@3 ~ x@3 ~] [x@3 ~ x@2 x ~ x@3 ~ x@2 ~@2]>")
+
+$: drums({ intro: dholak, build: stack(beat('K... K... K... K...'), roll('darbuka', .5)), drop: withFills(byFury(skip, skipped), fills), 'breakdown lull': dholak.velocity(.75),
+  rise: shortRoll('snarePop', .4), second: withFills(skipped, fills), switchUp: withFills(stack(beat('K... K... K... K...'), dholak, beat('.... u... .... u.uu').velocity(.7)), fills), finale: withFills(skipped, fills) })
+$: tops({ 'intro build': manjira, 'drop finale': byMotion(manjira, stack(manjira, beat('jjjJ jjjJ jjjJ jjjJ'))), second: stack(dhantal, byMotion(manjira, beat('hhOh hhOh hhOh hhOh'))), switchUp: dhantal.ply("<1 2>"), breakdown: manjira.velocity(.6) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.6), 'second switchUp': subTone(bassOver(whirl, harmony)).gain(.6), 'intro breakdown': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ 'drop finale': squelchBass(bassOver(bassline, harmony, 1), 340).velocity(.8), 'second switchUp': squelchBass(bassOver(whirl, harmony, 1), 460).velocity(.8) })
+$: hook({ 'intro build': struck('danTranh', raga, 4).gain(.45), drop: stack(steelPan(raga), struck('danTranh', raga, 3).gain(.6), flowing(struck('harp', answer, 4))), breakdown: stack(sung('flute', raga, 4).gain(.7), struck('danTranh', answer, 4).gain(.6)),
+  second: stack(steelPan(raga), sung('organ', raga, 4).gain(.45), flowing(struck('danTranh', answer, 4))), switchUp: stack(struck('danTranh', raga, 3).ply("<1 2 1 1>"), steelPan(answer)), lull: sung('flute', raga, 4).gain(.5), finale: stack(steelPan(raga), sung('flute', raga, 4).gain(.55), struck('danTranh', answer, 4)) })
+$: pads({ 'intro breakdown lull': bowedPad('violinsLong', voiced(harmony, fifths, 58)).gain(.3), 'build drop finale': sampled('organ', harmonium, .8).gain(.45), 'second switchUp': stack(sampled('organ', harmonium, .8).gain(.4), skanked('strumstick', chords, .25).gain(.35)) })
+$: transitions()

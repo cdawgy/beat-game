@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 3 0 4>", "<0 0 4 4 0 0 3 4>", "<3 0 4 0>"])
+const beat = drummer(handKitOf('kickHouse', 'snareSoft', .7))
+
+const train = stack(beat('K... K... K... K...'), beat('.... P... .... P...'), beat('..gg .g.. ..gg .g.g').velocity(.8))
+const gallop = stack(beat('K... K... K... K...', 'K... K... K..k K...'), beat('.... P... .... P...'), beat('g.gg g.g. g.gg g.gg', 'g.g. gg.g .gg. g.gg').velocity(.8))
+const fills = [beat('K... P... SsSs SsSs'), beat('K... K... P.PP P.PP'), beat('K..w ..w. K.ww wwww'), beat('.... P... K.tt TTTT')]
+const whisk = beat('e.ee e.ee e.ee e.ee')
+const ticks = beat('..h. ..h. ..h. ..hh')
+const bells = beat('.... I... .... I...')
+
+const roots = chosen('bass', [
+  "<[0 ~ 4 ~ 0 ~ 4 ~] [0 ~ 4 ~ 0 ~ 2 3]>",
+  "<[0 ~ -3 ~ 0 ~ -3 ~] [0 ~ -3 ~ -1 ~ -2 ~]>",
+  "<[0 ~ 4 2 ~ 4 0 ~] [4 ~ 2 0 ~ 2 4 ~]>",
+])
+const sweep = chosen('bass', ["<[0 ~ 1 2 ~ 3 4 ~] [7 ~ 6 4 ~ 3 2 ~]>", "<[0 4 7 4 6 4 2 4] [0 4 7 4 3 2 1 -1]>"])
+
+const django = chosen('hook', [
+  "<[[7@2 6] [4@2 2] [0@2 2] [4@2 7]] [8 ~ ~ [~@2 7]] [[7@2 6] [4@2 2] [0@2 4] [7@2 9]] [11@3 ~] [[10@2 9] [7@2 5] [3@2 5] [7@2 10]] [9 ~ [~@2 7] ~] [[8@2 7] [6@2 4] [6@2 8] [11@2 10]] [7@2 ~@2]>",
+  "<[4 [4@2 3] [4@2 7] ~] [[9@2 8] [7@2 ~] ~ ~] [4 [4@2 3] [4@2 9] ~] [[11@2 10] [9@2 ~] ~ ~]>",
+  "<[~ [0@2 2] [4@2 6] 7] [9 7 [~@2 4] ~] [~ [3@2 5] [7@2 9] 10] [11 9 [~@2 7] ~]>",
+])
+const reply = chosen('hook', ["<~ [~ ~ [4@2 6] [7@2 ~]] ~ [~ [11@2 ~] [11@2 ~] [9@2 ~]]>", "<~ [~ ~ ~ [7@2 9]] ~ [[11@2 9] [8@2 6] 4 ~]>"])
+const chords = voiced(harmony, triad, 55)
+const pompe = stack(chords.struct("x*4").velocity("[.55 1]*2"), chords.struct("[~ ~ x]*4").velocity(.35))
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), roll('snareSoft', .4)), drop: withFills(byFury(train, gallop), fills), 'breakdown lull': beat('.... R..r .... R...').velocity(.8),
+  rise: shortRoll('snareSoft', .45), second: withFills(gallop, fills), switchUp: withFills(stack(beat('K... .K.. K... .K..'), beat('.... P..g .... P.gg')), fills), finale: withFills(gallop, fills) })
+$: tops({ 'intro build': ticks, 'drop finale': byMotion(ticks, stack(ticks, whisk)), second: stack(whisk, bells), switchUp: beat('..O. ..h. ..O. ..hh'), breakdown: whisk.velocity(.5) })
+$: sub({ 'drop finale': subTone(bassOver(roots, harmony)).gain(.45), 'second switchUp': subTone(bassOver(sweep, harmony)).gain(.45) })
+$: bass({ 'intro drop finale lull': stack(uprightBass(bassOver(roots, harmony, 1)), squelchBass(bassOver(roots, harmony, 1), 240).velocity(.35)), 'build breakdown second switchUp': stack(uprightBass(bassOver(sweep, harmony, 1)), squelchBass(bassOver(sweep, harmony, 1), 300).velocity(.4)) })
+$: hook({ 'intro build': struck('strumstick', django, 3).gain(.6), drop: stack(struck('violinsPluck', django, 4), struck('strumstick', django, 3).gain(.7), flowing(chopped('mutedTrumpet', reply, 4))), breakdown: stack(sung('violinsLong', django, 4).gain(.7), struck('strumstick', reply, 3)),
+  second: stack(sung('violinsLong', django, 4).gain(.7), struck('piano', django, 4).gain(.7), flowing(struck('violinsPluck', reply, 4))), switchUp: stack(chopped('mutedTrumpet', reply, 4), struck('piano', reply, 4).late(1)), lull: struck('violinsPluck', django, 4).gain(.5),
+  finale: stack(struck('violinsPluck', django, 4), sung('violinsLong', django, 4).gain(.6), chopped('mutedTrumpet', reply, 4)) })
+$: pads({ 'intro breakdown lull': sampled('strumstick', pompe, .16).gain(.4), 'build drop finale': sampled('strumstick', pompe, .18).gain(.6), 'second switchUp': stack(sampled('strumstick', pompe, .18).gain(.55), sampled('piano', chords.struct("~ x ~ x"), .15).gain(.35)) })
+$: transitions()

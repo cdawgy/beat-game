@@ -1,0 +1,34 @@
+const harmony = chosen('harmony', ["<0 0 1 0>", "<0 0 0 0 1 1 6 6>", "<0 6 1 0>"])
+const beat = drummer(kitOf('kickDeep', 'snareDub', .75))
+
+const rite = stack(beat('K... .... K... ....'), beat('.... .... S... ....'), beat('F..F ..F. .... F.F.', 'F..F ..F. ..F. ....').velocity(.8))
+const frenzy = stack(beat('K... ..K. K... ..K.'), beat('.... .... S... ....', '.... .... S... ..S.'), beat('F..F ..F. .F.. F.FF', 'T.tT ..t. T.tT .ttt').velocity(.8))
+const fills = [beat('F.F. F.F. S... ....'), beat('K... .... z... z...'), beat('K... .... S.S. TTtt'), beat('F... F... F.F. FFFF')]
+const irons = beat('.... a... .... ....', '.... .... .... ..a.', '.... ..a. .... ....', '.... .... ...a ....')
+const hats = beat('h.hh h.hh h.hh hhhh', 'h.hh hhhh h.hh h.hO')
+const rolls = s('hatTight').struct("<[~ ~ ~ x*4] ~ [~ x*4 ~ x*4] ~>").gain(.3)
+
+const bassline = chosen('bass', [
+  "<[0@4 0@4 0@4 0@2 1@2] [0@4 0@4 0@4 -1@4]>",
+  "<[0@3 0@3 ~@2 0@3 0@3 ~@2] [0@3 0@3 ~@2 1@3 -1@3 ~@2]>",
+  "<[0@6 1@2 0@8] [0@6 -1@2 0@8]>",
+])
+const chant = chosen('hook', [
+  "<[0 ~ 0 ~ 1 ~ 0 ~] [3 ~ ~ 1 0 ~ ~ ~] [0 ~ 0 ~ 1 ~ 3 ~] [4 ~ 3 1 0 ~ ~ ~]>",
+  "<[4@3 4@3 5@2] [4@8] [3@3 3@3 4@2] [1@4 0@4]>",
+  "<[7@4 8@4] [7@6 ~@2] [5@4 4@4] [3@2 1@2 0@4]>",
+])
+const toll = chosen('hook', ["<[7 ~ ~ ~ ~ ~ ~ ~] ~ [8 ~ ~ ~ 7 ~ ~ ~] ~>", "<[0 ~ ~ 4 ~ ~ 7 ~] ~>", "<[~ ~ ~ ~ 11 ~ ~ ~] [~ ~ ~ ~ 8 ~ 7 ~]>"])
+const wheeze = (line, octave) => stack(sung('organ', line, octave), sung('organ', line, octave).speed(1.018).gain(.5))
+const monks = (line, octave) => sung('choir', line, octave).vowel("<o u>")
+const knell = struck('tubularBells', toll, 4).gain(.65).room(.6)
+const drone = stack(sung('organ', "<0 0>", 2).gain(.45), bowedPad('cellosLong', voiced(harmony, fifths, 40)))
+
+$: drums({ intro: beat('F... .... .... ....', 'F... .... ..F. F...'), build: stack(beat('F... F... F... F...'), roll('tomLow', .45)), 'drop finale': withFills(byFury(rite, frenzy), fills), second: withFills(frenzy, fills), breakdown: beat('F... .... .... ....'), rise: shortRoll('tomLow', .55), switchUp: withFills(stack(beat('K... .... .... K...'), beat('.... .... S... ....'), irons), fills), lull: beat('z... .... .... ....').velocity(.7) })
+$: tops({ 'intro build': hats.velocity(.5), 'drop finale': byMotion(stack(hats, irons), stack(hats, rolls, irons)), second: stack(byMotion(hats, stack(hats, hats.late(.0625).velocity(.5))), rolls, irons), switchUp: beat('j.J. j.J. j.J. jjJj'), 'breakdown lull': irons.velocity(.7) })
+$: sub({ 'drop second finale switchUp': subTone(bassOver(bassline, harmony)), 'breakdown lull': subTone(bassOver("0@16", harmony)).gain(.5) })
+$: bass({ 'drop finale': reese(bassOver(bassline, harmony, 1), 400), second: stack(reese(bassOver(bassline, harmony, 1), 620), pluckedCello(bassOver(bassline, harmony, 1)).velocity(.6)), switchUp: pluckedCello(bassOver(bassline, harmony, 1)) })
+$: hook({ 'intro lull': knell, build: monks(chant, 3), drop: stack(monks(chant, 3), wheeze(chant, 4).velocity(.6), knell, flowing(struck('handChimes', chant, 4).gain(.45))), breakdown: stack(monks(chant, 4), knell), rise: chopped('organ', "0*8", 3),
+  second: stack(wheeze(chant, 3), chopped('violinsShort', chant, 4).gain(.8), knell, flowing(monks(chant, 4).gain(.45))), switchUp: stack(struck('handChimes', chant, 4), knell), finale: stack(monks(chant, 3), monks(chant, 4).gain(.7), wheeze(chant, 3).velocity(.7), knell) })
+$: pads({ 'intro breakdown lull build': drone, 'drop finale': stack(drone, chopped('cellosShort', harmony, 3).struct("<[x ~ ~ x ~ ~ x ~] [x ~ ~ x ~ x ~ ~]>").gain(.5)), 'second switchUp': stack(drone, chopped('violinsShort', harmony, 4).struct("<[~ ~ x ~ ~ ~ x ~] [~ ~ x ~ ~ x ~ x]>").gain(.4)) })
+$: transitions()

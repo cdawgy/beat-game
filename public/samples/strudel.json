@@ -1,0 +1,536 @@
+{
+  "violinsShort": {
+    "g3": "violinsShort/g3.wav",
+    "b3": "violinsShort/b3.wav",
+    "d4": "violinsShort/d4.wav",
+    "gb4": "violinsShort/gb4.wav",
+    "a4": "violinsShort/a4.wav",
+    "c5": "violinsShort/c5.wav",
+    "e5": "violinsShort/e5.wav",
+    "g5": "violinsShort/g5.wav",
+    "b5": "violinsShort/b5.wav"
+  },
+  "cellosShort": {
+    "c2": "cellosShort/c2.wav",
+    "e2": "cellosShort/e2.wav",
+    "g2": "cellosShort/g2.wav",
+    "b2": "cellosShort/b2.wav",
+    "d3": "cellosShort/d3.wav",
+    "f3": "cellosShort/f3.wav",
+    "a3": "cellosShort/a3.wav",
+    "c4": "cellosShort/c4.wav"
+  },
+  "violinsLong": {
+    "b3": "violinsLong/b3.wav",
+    "d4": "violinsLong/d4.wav",
+    "gb4": "violinsLong/gb4.wav",
+    "c5": "violinsLong/c5.wav",
+    "e5": "violinsLong/e5.wav",
+    "g5": "violinsLong/g5.wav",
+    "d6": "violinsLong/d6.wav"
+  },
+  "cellosLong": {
+    "g2": "cellosLong/g2.wav",
+    "b2": "cellosLong/b2.wav",
+    "f3": "cellosLong/f3.wav",
+    "a3": "cellosLong/a3.wav"
+  },
+  "cellosTremolo": {
+    "e2": "cellosTremolo/e2.wav",
+    "g2": "cellosTremolo/g2.wav",
+    "d3": "cellosTremolo/d3.wav",
+    "a3": "cellosTremolo/a3.wav"
+  },
+  "violinsTremolo": {
+    "a4": "violinsTremolo/a4.wav",
+    "e5": "violinsTremolo/e5.wav"
+  },
+  "violinsPluck": {
+    "b3": "violinsPluck/b3.wav",
+    "d4": "violinsPluck/d4.wav",
+    "gb4": "violinsPluck/gb4.wav",
+    "a4": "violinsPluck/a4.wav",
+    "c5": "violinsPluck/c5.wav",
+    "e5": "violinsPluck/e5.wav",
+    "g5": "violinsPluck/g5.wav"
+  },
+  "cellosPluck": {
+    "c2": "cellosPluck/c2.wav",
+    "e2": "cellosPluck/e2.wav",
+    "g2": "cellosPluck/g2.wav",
+    "b2": "cellosPluck/b2.wav",
+    "d3": "cellosPluck/d3.wav",
+    "a3": "cellosPluck/a3.wav"
+  },
+  "bassPluck": {
+    "g1": "bassPluck/g1.wav",
+    "c2": "bassPluck/c2.wav",
+    "e2": "bassPluck/e2.wav"
+  },
+  "horns": {
+    "g2": "horns/g2.wav",
+    "d3": "horns/d3.wav",
+    "a3": "horns/a3.wav",
+    "c4": "horns/c4.wav",
+    "d5": "horns/d5.wav"
+  },
+  "hornsShort": {
+    "bb2": "hornsShort/bb2.wav",
+    "d3": "hornsShort/d3.wav",
+    "f3": "hornsShort/f3.wav",
+    "a3": "hornsShort/a3.wav",
+    "c4": "hornsShort/c4.wav",
+    "d5": "hornsShort/d5.wav"
+  },
+  "trombones": {
+    "f2": "trombones/f2.wav",
+    "bb2": "trombones/bb2.wav",
+    "f3": "trombones/f3.wav",
+    "c4": "trombones/c4.wav",
+    "f4": "trombones/f4.wav"
+  },
+  "trombonesShort": {
+    "f2": "trombonesShort/f2.wav",
+    "bb2": "trombonesShort/bb2.wav",
+    "f3": "trombonesShort/f3.wav",
+    "bb3": "trombonesShort/bb3.wav",
+    "d4": "trombonesShort/d4.wav"
+  },
+  "trumpets": {
+    "c4": "trumpets/c4.wav",
+    "f4": "trumpets/f4.wav",
+    "bb4": "trumpets/bb4.wav",
+    "d5": "trumpets/d5.wav",
+    "a5": "trumpets/a5.wav"
+  },
+  "trumpetsShort": {
+    "c4": "trumpetsShort/c4.wav",
+    "f4": "trumpetsShort/f4.wav",
+    "bb4": "trumpetsShort/bb4.wav",
+    "d5": "trumpetsShort/d5.wav",
+    "a5": "trumpetsShort/a5.wav"
+  },
+  "tubasShort": {
+    "bb1": "tubasShort/bb1.wav",
+    "eb2": "tubasShort/eb2.wav",
+    "f2": "tubasShort/f2.wav",
+    "bb2": "tubasShort/bb2.wav",
+    "d3": "tubasShort/d3.wav"
+  },
+  "flute": {
+    "a4": "flute/a4.wav",
+    "c5": "flute/c5.wav",
+    "e5": "flute/e5.wav",
+    "a5": "flute/a5.wav",
+    "c6": "flute/c6.wav"
+  },
+  "recorder": {
+    "f4": "recorder/f4.wav",
+    "bb4": "recorder/bb4.wav",
+    "d5": "recorder/d5.wav",
+    "gb5": "recorder/gb5.wav",
+    "d6": "recorder/d6.wav"
+  },
+  "ocarina": {
+    "a4": "ocarina/a4.wav",
+    "db5": "ocarina/db5.wav",
+    "e5": "ocarina/e5.wav",
+    "ab5": "ocarina/ab5.wav",
+    "c6": "ocarina/c6.wav"
+  },
+  "organ": {
+    "a2": "organ/a2.wav",
+    "eb3": "organ/eb3.wav",
+    "a3": "organ/a3.wav",
+    "eb4": "organ/eb4.wav",
+    "a4": "organ/a4.wav",
+    "a5": "organ/a5.wav"
+  },
+  "organPedal": {
+    "a2": "organPedal/a2.wav"
+  },
+  "harp": {
+    "bb2": "harp/bb2.wav",
+    "d3": "harp/d3.wav",
+    "gb3": "harp/gb3.wav",
+    "bb3": "harp/bb3.wav",
+    "d4": "harp/d4.wav",
+    "gb4": "harp/gb4.wav",
+    "bb4": "harp/bb4.wav",
+    "d5": "harp/d5.wav",
+    "gb5": "harp/gb5.wav",
+    "bb5": "harp/bb5.wav",
+    "d6": "harp/d6.wav"
+  },
+  "strumstick": {
+    "d3": "strumstick/d3.wav",
+    "g3": "strumstick/g3.wav",
+    "b3": "strumstick/b3.wav",
+    "e4": "strumstick/e4.wav",
+    "g4": "strumstick/g4.wav"
+  },
+  "danTranh": {
+    "db3": "danTranh/db3.wav",
+    "gb3": "danTranh/gb3.wav",
+    "b3": "danTranh/b3.wav",
+    "eb4": "danTranh/eb4.wav",
+    "ab4": "danTranh/ab4.wav",
+    "db5": "danTranh/db5.wav",
+    "gb5": "danTranh/gb5.wav"
+  },
+  "harpsichord": {
+    "e2": "harpsichord/e2.wav",
+    "ab2": "harpsichord/ab2.wav",
+    "c3": "harpsichord/c3.wav",
+    "e3": "harpsichord/e3.wav",
+    "ab3": "harpsichord/ab3.wav",
+    "c4": "harpsichord/c4.wav",
+    "e4": "harpsichord/e4.wav",
+    "ab4": "harpsichord/ab4.wav",
+    "c5": "harpsichord/c5.wav",
+    "ab5": "harpsichord/ab5.wav"
+  },
+  "psaltery": {
+    "c5": "psaltery/c5.wav",
+    "e5": "psaltery/e5.wav",
+    "ab5": "psaltery/ab5.wav",
+    "c6": "psaltery/c6.wav",
+    "e6": "psaltery/e6.wav"
+  },
+  "tubularBells": {
+    "c4": "tubularBells/c4.wav",
+    "g4": "tubularBells/g4.wav",
+    "d5": "tubularBells/d5.wav"
+  },
+  "glockenspiel": {
+    "g5": "glockenspiel/g5.wav",
+    "c6": "glockenspiel/c6.wav",
+    "g6": "glockenspiel/g6.wav",
+    "c7": "glockenspiel/c7.wav",
+    "g7": "glockenspiel/g7.wav"
+  },
+  "handChimes": {
+    "e4": "handChimes/e4.wav",
+    "c5": "handChimes/c5.wav",
+    "e5": "handChimes/e5.wav",
+    "ab5": "handChimes/ab5.wav",
+    "c6": "handChimes/c6.wav"
+  },
+  "timpani": {
+    "gb2": "timpani/gb2.wav",
+    "d3": "timpani/d3.wav",
+    "g3": "timpani/g3.wav"
+  },
+  "timpaniRoll": {
+    "d3": "timpaniRoll/d3.wav"
+  },
+  "piano": {
+    "gb2": "piano/gb2.wav",
+    "c3": "piano/c3.wav",
+    "gb3": "piano/gb3.wav",
+    "bb3": "piano/bb3.wav",
+    "d4": "piano/d4.wav",
+    "gb4": "piano/gb4.wav",
+    "bb4": "piano/bb4.wav",
+    "d5": "piano/d5.wav",
+    "gb5": "piano/gb5.wav"
+  },
+  "fmKeys": {
+    "e2": "fmKeys/e2.wav",
+    "ab2": "fmKeys/ab2.wav",
+    "c3": "fmKeys/c3.wav",
+    "e3": "fmKeys/e3.wav",
+    "ab3": "fmKeys/ab3.wav",
+    "c4": "fmKeys/c4.wav",
+    "e4": "fmKeys/e4.wav",
+    "c5": "fmKeys/c5.wav"
+  },
+  "vibraphone": {
+    "f3": "vibraphone/f3.wav",
+    "c4": "vibraphone/c4.wav",
+    "g4": "vibraphone/g4.wav",
+    "d5": "vibraphone/d5.wav",
+    "a5": "vibraphone/a5.wav"
+  },
+  "marimba": {
+    "f2": "marimba/f2.wav",
+    "c3": "marimba/c3.wav",
+    "g3": "marimba/g3.wav",
+    "b3": "marimba/b3.wav",
+    "f4": "marimba/f4.wav",
+    "c5": "marimba/c5.wav",
+    "g5": "marimba/g5.wav"
+  },
+  "didgeridoo": {
+    "db2": "didgeridoo/db2.wav"
+  },
+  "mutedTrumpet": {
+    "bb3": "mutedTrumpet/bb3.wav",
+    "eb4": "mutedTrumpet/eb4.wav",
+    "ab4": "mutedTrumpet/ab4.wav",
+    "d5": "mutedTrumpet/d5.wav",
+    "f5": "mutedTrumpet/f5.wav",
+    "a5": "mutedTrumpet/a5.wav"
+  },
+  "saxophone": {
+    "gb3": "saxophone/gb3.wav",
+    "bb3": "saxophone/bb3.wav",
+    "d4": "saxophone/d4.wav",
+    "gb4": "saxophone/gb4.wav",
+    "bb4": "saxophone/bb4.wav",
+    "d5": "saxophone/d5.wav",
+    "g5": "saxophone/g5.wav"
+  },
+  "warDrum": [
+    "warDrum/0.wav",
+    "warDrum/1.wav"
+  ],
+  "warDrumMuted": [
+    "warDrumMuted/0.wav",
+    "warDrumMuted/1.wav",
+    "warDrumMuted/2.wav"
+  ],
+  "tightKick": [
+    "tightKick/0.wav",
+    "tightKick/1.wav"
+  ],
+  "giantDrum": [
+    "giantDrum/0.wav",
+    "giantDrum/1.wav",
+    "giantDrum/2.wav"
+  ],
+  "frameDrum": [
+    "frameDrum/0.wav",
+    "frameDrum/1.wav"
+  ],
+  "frameDrumSmall": [
+    "frameDrumSmall/0.wav",
+    "frameDrumSmall/1.wav",
+    "frameDrumSmall/2.wav"
+  ],
+  "darbuka": [
+    "darbuka/0.wav",
+    "darbuka/1.wav",
+    "darbuka/2.wav",
+    "darbuka/3.wav",
+    "darbuka/4.wav"
+  ],
+  "tomHigh": [
+    "tomHigh/0.wav",
+    "tomHigh/1.wav"
+  ],
+  "tomLow": [
+    "tomLow/0.wav",
+    "tomLow/1.wav"
+  ],
+  "snare": [
+    "snare/0.wav",
+    "snare/1.wav",
+    "snare/2.wav"
+  ],
+  "snareGhost": [
+    "snareGhost/0.wav",
+    "snareGhost/1.wav"
+  ],
+  "fieldSnare": [
+    "fieldSnare/0.wav",
+    "fieldSnare/1.wav",
+    "fieldSnare/2.wav"
+  ],
+  "sideStick": [
+    "sideStick/0.wav"
+  ],
+  "snareRoll": [
+    "snareRoll/0.wav"
+  ],
+  "shaker": [
+    "shaker/0.wav",
+    "shaker/1.wav",
+    "shaker/2.wav",
+    "shaker/3.wav"
+  ],
+  "shakerSlap": [
+    "shakerSlap/0.wav",
+    "shakerSlap/1.wav"
+  ],
+  "tambourine": [
+    "tambourine/0.wav",
+    "tambourine/1.wav",
+    "tambourine/2.wav"
+  ],
+  "hiHat": [
+    "hiHat/0.wav",
+    "hiHat/1.wav",
+    "hiHat/2.wav"
+  ],
+  "hiHatOpen": [
+    "hiHatOpen/0.wav"
+  ],
+  "crash": [
+    "crash/0.wav",
+    "crash/1.wav"
+  ],
+  "cymbalSwell": [
+    "cymbalSwell/0.wav"
+  ],
+  "cymbalScrape": [
+    "cymbalScrape/0.wav"
+  ],
+  "gong": [
+    "gong/0.wav"
+  ],
+  "anvil": [
+    "anvil/0.wav",
+    "anvil/1.wav",
+    "anvil/2.wav"
+  ],
+  "brakeDrum": [
+    "brakeDrum/0.wav",
+    "brakeDrum/1.wav"
+  ],
+  "logDrum": [
+    "logDrum/0.wav",
+    "logDrum/1.wav"
+  ],
+  "bellTree": [
+    "bellTree/0.wav"
+  ],
+  "windChimes": [
+    "windChimes/0.wav"
+  ],
+  "triangle": [
+    "triangle/0.wav",
+    "triangle/1.wav"
+  ],
+  "fingerCymbal": [
+    "fingerCymbal/0.wav"
+  ],
+  "handClap": [
+    "handClap/0.wav",
+    "handClap/1.wav",
+    "handClap/2.wav"
+  ],
+  "whipCrack": [
+    "whipCrack/0.wav",
+    "whipCrack/1.wav"
+  ],
+  "drumRim": [
+    "drumRim/0.wav",
+    "drumRim/1.wav",
+    "drumRim/2.wav"
+  ],
+  "ballWhistle": [
+    "ballWhistle/0.wav"
+  ],
+  "siren": [
+    "siren/0.wav",
+    "siren/1.wav"
+  ],
+  "vibraslap": [
+    "vibraslap/0.wav"
+  ],
+  "kickGarage": [
+    "kickGarage/0.wav",
+    "kickGarage/1.wav"
+  ],
+  "kickHouse": [
+    "kickHouse/0.wav",
+    "kickHouse/1.wav"
+  ],
+  "kickBreak": [
+    "kickBreak/0.wav",
+    "kickBreak/1.wav",
+    "kickBreak/2.wav"
+  ],
+  "kickDeep": [
+    "kickDeep/0.wav",
+    "kickDeep/1.wav"
+  ],
+  "kickHard": [
+    "kickHard/0.wav",
+    "kickHard/1.wav"
+  ],
+  "snareBreak": [
+    "snareBreak/0.wav",
+    "snareBreak/1.wav",
+    "snareBreak/2.wav"
+  ],
+  "snareSoft": [
+    "snareSoft/0.wav",
+    "snareSoft/1.wav",
+    "snareSoft/2.wav",
+    "snareSoft/3.wav"
+  ],
+  "snareGarage": [
+    "snareGarage/0.wav",
+    "snareGarage/1.wav"
+  ],
+  "snareDub": [
+    "snareDub/0.wav",
+    "snareDub/1.wav"
+  ],
+  "snareSteel": [
+    "snareSteel/0.wav",
+    "snareSteel/1.wav"
+  ],
+  "snarePop": [
+    "snarePop/0.wav",
+    "snarePop/1.wav"
+  ],
+  "rimClick": [
+    "rimClick/0.wav",
+    "rimClick/1.wav",
+    "rimClick/2.wav"
+  ],
+  "clapWide": [
+    "clapWide/0.wav",
+    "clapWide/1.wav"
+  ],
+  "hatTight": [
+    "hatTight/0.wav",
+    "hatTight/1.wav",
+    "hatTight/2.wav",
+    "hatTight/3.wav",
+    "hatTight/4.wav"
+  ],
+  "hatOpen": [
+    "hatOpen/0.wav",
+    "hatOpen/1.wav",
+    "hatOpen/2.wav"
+  ],
+  "ride": [
+    "ride/0.wav",
+    "ride/1.wav",
+    "ride/2.wav"
+  ],
+  "conga": [
+    "conga/0.wav",
+    "conga/1.wav",
+    "conga/2.wav",
+    "conga/3.wav"
+  ],
+  "bongo": [
+    "bongo/0.wav",
+    "bongo/1.wav",
+    "bongo/2.wav"
+  ],
+  "cowbell": [
+    "cowbell/0.wav",
+    "cowbell/1.wav"
+  ],
+  "woodblock": [
+    "woodblock/0.wav",
+    "woodblock/1.wav"
+  ],
+  "cabasa": [
+    "cabasa/0.wav",
+    "cabasa/1.wav"
+  ],
+  "choir": {
+    "b2": "choir/b2.wav",
+    "f3": "choir/f3.wav",
+    "b3": "choir/b3.wav",
+    "gb4": "choir/gb4.wav",
+    "c5": "choir/c5.wav"
+  }
+}

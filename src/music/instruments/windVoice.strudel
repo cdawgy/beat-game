@@ -1,0 +1,8 @@
+const risingWind = playedOn('violinsTremolo', pitched("<0 1 2 4>", 4)).attack(.25).release(.15).gain("<.16 .22 .28 .36>")
+const heldWind = playedOn('violinsTremolo', pitched("[0,4]", 4)).attack(.2).release(.4).gain(.18)
+const windVoice = (swells = true) => effects({ 'build rise gasp': swells ? stack(risingWind, slowcatPrime(silence, silence, silence, swell)) : risingWind, 'drop rampage': heldWind })
+const thawFlourish = (lead, bells) => stack(
+  playedOn(lead, voiced("<0 [3 4] 4 0>", fifths, 55)).struct("<[x ~ ~ x] [~ x ~ x] [x ~ ~ ~] ~>").attack(.01).release(.35).gain(.8),
+  struck(bells, "<[4 7]*2 [2 4 7 9] [0 4 7 11 14 11 14 18] ~>", 4).gain(.5),
+  boom.struct("<x ~ x ~>"),
+).orbit(5)

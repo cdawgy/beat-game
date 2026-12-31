@@ -1,0 +1,41 @@
+const harmony = chosen('harmony', ["<0 5 6 0>", "<0 0 3 4>", "<0 6 5 4>"])
+const beat = drummer({ ...kitOf('kickBreak', 'snarePop', .5), n: { s: 'white', gain: .2, attack: .001, decay: .03, sustain: 0 }, N: { s: 'white', gain: .3, attack: .001, decay: .09, sustain: 0 }, y: { s: 'pink', gain: .5, attack: .001, decay: .12, sustain: 0 } })
+const triangleWave = (line) => line.s('user').withValue((value) => ({ ...value, partials: [1, 0, -.111, 0, .04, 0, -.02, 0, .012] }))
+const triBass = (line) => triangleWave(line).attack(.002).decay(.1).sustain(.9).release(.02).gain(1.1)
+const squareWave = (line) => line.s('square').attack(.002).decay(.09).sustain(.55).release(.03).lpf(5200).gain(.24)
+const thinWave = (line) => line.s('square').attack(.001).decay(.05).sustain(.25).release(.02).hpf(900).gain(.2)
+const singing = (line) => line.s('square').vib(6).vibmod(.18).attack(.004).decay(.15).sustain(.7).release(.05).lpf(4200).gain(.23)
+
+const hop = stack(beat('K... ...k K.k. ....'), beat('.... S... .... S...'), beat('.... N... .... N...'))
+const dash = stack(beat('K... ..kk K.k. ..k.', 'K..k ...k K.k. ....'), beat('.... S... .... S..s'), beat('.... N... .... N..n'))
+const fills = [stack(beat('K... ...k K... ....'), beat('.... S... S.S. SSSS')), stack(beat('K... K... K... K...'), beat('.... N.nn N.nn NNNN')), stack(beat('K... ...k K... ....'), beat('.... S..s .s.S t.T.')), beat('K.k. S.k. TtTt yyyy')]
+const eighths = beat('n.n. n.n. n.n. n.n.')
+const sixteens = beat('nnNn nnNn nnNn nnNn')
+
+const bounce = chosen('bass', [
+  "0 7 0 7 0 7 4 6",
+  "<[0 ~ 0 7 0 ~ 4 7] [0 ~ 0 7 6 ~ 4 2]>",
+  "0 0 7 0 4 0 7 4",
+])
+const runner = chosen('bass', [
+  "0 0 7 0 0 7 0 0 4 0 7 0 6 7 4 2",
+  "<[0 4 7 4 0 4 7 4] [0 4 9 4 7 6 4 2]>",
+  "0 ~ 7 0 ~ 7 0 ~ 4 ~ 7 4 ~ 6 7 ~",
+])
+const tune = chosen('hook', [
+  "<[0 ~ 2 4 7 ~ 4 ~] [6 4 ~ 2 4 ~ ~ ~] [0 ~ 2 4 7 ~ 9 ~] [8 ~ 7 ~ 4@2 ~ ~]>",
+  "<[7 7 ~ 4 9 ~ 7 ~] [6 ~ 7 6 4 ~ 2 ~] [7 7 ~ 4 11 ~ 9 ~] [10 9 7 6 7 ~ ~ ~]>",
+  "<[4 2 0 2 4 4 4 ~] [2 2 2 ~ 4 7 7 ~] [4 2 0 2 4 4 7 4] [6 6 4 2 0 ~ ~ ~]>",
+])
+const chords = arpeggio("0 1 2 3 0 1 2 3 0 1 2 3 0 1 2 3", harmony, triad, 4)
+const stabs = voiced(harmony, triad, 57).struct("<[~ x ~ x] [~ x ~ [x x]]>")
+
+$: drums({ intro: beat('K... .... K... ....', 'K... .... K.k. ....'), build: stack(beat('K... K... K... K...'), roll('snarePop', .45)), 'drop finale': withFills(byFury(hop, dash), fills), second: withFills(dash, fills), breakdown: beat('.... N... .... N...'), rise: shortRoll('snarePop', .45), switchUp: withFills(stack(beat('K... K... K... K...'), beat('.... S... .... S...'), beat('..N. ..N. ..N. ..NN')), fills), lull: beat('k... .... k... ....') })
+$: tops({ 'intro build': eighths, 'drop finale': byMotion(eighths, sixteens), second: byMotion(sixteens, stack(sixteens, beat('..o. ..o. ..o. ..o.'))), switchUp: beat('n.nn n.nn n.nn nnnn'), 'breakdown lull': beat('.... n... .... n...') })
+$: sub({ 'drop finale second switchUp': subTone(bassOver("0 ~ ~ ~ ~ ~ ~ ~", harmony)).gain(.5) })
+$: bass({ 'intro build': triBass(bassOver(bounce, harmony, 1)).velocity(.8), 'drop finale': triBass(bassOver(bounce, harmony, 1)), second: triBass(bassOver(runner, harmony, 1)), switchUp: stack(triBass(bassOver(runner, harmony, 1)), squareWave(bassOver(runner, harmony, 2)).velocity(.45)), 'breakdown lull': triBass(bassOver("0@3 0 ~ ~ 4@2", harmony, 1)).velocity(.7) })
+$: hook({ intro: thinWave(tuned(tune, 4)).velocity(.7), build: squareWave(tuned(tune, 4)).lpf(saw.range(700, 5000).slow(4)), drop: stack(squareWave(tuned(tune, 4)), flowing(struck('glockenspiel', tune, 5).gain(.2))), breakdown: stack(triangleWave(tuned(tune, 4)).attack(.01).release(.1).gain(.6), struck('harp', tune, 3).gain(.5)), rise: squareWave(tuned("0 2 4 7 2 4 7 9", 4)),
+  second: stack(singing(tuned(tune, 4)), thinWave(tuned(tune, 3)).late(3/16), flowing(struck('glockenspiel', tune, 5).gain(.2))), switchUp: stack(thinWave(chords), singing(tuned(tune, 3)).velocity(.7)), lull: triangleWave(tuned(tune, 4)).release(.2).gain(.5), finale: stack(squareWave(tuned(tune, 4)), singing(tuned(tune, 5)).velocity(.5), flowing(struck('piano', tune, 3).gain(.55))) })
+$: pads({ 'build drop finale': thinWave(chords).velocity(.65), second: sampled('piano', stabs, .5).gain(.55), 'breakdown lull': thinWave(arpeggio("0 1 2 3 4 3 2 1", harmony, triad, 4)).velocity(.7) })
+$: effects({ rise: s('square').note(tonic + 36).penv(-12).pattack(1).attack(.1).decay(.1).sustain(1).release(.1).gain(.12) })
+$: transitions()

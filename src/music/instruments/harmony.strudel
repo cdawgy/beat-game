@@ -1,0 +1,41 @@
+const semitoneOf = (degree) => {
+  const whole = Math.floor(degree)
+  return scaleSteps[((whole % 7) + 7) % 7] + Math.floor(whole / 7) * 12 + (degree % 1 ? 1 : 0)
+}
+const pitchOf = (degree, octave) => tonic + octave * 12 + semitoneOf(degree)
+const pitched = (melody, octave) => reify(melody).withValue((degree) => ({ note: pitchOf(degree, octave) }))
+
+const shortestExposedNote = .18
+const settledOn = (degree, root) => {
+  const chordTones = [0, 2, 4].map((step) => root + step)
+  const distanceTo = (tone) => (((semitoneOf(tone) - semitoneOf(degree)) % 12) + 18) % 12 - 6
+  const rub = chordTones.map(distanceTo).find((distance) => Math.abs(distance) === 1)
+  return rub && !chordTones.some((tone) => distanceTo(tone) === 0) ? degree + rub : degree
+}
+const tuned = (melody, octave) => {
+  const settle = (hap) => (hap.whole.duration < shortestExposedNote ? hap.withValue((degree) => () => degree) : hap.withValue((degree) => (root) => settledOn(degree, root)))
+  return pitched(reify(melody).withHap(settle).appLeft(reify(harmony)), octave)
+}
+const raisedAbove = (pitch, lowest) => lowest + ((((pitch - lowest) % 12) + 12) % 12)
+const lowestBassNote = 28
+const bassOver = (line, harmony, octavesUp = 0) =>
+  reify(line)
+    .withValue((degree) => (root) => ({ note: raisedAbove(pitchOf(root, 1), lowestBassNote) + semitoneOf(root + degree) - semitoneOf(root) + octavesUp * 12 }))
+    .appLeft(reify(harmony))
+
+const voiced = (harmony, shape, lowest) =>
+  stack(...shape.map((degree) => reify(harmony).withValue((root) => ({ note: raisedAbove(pitchOf(root + degree, 3), degree > 7 ? lowest + 12 : lowest) }))))
+const triad = [0, 2, 4]
+const seventh = [0, 2, 4, 6]
+const ninth = [2, 4, 6, 8]
+const fifths = [0, 4]
+
+const memorised = (riff, intervals, octave) =>
+  stack(...intervals.map((interval) => reify(riff).withValue((degree) => ({ note: pitchOf(degree, octave) + interval }))))
+const minorStab = [0, 3, 7, 10]
+const ravePower = [0, 3, 7, 12]
+
+const arpeggio = (order, harmony, shape, octave) => {
+  const noteOfOrder = (index) => shape[((index % shape.length) + shape.length) % shape.length] + Math.floor(index / shape.length) * 7
+  return pitched(reify(order).withValue(noteOfOrder).add(harmony), octave)
+}

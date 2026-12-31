@@ -1,0 +1,32 @@
+const harmony = chosen('harmony', ["<0 5 2 6>", "<0 0 6 6 5 5 6 6>", "<3 4 0 0>"])
+const beat = drummer(kitOf('kickHouse', 'snareSteel', .85))
+
+const tail = (bars) => bars.room(.6)
+const cruising = stack(beat('K... .... K... ....', 'K... .... K... ..k.'), tail(beat('.... S... .... S...')))
+const racing = stack(beat('K... .... K.k. ....', 'K... ..k. K... ..k.'), tail(beat('.... S... .... S...', '.... S... .... S.g.')), beat('.... .... .... ...g'))
+const fills = [beat('K... S... K.TT tttt'), beat('K... S... tTtT S.SS'), beat('K... S..T T.t. S...'), beat('K.K. S... SSSS tTtT')]
+const road = beat('h.h. h.h. h.h. h.h.', 'h.h. h.h. h.h. h.hh')
+const lanes = beat('h.O. h.O. h.O. h.O.', 'h.O. h.O. h.O. h.Oh')
+
+const motor = chosen('bass', ["<[0 7 0 7 0 7 0 7] [0 7 0 7 0 7 4 6]>", "<[0 0 7 0 0 7 0 4] [0 0 7 0 0 7 6 4]>", "<[0 0 0 0 7 7 0 0] [0 0 0 0 7 4 2 1]>"])
+const throttle = chosen('bass', ["<[0 7 4 7 0 7 4 7] [0 7 4 7 8 7 6 4]>", "<[0 0 4 4 7 7 4 4] [0 0 4 4 6 6 2 2]>"])
+
+const highway = chosen('hook', [
+  "<[7 ~ 7 8 ~ 7 ~ 4] [6 ~ ~ 4 ~ ~ ~ ~] [7 ~ 7 8 ~ 9 ~ 11] [9 ~ ~ 8 ~ 7 ~ ~]>",
+  "<[4@2 7@2 ~ 11 9 ~] [8 ~ 7 ~ 4@4] [4@2 7@2 ~ 12 11 ~] [9 ~ 8 ~ 7@4]>",
+  "<[0 2 4 ~ 7 ~ ~ 6] [~ 7 ~ 4 ~@4] [0 2 4 ~ 9 ~ ~ 8] [~ 7 ~ 6 ~@4]>",
+])
+const horn = chosen('hook', ["<[~@8] [~@4 11 ~ 9 7]>", "<~ [~@5 9 8 9]>", "<[~@6 14 11] ~>"])
+const skyline = arpeggio("<[0 1 2 1 3 2 1 2] [0 2 1 3 2 4 3 2]>", harmony, triad, 4)
+
+$: drums({ intro: beat('K... .... K... ....'), build: stack(beat('K... K... K... K...'), roll('snareSteel', .35)), 'drop finale': withFills(byFury(cruising, racing), fills), breakdown: beat('K... .... .... ....'), rise: shortRoll('tomHigh', .55), second: withFills(racing, fills),
+  switchUp: stack(tail(beat('.... S... .... S...', '.... S... .... S.S.')), beat('T.T. .... t.t. ....', '.... t.t. .... TTTT').velocity(.7)), lull: beat('K... .... K... ....').velocity(.8) })
+$: tops({ 'intro breakdown rise': beat('h... h... h... h...'), 'build lull switchUp': road, 'drop finale': byMotion(road, lanes), second: stack(byMotion(road, lanes), beat('d... d... d... d...').velocity(.4)) })
+$: sub({ 'drop second finale': subTone(bassOver("[0 ~]*8", harmony)).gain(.45), 'switchUp breakdown': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ drop: octaveSaw(bassOver(motor, harmony, 1), 700), second: octaveSaw(bassOver(throttle, harmony, 1), 900), finale: stack(octaveSaw(bassOver(motor, harmony, 1), saw.range(500, 1600).slow(8)), rollingSaw(bassOver(motor, harmony, 1), 260).velocity(.6)), switchUp: rollingSaw(bassOver(throttle, harmony, 1), 420), 'intro build lull': sweptOpen(octaveSaw(bassOver(motor, harmony, 1), 400), 180, 800).velocity(.7) })
+$: hook({ 'intro lull': playedOn('fmKeys', skyline).gain(.55), 'build rise': playedOn('fmKeys', skyline).gain(.65), drop: stack(sung('fmKeys', highway, 3), struck('glockenspiel', highway, 5).gain(.3), flowing(struck('glockenspiel', horn, 5).gain(.35))), breakdown: stack(sung('choir', highway, 3).vowel("e").gain(.75), playedOn('fmKeys', skyline).gain(.4)),
+  second: stack(sung('fmKeys', highway, 3), struck('glockenspiel', highway, 5).gain(.4), sung('choir', highway, 3).vowel("a").gain(.4), flowing(playedOn('fmKeys', skyline).gain(.35))), switchUp: stack(struck('glockenspiel', horn.fast(2), 5).gain(.5), playedOn('fmKeys', skyline).gain(.6)),
+  finale: stack(sung('fmKeys', highway, 3), sung('violinsShort', highway, 4).gain(.55), struck('glockenspiel', highway, 5).gain(.35)) })
+$: pads({ 'intro breakdown': warmPad(voiced(harmony, triad, 55), 900), 'build drop finale': warmPad(voiced(harmony, triad, 57).struct("[x@3 x@5] [x@4 x@4]"), 1600).velocity(.7), 'rise lull': bowedPad('choir', voiced(harmony, fifths, 55)).gain(.35), 'second switchUp': warmPad(voiced(harmony, seventh, 57).struct("[~ x]*4"), 2200).velocity(.6) })
+$: windVoice()
+$: transitions()

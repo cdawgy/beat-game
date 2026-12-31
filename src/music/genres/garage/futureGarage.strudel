@@ -1,0 +1,35 @@
+const harmony = chosen('harmony', ["<0 0 5 5 3 3 6 6>", "<3 3 0 0 5 5 4 4>", "<0 0 2 2 6 6 3 3>"])
+const beat = drummer(kitOf('kickGarage', 'rimClick', .4))
+
+const ghostStep = stack(beat('K... S..g ..K. S...', 'K..k S... ..K. S.g.'), beat('.... p... .... p...').velocity(.6))
+const restless = stack(beat('K..g S..k .gK. S..g', 'K..k S.g. k.K. S.gg'), beat('.... p... .... P...').velocity(.7))
+const fills = [beat('K... S..g ..K. ..Sg'), beat('K..k ..S. ..K. S...'), beat('K... S... .gSg .gS.'), beat('K... .... ..w. S.w.')]
+const haze = beat('..h. .h.h ..h. .h..', '..h. .h.. .hh. .h.h')
+const rain = beat('.jhj .hhj .jhj jh.o', '.jhj .hhj jjhj .hho')
+
+const bassline = chosen('bass', [
+  "<[0@5 ~ 0@2 ~@2 4@4 ~ ~] [~@2 0@6 ~@2 -1@4 ~@2]>",
+  "<[0@8 ~@2 7@2 6@2 4@2] [~@4 0@6 ~@2 2@3 ~]>",
+  "<[0@3 ~ 0@3 ~@3 6@4 ~@2] [4@6 ~@4 2@4 ~@2]>",
+])
+const breathing = chosen('bass', ["<[0@7 ~@3 4@6] [~@3 0@5 ~@2 7@3 6@3]>", "<[0@4 ~@2 2@4 ~@2 4@4] [0@10 ~@2 6@4]>", "<[~@2 0@6 ~@2 0@4 ~@2] [4@4 ~@3 2@3 ~@2 0@4]>"])
+
+const whispers = chosen('hook', [
+  "<[~ ~ 4 ~ ~ 6 7 ~] [~ 4 ~ ~ 2 ~ ~ ~] [~ ~ 7 ~ ~ 9 ~ 7] [6 ~ ~ 4 ~ ~ ~ ~] [~ ~ 4 ~ ~ 6 7 ~] [~ 11 ~ 9 ~ ~ 7 ~] [~ 9 ~ 7 ~ 5 ~ ~] [6 ~ ~ ~ ~ ~ ~ ~]>",
+  "<[9 ~ ~ 7 ~ ~ 4 ~] [~ ~ 6 ~ ~ ~ ~ ~] [9 ~ ~ 7 ~ ~ 11 ~] [~ ~ 9 ~ 7 ~ ~ ~] [5 ~ ~ 7 ~ ~ 4 ~] [~ ~ 2 ~ ~ ~ 4 ~] [6 ~ ~ 8 ~ ~ 6 ~] [~ 4 ~ ~ ~ ~ ~ ~]>",
+  "<[~ 2 4 ~ 7 ~ ~ 6] [~ ~ ~ 4 ~ ~ ~ ~] [~ 2 4 ~ 9 ~ ~ 7] [~ ~ ~ 5 ~ 4 ~ ~] [~ 0 2 ~ 5 ~ ~ 4] [~ ~ ~ 7 ~ ~ ~ ~] [~ 3 5 ~ 8 ~ ~ 6] [~ ~ 4 ~ 1 ~ ~ ~]>",
+])
+const voiceChops = tuned(whispers, 4).s('choir').attack(.02).release(.09).penv("<2 -2 3 -1>").pdecay(.09).vowel("<a o e a>").gain(.9)
+const drops = arpeggio("<[0 ~ 2 ~ 1 ~ 3 ~] [~ 4 ~ 2 ~ 3 ~ 1] [0 ~ 3 ~ 2 ~ 5 ~] [~ 4 ~ 3 ~ 2 ~ ~]>", harmony, ninth, 4)
+const mist = voiced(harmony, ninth, 58)
+
+$: drums({ intro: beat('.... r... .... r..r'), build: stack(ghostStep.velocity(.7), roll('rimClick', .3)), 'drop finale': withFills(byFury(ghostStep, restless), fills), breakdown: beat('.... .... .... r...'), rise: shortRoll('rimClick', .35),
+  second: withFills(restless, fills), switchUp: withFills(beat('K... .... S..k ....', 'K..k .... S... .k.g'), fills), lull: beat('r... .... ..r. ....') })
+$: tops({ 'intro build': haze, 'drop finale': byMotion(haze, rain), second: stack(byMotion(haze, rain), beat('.... ..w. .... .w..').velocity(.5)), switchUp: beat('j.j. j.jj j.j. jjjo') })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subTone(bassOver(breathing, harmony)), breakdown: subTone(bassOver("0@16", harmony)).gain(.5) })
+$: bass({ 'drop finale': reese(bassOver(bassline, harmony, 1), 420).velocity(.75), second: reese(bassOver(breathing, harmony, 1), 640).velocity(.8), switchUp: wobble(bassOver(breathing, harmony, 1), 3, 700).velocity(.6) })
+$: hook({ 'intro build lull': voiceChops.lpf(1800), drop: stack(voiceChops, flowing(playedOn('vibraphone', drops).gain(.6))), breakdown: stack(playedOn('vibraphone', drops).gain(.8), sung('flute', "<4@4 7@4>", 4).slow(2).gain(.6)),
+  second: stack(voiceChops.velocity(.8), playedOn('vibraphone', drops).gain(.55), flowing(sung('recorder', whispers, 4).gain(.6))), switchUp: playedOn('harp', drops).gain(.8), finale: stack(voiceChops, flowing(sung('flute', whispers, 5).gain(.5))) })
+$: pads({ 'intro build drop second finale': stack(bowedPad('violinsLong', mist).gain(.8), warmPad(voiced(harmony, fifths, 50), 700)), 'breakdown lull switchUp': stack(bowedPad('violinsTremolo', voiced(harmony, triad, 64)).gain(.6), warmPad(mist, 1300)) })
+$: effects({ 'intro build drop breakdown second switchUp lull finale': s('crackle').density(.06).gain(.35) })
+$: transitions()

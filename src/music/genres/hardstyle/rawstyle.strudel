@@ -1,0 +1,44 @@
+const harmony = chosen('harmony', ["<0 0 1 0>", "<0 0 0 0 5 5 1 1>", "<0 5 0 1>"])
+const beat = drummer(kitOf('kickHard', 'snareBreak', 1))
+const punch = (line) => line.s('sine').penv(24).pdecay(.035).attack(.001).decay(.24).sustain(.35).release(.02).distort(2.4).gain(.62)
+const reverseBass = (line, brightness = 620) => line.s('sawtooth').fmi(.8).fmh(1).attack(.1).decay(.02).sustain(1).release(.012).lpf(brightness).lpq(3).distort(1.8).gain(.62)
+
+const raw = stack(beat('K... K... K... K...'), beat('.... S... .... S...'))
+const savage = stack(beat('K... K... K... K.K.', 'K... K... K..K K...', 'K... K... K... KKK.'), beat('.... S... .... S...', '.... S... .... S.S.'))
+const halfRaw = stack(beat('K... .... .... ..K.', 'K... ..K. .... ....'), beat('.... .... S... ....'))
+const fills = [beat('K... K... KKK. KKKK'), stack(beat('K... .... K... ....'), beat('.... S... SSSS SSSS')), beat('K..K ..K. K..K KKKK'), stack(beat('K... K... .... ....'), beat('.... S... a.a. ....'))]
+const grit = beat('..o. ..o. ..o. ..o.', '..o. .oo. ..o. ..oo')
+const nails = beat('..hO ..hO ..hO ..hO', '..hO ..hO h.hO hhhO')
+
+const tail = chosen('bass', [
+  "<[0@3 ~ 0@3 ~ 0@3 ~ 0@3 ~] [0@3 ~ 0@3 ~ 0@3 ~ 1@3 ~]>",
+  "<[0@3 ~ 0@3 ~ 0@3 ~ 0 0 ~ 0]>",
+  "<[0@4 0@3 ~ 0@3 ~ 4 ~ 1 ~]>",
+])
+const reversed = chosen('bass', [
+  "<[~ ~ 0@2 ~ ~ 0@2 ~ ~ 0@2 ~ ~ 1@2]>",
+  "<[~ ~ 0@2 ~ ~ 7@2 ~ ~ 1@2 ~ ~ 7@2]>",
+  "<[~ 0 0 0 ~ 0 0 0 ~ 0 0 0 ~ 1 1 1]>",
+])
+const triplets = chosen('bass', [
+  "<[~ 0 0]*4>",
+  "<[~ 0 1]*2 [~ 0 0] [1 0 ~]>",
+  "<[0 ~ 0]*3 [1 4 1]>",
+])
+
+const screech = chosen('hook', [
+  "<[~ ~ 7 ~ ~ ~ 8 ~ ~ ~ 7 ~ 4 ~ ~ ~] [~ ~ 7 ~ ~ ~ 8 ~ 11 ~ ~ ~ 8 ~ 7 ~] [~ ~ 7 ~ ~ ~ 8 ~ ~ ~ 7 ~ 4 ~ ~ ~] [1 ~ 4 ~ 5 ~ 7 ~ 8@4 ~@4]>",
+  "<[0@3 0@3 1@2 0@3 0@3 4@2] [3@3 3@3 4@2 1@8] [0@3 0@3 1@2 0@3 0@3 5@2] [7@3 5@3 4@2 1@8]>",
+  "<[7 7 ~ 7 ~ ~ 5 ~ 4 ~ ~ ~ ~@4] [8 8 ~ 8 ~ ~ 7 ~ 5 ~ ~ ~ ~@4] [11 11 ~ 11 ~ ~ 8 ~ 7 ~ ~ ~ ~@4] [12 ~ 11 ~ 8 ~ 7 ~ 5 ~ 4 ~ 1 ~ 0 ~]>",
+])
+const shriek = (line) => line.s('square').penv(12).pdecay(.09).vib(7).vibmod(.35).attack(.003).decay(.15).sustain(.7).release(.04).lpf(4200).lpq(9).distort(1.8).gain(.22)
+const barks = chopped('choir', "<[~@4 0 ~@11] ~ [~@4 0 ~ 1 ~@9] [~@12 3 ~ 1 ~]>", 2).vowel("<o a>").distort(.8).gain(.9)
+const stabs = memorised(harmony, minorStab, 4).struct("<[x ~ ~ x ~ ~@11] [~@10 x ~ ~ x ~ ~]>")
+
+$: drums({ intro: beat('K... K... K... K...', 'K... K... K... K.K.'), build: stack(beat('K... K... K... K...'), roll('snareBreak', .6)), 'drop finale': withFills(byFury(raw, savage), fills), second: withFills(savage, fills), breakdown: beat('F... .... F..F ....'), rise: shortRoll('snareBreak', .65), switchUp: withFills(halfRaw, fills), lull: beat('F... .... .... ....') })
+$: tops({ 'intro build': grit, 'drop finale': byMotion(grit, nails), second: stack(byMotion(grit, nails), beat('a... .... .... ....')), switchUp: beat('..d. ..d. ..d. ..d.') })
+$: sub({ 'intro build drop finale second': punch(bassOver(tail, harmony)).distort(3).gain(.58), switchUp: punch(bassOver("0@8 ~@6 0@2", harmony)).decay(.6), 'breakdown lull': subTone(bassOver("0@16", harmony)).gain(.45) })
+$: bass({ 'intro build': reverseBass(bassOver(reversed, harmony, 1), 340), 'drop finale': reverseBass(bassOver(reversed, harmony, 1), 760), second: reverseBass(bassOver(triplets, harmony, 1), 900), switchUp: growl(bassOver("0@6 1@2 0@8", harmony, 1), "<o u>", 6) })
+$: hook({ intro: sung('choir', screech, 3).gain(.6), build: shriek(tuned(screech, 4)).lpf(saw.range(700, 5000).slow(4)), drop: stack(shriek(tuned(screech, 4)), barks, flowing(struck('harpsichord', screech, 4).gain(.4))), breakdown: stack(sung('choir', screech, 3), struck('tubularBells', screech, 4).gain(.4)), rise: barks.fast(2), second: stack(shriek(tuned(screech, 4)), hoover(tuned(screech, 3)).velocity(.6), barks), switchUp: stack(barks, sung('organ', screech, 3).gain(.7)), lull: struck('tubularBells', screech, 4).gain(.4), finale: stack(shriek(tuned(screech, 4)), superLead(tuned(screech, 4), 3600).velocity(.7), barks, flowing(sung('choir', screech, 4).gain(.5))) })
+$: pads({ 'drop second finale': sawStab(stabs, 1100), 'intro breakdown lull': bowedPad('cellosTremolo', voiced(harmony, triad, 45)).gain(.7), 'build switchUp': bowedPad('violinsTremolo', voiced(harmony, fifths, 60)).gain(.45) })
+$: transitions()

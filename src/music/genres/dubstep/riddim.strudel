@@ -1,0 +1,33 @@
+const harmony = chosen('harmony', ["<0 0 0 0 1 1 0 0>", "<0 0 0 3 0 0 0 1>", "<0 0 1 1 0 0 5 4>"])
+const beat = drummer(kitOf('kickDeep', 'snareDub', .95))
+
+const plodding = beat('K... .... S... ....', 'K... ..K. S... ....')
+const stomping = beat('K..K .... S..K ....', 'K..K ..K. S... K.K.')
+const fills = [beat('K... .... S... S.S.'), beat('K..K ..K. S.S. S.SS'), beat('K... .... S... .FFF'), beat('K... K... S.K. SSSS')]
+const ticks = beat('H.h. H.h. H.h. H.h.')
+const clatter = beat('H.hh H.hh H.ha H.hh', 'H.hh H.ah H.hh Hhha')
+
+const bassline = chosen('bass', [
+  "<[0@2 ~ 0@2 ~ 0@2 ~@2 0@2 ~ 0@2 ~] [0@2 ~ 0@2 ~ 0@2 ~@2 1@2 ~ 1@2 ~] [0@2 ~ 0@2 ~ 0@2 ~@2 0@2 ~ 0@2 ~] [0@2 ~ 0@2 ~ 0@2 ~@2 7@3 6@3]>",
+  "<[0 ~ 0 ~ 0@3 ~ ~ ~ 0 ~ 0@3 ~] [0 ~ 0 ~ 0@3 ~ ~ ~ 4 ~ 4@3 ~] [0 ~ 0 ~ 0@3 ~ ~ ~ 0 ~ 0@3 ~] [0 ~ 0 ~ 1@3 ~ ~ ~ 1 ~ 0@3 ~]>",
+  "<[0@3 0@3 0@2 ~@2 0@3 0@3] [0@3 0@3 0@2 ~@2 1@3 3@3] [0@3 0@3 0@2 ~@2 0@3 0@3] [7@3 7@3 7@2 ~@2 4@3 1@3]>",
+])
+const chatter = chosen('bass', ["<[a a ~ o] [a a ~ i] [a a ~ o] [e e ~ a]>", "<[o a] [o e] [o a] [i u]>", "<[a o e] [a o i] [a o e] [u i e]>"])
+const machine = chosen('bass', ["<[0 0 0 ~ 0 0 0 ~] [0 0 0 ~ 1 1 1 ~] [0 0 0 ~ 0 0 0 ~] [4 4 3 ~ 1 1 0 ~]>*2", "<[0 ~ 0 0 ~ 0 0 ~] [0 ~ 0 0 ~ 1 1 ~]>*2", "<[0@3 0@3 0@2] [0@3 1@3 0@2]>*2"])
+
+const alarm = chosen('hook', [
+  "<~ [~ ~ ~ ~ 7 ~ 8 7] ~ [~ ~ ~ ~ 5 4 1 0]>",
+  "<[~ ~ ~ ~ 4 4 ~ 4] ~ [~ ~ ~ ~ 5 5 ~ 4] ~>",
+  "<[7 ~ ~ ~ ~ ~ ~ ~] [8 ~ ~ ~ ~ ~ 7 ~] [7 ~ ~ ~ ~ ~ ~ ~] [5 ~ 4 ~ 1 ~ ~ ~]>",
+])
+const horde = stack(chopped('trombonesShort', alarm, 3), chopped('hornsShort', alarm, 4).gain(.8))
+const icicles = tuned(alarm, 5)
+
+$: drums({ intro: beat('F... .... .... F...'), build: stack(beat('F... .... F... F...'), roll('snareDub', .45)), 'drop finale': withFills(byFury(plodding, stomping), fills), second: withFills(stomping, fills), rise: shortRoll('anvil', .3), breakdown: beat('F... .... F... ....'), switchUp: withFills(beat('K... S... K... S...', 'K..K S... K..K S.S.'), fills), lull: beat('F... .... .... F.F.') })
+$: tops({ 'intro build': ticks, 'drop second finale': byMotion(ticks, clatter), switchUp: beat('H.hO H.hO H.hO HhhO'), breakdown: beat('a... .... .... a...') })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), second: subTone(bassOver(machine, harmony)), switchUp: subTone(bassOver("[0@2 0]*4", harmony)), breakdown: subTone(bassOver("0@14 ~@2", harmony)).gain(.5) })
+$: bass({ drop: growl(bassOver(bassline, harmony, 1), chatter, 8, 2200), second: stack(growl(bassOver(machine, harmony, 1), chatter, 16, 2600), wobble(bassOver(machine, harmony, 1), 16, 1500).velocity(.5)), switchUp: growl(bassOver("[0@2 0]*4", harmony, 1), "<a e>", 12, 3000), finale: stack(growl(bassOver(bassline, harmony, 1), chatter, 12, 2800), foghorn(bassOver(bassline, harmony, 2), 5).velocity(.3)) })
+$: hook({ 'intro build': horde.lpf(1600), drop: stack(horde, flowing(playedOn('psaltery', icicles).attack(.01).release(.1).gain(.6))), breakdown: stack(sung('horns', "<4@4 5@4>", 3).slow(2), struck('timpani', "0 ~ ~ 0", 2)), second: stack(horde, playedOn('violinsShort', tuned(alarm, 5)).gain(.8)), switchUp: chopped('trumpetsShort', alarm, 4), lull: sung('horns', alarm, 3), finale: stack(horde, chopped('trumpetsShort', alarm, 4).gain(.7)) })
+$: pads({ 'intro breakdown lull': bowedPad('cellosTremolo', voiced(harmony, fifths, 46)), build: bowedPad('violinsTremolo', voiced(harmony, fifths, 64)).gain(.5), 'drop second finale': sampled('violinsShort', memorised(harmony, minorStab, 4).struct("<~ [~ ~ ~ ~ ~ ~ x ~]>"), .5).gain(.6) })
+$: effects({ 'drop second': oneAndDone(s('gong').gain(.4), 8) })
+$: transitions()

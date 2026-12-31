@@ -1,0 +1,42 @@
+const harmony = chosen('harmony', ["<0 0 4 4 4 4 0 0>", "<0 0 3 3 4 4 0 4>", "<0 3 4 0>"])
+const beat = drummer(kitOf('kickGarage', 'rimClick', .6))
+const brush = drummer(handKitOf('kickHouse', 'snareSoft', .65))
+
+const pulse = stack(brush('K... K... K... K...'), brush('.... r... .... r...', '.... r... .... r.rr', '.... r... ..r. r...'))
+const driving = stack(brush('K... K... K... K...', 'K... K... K... K.K.'), brush('.... s..g .... s...', '.... s... ..g. s.gg'))
+const fills = [brush('K... K... K... SSSS'), brush('K..K ..K. S.S. ....'), brush('K... K... r.rr rrrr'), brush('K... .... S... S...')]
+const chicharra = beat('..j. ..j. ..j. ..jj', '..j. ..jj ..j. ..j.', 'j.j. ..j. ..j. jjjj')
+const tick = beat('..h. h.h. ..h. h.hh', '..hh ..h. ..hh ..h.')
+
+const bassline = chosen('bass', [
+  "<[0@2 ~@2 2@2 ~@2 4@2 ~@2 2@2 ~@2] [0@2 ~@2 4@2 ~@2 7@2 ~@2 4@2 ~ -1]>",
+  "<[0@3 ~ 0@3 ~ 4@3 ~ 4@3 ~] [0@3 ~ 2@3 ~ 4@3 ~ 5 4 2 -1]>",
+  "<[0@2 ~@2 0@2 ~@2 -3@2 ~@2 -3@2 ~@2] [0@2 ~@2 2@2 ~@2 4@2 ~@2 6@2 ~@2]>",
+])
+const sincopa = chosen('bass', [
+  "<[0 0@2 ~ ~@4 4@4 ~@4] [0 0@2 ~ ~@4 2@4 4@4]>",
+  "<[0 2@2 ~ ~@4 4@4 7@4] [0 4@2 ~ ~@4 4@4 -1@4]>",
+  "<[0@6 4@2 7@4 4@4] [0@6 2@2 4@4 6@4]>",
+])
+
+const lament = chosen('hook', [
+  "<[4@6 5 4 2@8] [0@6 2 4 5@4 4@4] [6@6 7 6 4@8] [1@6 4 6 4@8] [4@6 5 4 7@8] [8@6 7 5 4@4 3@4] [6@6 4 6 8@4 6@4] [7@8 ~@8]>",
+  "<[7@3 7 6 ~ 4 ~ ~@8] [5@3 4 3 ~ 2 ~ ~@8] [4@3 4 6 ~ 8 ~ ~@8] [7@2 6 4 2@4 ~@8] [7@3 7 8 ~ 9 ~ ~@8] [10@3 9 8 ~ 7 ~ ~@8] [8@2 6 4 6@2 8@2 6@8] [7@4 4@4 0@4 ~@4]>",
+  "<[0 ~ 2 4 7@4 ~@8] [6 ~ 7 6 4@4 ~@8] [3 ~ 5 7 9@4 ~@8] [8 ~ 6 4 2@4 ~@8] [0 ~ 2 4 7@4 9@4 7@4] [6 ~ 4 6 8@4 ~@8] [9@2 7@2 5@2 3@2 4@2 6@2 8@2 6@2] [7@4 ~@12]>",
+])
+const flicks = chosen('hook', [
+  "<~ [~@12 4 5 6 7] ~ [~@8 7 ~ 4 ~ 0 ~ ~ ~]>",
+  "<~ [~@10 9 8 7 6 4 ~] ~ [~@12 6 7 8 6]>",
+  "<~ [~@12 11 ~ 7 ~] ~ [~@9 4 6 7 8 9 11 ~]>",
+])
+const chordsNow = voiced(harmony, triad, 57)
+const marcato = chordsNow.struct("<[x ~ ~ ~]*4 [x ~ ~ ~ x ~ ~ ~ x ~ ~ ~ x ~ x ~]>")
+
+$: drums({ intro: beat('.... r... .... r...'), build: stack(brush('K... K... K... K...').velocity(.8), roll('rimClick', .4)), 'drop finale': withFills(byFury(pulse, driving), fills), second: withFills(driving, fills), breakdown: beat('.... r... .... ....'), rise: shortRoll('rimClick', .5), switchUp: withFills(brush('K..K ..K. K..K ..K.'), fills) })
+$: tops({ 'intro build': tick, 'drop finale': byMotion(tick, chicharra), second: stack(byMotion(tick, chicharra), beat('.... ..w. .... ..w.').velocity(.5)), switchUp: chicharra, lull: tick.velocity(.5) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subTone(bassOver(sincopa, harmony)), 'breakdown lull': subTone(bassOver("0@8 ~@8", harmony)).gain(.45) })
+$: bass({ 'intro build': doubleBass(bassOver(bassline, harmony)).velocity(.8), 'drop finale': stack(doubleBass(bassOver(bassline, harmony)), roundBass(bassOver(bassline, harmony, 1), 300).velocity(.55)), second: stack(doubleBass(bassOver(sincopa, harmony)), roundBass(bassOver(sincopa, harmony, 1), 360).velocity(.55)), switchUp: pluckedCello(bassOver("0@6 4@6 7@4", harmony, 1)), lull: doubleBass(bassOver(bassline, harmony)).velocity(.7) })
+$: hook({ intro: struck('piano', lament, 4).gain(.7), build: chopped('violinsShort', lament, 4).lpf(saw.range(1200, 7000).slow(4)), drop: stack(sung('violinsLong', lament, 4).gain(.85), struck('piano', flicks, 5).gain(.7)), breakdown: sung('violinsLong', lament, 4).gain(.8), rise: struck('piano', flicks, 4),
+  second: stack(struck('piano', lament, 4), struck('piano', lament, 3).gain(.6), flowing(chopped('violinsShort', flicks, 5).gain(.55))), switchUp: chopped('violinsShort', lament, 4), lull: struck('vibraphone', lament, 4), finale: stack(sung('violinsLong', lament, 4).gain(.85), struck('piano', lament, 4).gain(.7), flowing(chopped('violinsShort', flicks, 5).gain(.5))) })
+$: pads({ 'drop finale': sampled('piano', marcato, .45), second: chopped('violinsShort', harmony, 3).struct("<[x ~ ~ ~]*4>").gain(.7), 'intro breakdown lull': bowedPad('cellosLong', voiced(harmony, triad, 50)).gain(.6), 'build switchUp': sampled('piano', marcato, .4).gain(.8) })
+$: softTransitions()

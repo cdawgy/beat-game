@@ -1,0 +1,42 @@
+const harmony = chosen('harmony', ["<0 0 1 0>", "<0 0 0 0 1 1 0 6>", "<0 3 1 0>"])
+const beat = drummer(kitOf('kickHouse', 'snareGarage', .85))
+
+const march = stack(beat('K... K... K... K...'), beat('.... P... .... P...'))
+const pounding = stack(beat('K... K... K... K..k', 'K... K... K.k. K...'), beat('.... P... .... P.g.', '.... P..g .... P.gg'), beat('..w. .... .w.. ....').velocity(.7))
+const forge = beat('.... ..a. .... ....', '.... .... ...a ..a.').velocity(.9)
+const fills = [beat('K... K... SS.S SSSS'), stack(beat('K... K... K... K...'), beat('.... P... aa.a a.aa')), beat('K... P... K.K. P.PP'), beat('K... K... .... SSSS')]
+const pistons = beat('..O. ..O. ..O. ..O.', '..O. ..O. ..O. .hO.')
+const conveyor = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOh hOOh')
+
+const bassline = chosen('bass', [
+  "<[~ 0 0 0 ~ 0 0 ~ ~ 0 0 0 ~ 7 ~ ~] [~ 0 0 0 ~ 0 0 ~ ~ 1 1 1 ~ 0 ~ ~]>",
+  "<[~ 0 0 ~ ~ 0 7 ~ ~ 0 0 ~ ~ 1 6 ~] [~ 0 0 ~ ~ 0 7 ~ ~ 4 4 ~ ~ 3 1 ~]>",
+  "<[0 ~ 0 0 ~ ~ 0 0 0 ~ 0 ~ ~ 4 4 ~] [0 ~ 0 0 ~ ~ 0 0 7 ~ 6 ~ ~ 1 1 ~]>",
+])
+const stamping = chosen('bass', [
+  "<[~ ~ 0 0 ~ ~ 0 0 ~ ~ 0 0 ~ ~ 1 1] [~ ~ 0 0 ~ ~ 0 0 ~ ~ 7 7 ~ ~ 4 4]>",
+  "<[~ 0 ~ 0 ~ 0 7 0 ~ 0 ~ 0 ~ 1 0 ~] [~ 0 ~ 0 ~ 0 7 0 ~ 3 ~ 3 ~ 4 3 ~]>",
+  "<[0 0 ~ 7 0 ~ 0 0 ~ 7 ~ 0 1 ~ ~ ~] [0 0 ~ 7 0 ~ 0 0 ~ 9 ~ 7 6 ~ ~ ~]>",
+])
+
+const command = chosen('hook', [
+  "<[0 ~ ~ 0 ~ ~ 1 ~] [0 ~ ~ ~ 4 3 1 ~] [0 ~ ~ 0 ~ ~ 1 ~] [7 ~ 6 ~ 4 ~ ~ ~]>",
+  "<[4 4 ~ 3 ~ 1 ~ ~] [4 4 ~ 5 ~ 4 ~ ~] [4 4 ~ 3 ~ 1 ~ ~] [0 ~ 1 ~ 0 ~ ~ ~]>",
+  "<[7 ~ 7 ~ 8 7 ~ ~] [~ ~ 4 ~ 6 ~ 4 ~] [7 ~ 7 ~ 10 8 ~ ~] [~ ~ 8 ~ 7 ~ 4 ~]>",
+])
+const clank = chosen('hook', ["<[~ ~ 7 ~ ~ 8 ~ ~] [~ ~ 7 ~ ~ 4 ~ ~]>", "<[~ 11 ~ ~ ~ ~ 7 ~] [~ 8 ~ ~ ~ ~ 4 ~]>", "<[~ ~ ~ ~ 7 ~ 8 7] ~>"])
+const low = voiced(harmony, fifths, 40)
+const sawing = chopped('cellosShort', harmony, 3).struct("<[x ~ x x ~ x ~ x] [x ~ x x ~ x x ~]>")
+
+$: drums({ intro: beat('K... K... K... K...').velocity(.8), build: stack(beat('K... K... K... K...'), roll('snareGarage', .45)), drop: withFills(byFury(march, stack(pounding, forge)), fills), breakdown: forge, rise: shortRoll('snareGarage', .45),
+  second: stack(withFills(pounding, fills), forge), switchUp: withFills(beat('K... .... S... ....', 'K... ..K. S... ....'), fills), lull: forge.velocity(.7), finale: stack(withFills(pounding, fills), forge) })
+$: tops({ 'intro build': pistons, 'drop finale': byMotion(pistons, conveyor), second: byMotion(conveyor, stack(conveyor, beat('...j ...j ...j ..jj').velocity(.6))), switchUp: beat('h.h. h.h. h.hh hhhO'), 'breakdown lull': beat('.... .... .... ..h.') })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).velocity(.8), 'second switchUp': subTone(bassOver(stamping, harmony)).velocity(.8), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.5) })
+$: bass({ 'intro build': acid(bassOver(bassline, harmony, 1), 140).velocity(.7), drop: stack(acid(bassOver(bassline, harmony, 1), "<300 420 260 520>"), roundBass(bassOver(bassline, harmony, 1), 280).velocity(.6)), second: neuroBass(bassOver(stamping, harmony, 1), "<4 8 4 16>", 700),
+  switchUp: foghorn(bassOver(stamping, harmony, 1), -5), finale: stack(acid(bassOver(stamping, harmony, 1), "<500 380 700 300>"), roundBass(bassOver(stamping, harmony, 1), 300).velocity(.6)) })
+$: hook({ 'intro lull': chopped('didgeridoo', command, 2).gain(.8), build: chopped('cellosShort', command, 3), drop: stack(chopped('cellosShort', command, 3), chopped('organ', command, 3).gain(.6), flowing(struck('tubularBells', clank, 4).gain(.45))),
+  breakdown: stack(sung('choir', command, 3).slow(2), struck('piano', clank, 3)), rise: chopped('organ', command, 4), second: stack(sung('choir', command, 3), chopped('violinsShort', command, 4).gain(.6), flowing(struck('harpsichord', clank, 4).gain(.6))),
+  switchUp: chopped('organ', command, 4).gain(.8), finale: stack(chopped('cellosShort', command, 3), sung('choir', command, 4).gain(.7), flowing(struck('tubularBells', clank, 4).gain(.45))) })
+$: pads({ 'drop second finale': stack(sawing.gain(.55), bowedPad('cellosLong', low).gain(.6)), 'intro build switchUp': bowedPad('cellosTremolo', low).gain(.6), 'breakdown lull': bowedPad('violinsTremolo', voiced(harmony, triad, 60)).gain(.45) })
+$: effects({ 'intro build drop second finale': s('brakeDrum').n(0).struct("<~ ~ ~ [~ ~ x ~]>").gain(.3) })
+$: transitions()

@@ -1,0 +1,34 @@
+const harmony = chosen('harmony', ["<0 0 0 0 0 0 1 1>", "<0 0 0 0 3 3 0 0>", "<0 0 6 6>"])
+const beat = drummer(kitOf('kickHouse', 'clapWide', .85))
+
+const jack = beat('K... K... K... K...')
+const claps = beat('.... S... .... S...', '.... S... .... S..p')
+const snaps = beat('.... S..r ..r. S.r.', '..r. S... .r.. S.rr')
+const fills = [stack(jack, beat('.... S... .... SSSS')), beat('K... K... K... KKpp'), stack(jack, beat('.... S.T. .T.t tttt')), beat('K... K... S.S. SSSS')]
+const offs = beat('..o. ..o. ..o. ..o.', '..o. ..o. ..o. .oo.')
+const sixteen = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOh hOOh')
+const cows = beat('.... ..l. .... ....', '.... ..l. ..L. ....')
+
+const bassline = chosen('bass', [
+  "<[0 0 7 0 ~ 0 1 0 0 7 0 ~ 3 0 1 ~] [0 0 7 0 ~ 0 1 0 0 7 0 ~ 6 4 3 1]>",
+  "<[0 ~ 0 7 0 ~ 3 ~ 0 ~ 0 7 4 3 ~ 7] [0 ~ 0 7 0 ~ 6 ~ 0 ~ 0 7 1 0 ~ -7]>",
+  "<[0 0 ~ 0 7 ~ 0 4 ~ 0 0 ~ 7 3 1 0] [0 0 ~ 0 7 ~ 0 6 ~ 0 0 ~ 7 8 7 ~]>",
+])
+const lead = chosen('hook', [
+  "<[0 ~ ~ 7 ~ ~ 3 ~ ~ 4 ~ ~ 7 ~ ~ ~] [~ ~ 7 ~ 6 ~ 4 ~ ~ ~ 3 1 ~ 0 ~ ~] [0 ~ ~ 7 ~ ~ 3 ~ ~ 4 ~ ~ 9 ~ ~ ~] [~ ~ 8 ~ 7 ~ 4 ~ 3 ~ 1 ~ 0 ~ ~ ~]>",
+  "<[7 7 ~ 7 ~ ~ 8 ~ 7 ~ 4 ~ ~ ~ ~ ~] [3 3 ~ 3 ~ ~ 4 ~ 3 ~ 1 ~ 0 ~ ~ ~]>",
+  "<[~ ~ 4 ~ ~ ~ 7 4 ~ ~ 10 ~ ~ ~ 7 ~] [~ ~ 4 ~ ~ ~ 6 4 ~ ~ 3 ~ 1 ~ ~ ~]>",
+])
+const accented = (line, brightness) => acid(line, brightness).velocity("[1 .6 .65 .9]*4").lpenv("<[5.5 3.5 3.5 4.5]*4 [3.5 5.5 3.5 4]*4>").penv("[0 0 -5 0]*4").pdecay(.05)
+const stabs = voiced(harmony, triad, 55).struct("<[~ ~ x ~ ~ ~ ~ ~] [~ ~ ~ ~ ~ x ~ ~]>")
+
+$: drums({ intro: jack.velocity(.85), build: stack(jack, roll('clapWide', .4)), 'drop finale': withFills(byFury(stack(jack, claps), stack(jack, snaps)), fills), second: withFills(stack(jack, snaps), fills), breakdown: claps.velocity(.5), rise: shortRoll('clapWide', .5),
+  switchUp: withFills(stack(jack, beat('.... S... ..t. S.tt')), fills), lull: jack.velocity(.6) })
+$: tops({ 'intro build': offs, 'drop finale': byMotion(offs, stack(offs, sixteen.velocity(.6))), second: stack(byMotion(offs, sixteen), cows), breakdown: beat('..h. ..h. ..h. .hh.').velocity(.6), switchUp: sixteen, lull: offs.velocity(.6) })
+$: sub({ 'drop finale second': subTone(bassOver("[~ 0@3]*4", harmony)).velocity(.6), switchUp: subTone(bassOver("[~ 0@3]*4", harmony)).velocity(.5) })
+$: bass({ intro: acid(bassOver(bassline, harmony, 1), 160).velocity(.6), build: accented(bassOver(bassline, harmony, 1), saw.range(150, 900).slow(4)), 'drop finale': accented(bassOver(bassline, harmony, 1), "<300 380 520 420 650 500 800 1000>"), second: accented(bassOver(bassline, harmony, 1), sine.range(250, 1100).slow(8)),
+  breakdown: accented(bassOver(bassline, harmony, 1), saw.range(900, 150).slow(6)).velocity(.6), rise: accented(bassOver(bassline, harmony, 1), saw.range(300, 1600).slow(2)), switchUp: accented(bassOver(bassline, harmony, 2), "<500 900 300 1200>"), lull: acid(bassOver(bassline, harmony, 1), 200).velocity(.6) })
+$: hook({ drop: accented(tuned(lead, 4), "<700 900 1200 1500>"), breakdown: accented(tuned(lead, 4), saw.range(400, 2000).slow(6)), rise: accented(tuned(lead, 4), 1800), build: accented(tuned(lead, 3), saw.range(200, 1500).slow(4)).velocity(.6),
+  second: accented(tuned(lead, 4), sine.range(600, 2400).slow(8)), switchUp: accented(tuned(lead, 3), "<600 1400>"), lull: accented(tuned(lead, 4), 500), finale: stack(accented(tuned(lead, 4), "<900 1500 2200 1200>"), flowing(accented(tuned(lead, 5), 900).late(.125).velocity(.4))), intro: acid(tuned(lead, 3), 250).velocity(.5) })
+$: pads({ 'drop second finale': sawStab(stabs, 900).velocity(.7), 'breakdown lull': warmPad(voiced(harmony, triad, 55), 700).gain(.22), 'intro build': warmPad(voiced(harmony, fifths, 46), 500).gain(.18) })
+$: transitions()

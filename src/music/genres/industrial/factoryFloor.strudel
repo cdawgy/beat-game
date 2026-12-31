@@ -1,0 +1,39 @@
+const harmony = chosen('harmony', ["<0 0 0 0 0 0 1 1>", "<0 0 1 0>", "<0 0 0 0 5 5 1 1>"])
+const beat = drummer({ ...kitOf('kickHard', 'snarePop', .8), A: { s: 'anvil', n: 1, gain: .34 }, V: { s: 'brakeDrum', n: 0, gain: .34 }, v: { s: 'brakeDrum', n: 1, gain: .26 } })
+
+const press = stack(beat('K... ..K. K... ....', 'K... ..K. K... ..k.'), beat('.... S... .... S...'))
+const grinding = stack(beat('K..k ..K. K... .k..', 'K... ..K. K.k. ..kk'), beat('.... S... .... S..s', '.... S..s .... S.s.'))
+const fills = [stack(beat('K... ..K. K... ....'), beat('.... S... .... SSSS')), beat('K... V.V. K.T. TTTT'), stack(beat('K... K... K... K...'), beat('.... S... S.S. SSSS')), beat('K..K ..K. aaaa V.VV')]
+const fiveLoop = slowcatPrime(...['A..v ...A ..v. ..A.', '..v. ..A. ...v ..A.', '.A.. .v.. .A.. .v..', 'v..A ..v. .A.. v...'].map((bar) => beat(bar)))
+const sevenLoop = slowcatPrime(...['V... ...V .... ..V.', '...V .... ..V. ....', '.... .V.. .... .V.V'].map((bar) => beat(bar)))
+const steam = beat('..o. ..o. ..o. ..o.', '..o. ..o. ..o. .oo.')
+const chain = beat('mhOm mhOm mhOm mhhO')
+
+const machine = chosen('bass', [
+  "0 0 ~ 0 ~ 0 ~ 0 0 ~ ~ 0 1 ~ 0 ~",
+  "<[0 ~ 0 0 ~ ~ 0 ~ 1 ~ 0 ~ ~ 0 ~ ~] [0 ~ 0 0 ~ ~ 0 ~ 3 ~ 1 ~ ~ 0 ~ ~]>",
+  "0@3 0@3 0@2 0@3 1@3 0@2",
+])
+const heavier = chosen('bass', [
+  "0 0 0 ~ 0 0 0 ~ 0 0 0 ~ 1 1 3 ~",
+  "0 ~ ~ 0 ~ ~ 0 ~ ~ 0 ~ ~ 1 ~ 3 1",
+  "<[0 0 ~ 7 0 ~ 8 ~ 0 0 ~ 7 0 ~ 3 1] [0 0 ~ 7 0 ~ 8 ~ 4 ~ 3 ~ 1 ~ 0 ~]>",
+])
+const grind = (line) => line.s('sawtooth').fmi(1.3).fmh(.5).attack(.002).decay(.14).sustain(.5).release(.03).lpf(650).lpenv(2).lpdecay(.1).lpq(4).ftype('24db').distort(2.4).gain(.5)
+const motto = chosen('hook', [
+  "<[0 ~ ~ 0 ~ ~ 1 ~ ~ ~ 0 ~ ~ ~ ~ ~] [0 ~ ~ 0 ~ ~ 3 ~ 1 ~ ~ ~ ~ ~ ~ ~]>",
+  "<[4 ~ ~ ~ 3 ~ 1 ~ 0 ~ ~ ~ ~ ~ ~ ~] [5 ~ ~ ~ 4 ~ 3 ~ 4 ~ ~ ~ 1 ~ ~ ~]>",
+  "<[0 0 ~ 4 ~ ~ 3 ~ 0 0 ~ 1 ~ ~ ~ ~]>",
+])
+const clank = memorised(harmony, [0, 7], 3).struct("<[x ~ ~ ~ ~ ~ x ~ ~ ~ ~ ~ ~ ~ ~ ~] [~ ~ ~ x ~ ~ ~ ~ ~ x ~ ~ ~ ~ ~ ~]>")
+const distant = sung('choir', "<0 1 0 3>", 3).attack(.5).release(.8).lpf(1600).gain(.35)
+
+$: drums({ intro: beat('K... .... K... ....'), build: stack(beat('K... ..K. K... ....'), roll('fieldSnare', .4)), 'drop finale': withFills(byFury(press, grinding), fills), second: withFills(grinding, fills), breakdown: beat('F... .... .... ....'), rise: shortRoll('fieldSnare', .5), switchUp: withFills(stack(beat('K..K ..K. .K.. K...'), beat('.... S... .... S...')), fills), lull: beat('F... .... .... ..F.') })
+$: tops({ 'intro build': fiveLoop, 'drop finale': stack(fiveLoop, byMotion(steam, chain)), second: stack(fiveLoop, sevenLoop, byMotion(steam, chain)), breakdown: sevenLoop.velocity(.7), switchUp: stack(sevenLoop, chain), lull: fiveLoop.velocity(.5) })
+$: sub({ 'drop finale second switchUp': subTone(bassOver("0@5 ~ 0@5 ~ 0@3 ~", harmony)).gain(.55), 'breakdown lull': subTone(bassOver("0@16", harmony)).gain(.45) })
+$: bass({ 'intro build lull': grind(bassOver(machine, harmony, 1)).lpf(saw.range(160, 700).slow(4)).velocity(.8), 'drop finale': grind(bassOver(machine, harmony, 1)), second: stack(grind(bassOver(heavier, harmony, 1)), roundBass(bassOver(heavier, harmony, 2), 500).velocity(.3)), switchUp: foghorn(bassOver(heavier, harmony, 1), "<-7 5 -12 3>").velocity(.8) })
+$: hook({ build: struck('cellosShort', motto, 2).gain(.8), drop: stack(chopped('cellosShort', motto, 2), struck('piano', motto, 2).gain(.8), flowing(struck('tubularBells', motto, 3).gain(.35))), breakdown: stack(struck('tubularBells', motto, 3).gain(.45), sung('cellosLong', motto, 2).gain(.6)), rise: struck('piano', "0*8", 2).gain(.7),
+  second: stack(chopped('violinsShort', motto, 3), chopped('organ', motto, 3).gain(.6), struck('piano', motto, 2).gain(.7), flowing(struck('harpsichord', motto, 3).gain(.45))), switchUp: chopped('organ', motto, 3).gain(.75), lull: struck('piano', motto, 2).gain(.6), finale: stack(chopped('cellosShort', motto, 2), chopped('violinsShort', motto, 3).gain(.8), struck('piano', motto, 3).gain(.5), flowing(struck('tubularBells', motto, 3).gain(.35))) })
+$: pads({ 'intro build breakdown lull': distant, 'drop finale': sawStab(clank, 700).distort(1.4).velocity(.6), second: stack(sawStab(clank, 900).distort(1.4).velocity(.6), distant), switchUp: distant })
+$: effects({ intro: s('cymbalScrape').slow(4).speed(.4).gain(.3), 'drop second': oneAndDone(s('gong').speed(.7).gain(.35), 8) })
+$: transitions()

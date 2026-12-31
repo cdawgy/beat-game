@@ -1,0 +1,42 @@
+const harmony = chosen('harmony', ["<0 0 0 6>", "<0 0 5 5 6 6 4 4>", "<0 1 0 6>"])
+const beat = drummer(kitOf('kickHard', 'clapWide', .95))
+
+const hammer = stack(beat('K... K... K... K...'), beat('.... S... .... S...'), beat('.... x..x .... x.x.', '.... x... .x.. x.xx').velocity(.5))
+const furnace = stack(beat('K... K... K... K...', 'K... K... K... K.kk'), beat('.... S... .... S..s', '.... S..s .... S.ss'), beat('..l. l.l. ..l. l.l.').velocity(.65))
+const anvils = beat('.... ..a. .... ..a.', '...a .... ..a. .a..').velocity(.8)
+const tomRun = beat('..t. ...t ..T. ..TT', '.t.. t..t .T.. TTTT').velocity(.8)
+const fills = [stack(beat('K... K... K... K...'), beat('.... S... tttt TTTT')), beat('K... K... S.SS SSSS'), beat('K.K. K.K. tTtT TTTT'), stack(beat('K... K... K... ....'), beat('.... S... aaaa SSSS'))]
+const steam = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOh hOOO')
+const sparks = beat('HhOh HhOh HhOh HhOh', 'HhOh HhOO HhOh HOOO')
+
+const piston = chosen('bass', [
+  "<[~ 0 7 7 ~ 0 7 7 ~ 0 7 7 ~ 0 7 7] [~ 0 7 7 ~ 0 7 7 ~ 1 8 8 ~ 0 6 7]>",
+  "<[~ 0 0 7 ~ 0 0 7 ~ 0 0 7 ~ 4 4 11] [~ 0 0 7 ~ 0 0 7 ~ 6 6 13 ~ 4 4 11]>",
+  "<[0 7 0 7 0 7 0 7 1 8 1 8 0 7 6 13]>",
+])
+const bellows = chosen('bass', [
+  "<[0 ~ 7 7 0 ~ 7 7 0 ~ 7 7 0 ~ 7 7] [0 ~ 7 7 0 ~ 7 7 1 ~ 8 8 2 ~ 9 9]>",
+  "<[~ ~ 0 7 ~ ~ 0 7 ~ ~ 0 7 ~ 4 0 7] [~ ~ 0 7 ~ ~ 0 7 ~ ~ 0 7 ~ 1 6 7]>",
+  "<[0 0 0 7 0 0 0 7 0 0 7 0 7 0 7 6] [0 0 0 7 0 0 0 7 4 4 11 4 6 13 6 13]>",
+])
+
+const forge = chosen('hook', [
+  "<[0 ~ 0 ~ 7 ~ 6 ~] [4 ~ 4 ~ 6 ~ 4 ~] [0 ~ 0 ~ 7 ~ 9 ~] [8 ~ 7 ~ 6 ~ 4 ~]>",
+  "<[7 7 ~ 7 ~ 9 ~ 7] [6 6 ~ 6 ~ 4 ~ ~] [7 7 ~ 7 ~ 11 ~ 9] [8 8 ~ 8 ~ 6 ~ ~] [7 7 ~ 7 ~ 9 ~ 7] [6 6 ~ 6 ~ 9 ~ ~] [11 ~ 9 ~ 8 ~ 6 ~] [7 ~ ~ ~ ~ ~ ~ ~]>",
+  "<[4@6 6@2] [7@6 ~@2] [9@6 8@2] [7@6 ~@2]>",
+])
+const clang = chosen('hook', ["<~ [~ ~ ~ ~ 14 ~ 14 ~] ~ [~ ~ ~ ~ 13 14 11 ~]>", "<~ [~ ~ 7 ~ 7 ~ 8 ~] ~ [~ ~ ~ ~ 11 9 8 7]>", "<~ [~ ~ ~ ~ 7 11 14 18] ~ [~ ~ ~ ~ 15 ~ 14 ~]>"])
+const stabs = memorised(harmony, ravePower, 4).struct("<[~ ~ x ~ ~ ~ x ~ ~ ~ x ~ ~ x ~ ~] [~ ~ x ~ ~ x ~ ~ ~ ~ x ~ x ~ x ~]>")
+const metal = stack(superLead(tuned(forge, 4), 4600).velocity(.65), chopped('violinsShort', forge, 4).gain(.7))
+
+$: drums({ drop: stack(withFills(byFury(hammer, furnace), fills), anvils), breakdown: anvils, rise: shortRoll('snarePop', .55), second: stack(withFills(furnace, fills), tomRun), switchUp: stack(withFills(beat('K... K... K... K...'), fills), tomRun, anvils), finale: stack(withFills(furnace, fills), anvils),
+  frenzy: stack(withFills(furnace, fills), tomRun), rampage: stack(withFills(furnace, fills), anvils, tomRun), gasp: roll('tomLow', .6), flourish: beat('a.a. a... a.a. a...', 't.t. t.t. TtTt TTTT', 'S... S..S ..S. ....', 'aaaa SSSS tttt TTTT'), breath: beat('.... .... tttt TTTT') })
+$: tops({ 'drop finale': byMotion(steam, sparks), second: stack(byMotion(steam, sparks), beat('..d. ..d. ..d. ..d.').velocity(.45)), switchUp: beat('hhHh hhHh hhHh HHHH'), 'frenzy rampage': stack(sparks, everyOtherPhrase(beat('..c. .... ..c. ....').velocity(.45))) })
+$: sub({ 'drop second finale switchUp frenzy rampage': subTone(bassOver("0@3 ~ 0@3 ~ 0@3 ~ 0@3 ~", harmony)).velocity(.7), 'breakdown afterglow': subTone(bassOver("0@14 ~ ~", harmony)).gain(.5) })
+$: bass({ drop: stack(offbeatBass(bassOver(piston, harmony, 1)), acid(bassOver(piston, harmony, 1), "<500 900 650 1100>").velocity(.6)), second: stack(offbeatBass(bassOver(bellows, harmony, 1)), roundBass(bassOver(bellows, harmony, 1), 520).velocity(.7)), switchUp: acid(bassOver(bellows, harmony, 1), "<700 1200 900 1500>"), finale: warpedBass(bassOver(piston, harmony, 1), "<5 -7>"),
+  'frenzy rampage': stack(offbeatBass(bassOver(bellows, harmony, 1)), warpedBass(bassOver(bellows, harmony, 1), 12).velocity(.5)), breakdown: roundBass(bassOver("0@16", harmony, 1), 300).velocity(.5), gasp: acid(bassOver("0*8", harmony, 1), 300) })
+$: hook({ drop: stack(metal, flowing(struck('glockenspiel', clang, 4).gain(.45))), breakdown: stack(sung('choir', forge, 4).slow(2), struck('piano', clang, 3)), second: stack(struck('piano', forge, 4), sung('violinsLong', forge, 4).gain(.6), flowing(superLead(tuned(clang, 4), 5000).velocity(.5))), switchUp: struck('piano', forge, 3), finale: stack(metal, struck('piano', forge, 4).gain(.7)),
+  'frenzy rampage': stack(metal, struck('piano', forge, 3).gain(.7), flowing(struck('harpsichord', clang, 4).gain(.55))), gasp: chopped('violinsShort', "0*8", 4), flourish: victory('piano', 'glockenspiel'), afterglow: stack(sung('choir', forge, 4).slow(4).gain(.7), playedOn('harp', arpeggio("0 2 1 3 2 4 3 1", "<0 5 6 0>", seventh, 4)).gain(.6)) })
+$: pads({ 'drop second finale frenzy rampage': sawStab(stabs, 1800), switchUp: stack(sawStab(stabs, 900), bowedPad('violinsTremolo', voiced(harmony, fifths, 57)).gain(.5)), breakdown: bowedPad('violinsTremolo', voiced(harmony, triad, 60)), afterglow: bowedPad('violinsLong', voiced("<0 5 6 0>", triad, 55)).gain(.6) })
+$: during('walk', walkUp({ kick: 'kickHard', snare: 'snarePop', hint: chopped('violinsShort', "<[0 ~ 0 ~ 7 ~ 6 ~] ~ [0 ~ 0 ~ 7 ~ 9 ~] ~>", 4) }))
+$: transitions()

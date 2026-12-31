@@ -1,0 +1,33 @@
+const harmony = chosen('harmony', ["<0 0 5 5>", "<0 0 3 3 0 0 6 4>", "<5 5 0 0 3 3 0 0>"])
+const beat = drummer(kitOf('kickDeep', 'rimClick', .45))
+const echoed = (part, gap = .3125, level = .5) => stack(part, part.late(gap).velocity(level), part.late(gap * 2).velocity(level * .45))
+
+const pulse = beat('K... ..S. ...k ..S.', 'K... ..S. .k.. S...', '..k. K.S. .... ..S.')
+const dust = beat('.g.. .... ..w. ...g', '.... w..g .... .g..', '..g. .... .w.. ....', '.... .g.. g... ..w.', 'w... ...g .... ....')
+const splinter = (part) => part.ply("<1 1 1 [1 2] 1 [1 1 3 1] 1 [2 1 1 1 1 1 4 1]>")
+const fills = [beat('K... ..S. .S.S .SSS'), beat('K..k ..w. ww.w S.ww'), beat('K... S..S ..S. .S.S'), beat('K... .... ...S gggS')]
+const specks = beat('h..h ..h. .h.. h.h.', '..h. h... h..h ..h.', '.h.. ..hh .... h..h')
+const sand = beat('e.he j.eh .ej. he.j', '.jeh e.j. he.e .jeh')
+
+const bassline = chosen('bass', [
+  "<[0@6 ~@4 0 ~ ~ 4@2 ~] [~ ~ 0@6 ~@2 2@6] [0@6 ~@4 0 ~ ~ 6@2 ~] [~ ~ 4@6 ~@2 3@6]>",
+  "<[0@3 ~@7 0@2 ~@4] [0@3 ~@5 7@2 ~@2 4@4]>",
+  "<[~@2 0@5 ~@3 0 ~ 4@4] [~@2 0@5 ~@3 6 ~ 7@4]>",
+])
+const tune = chosen('hook', [
+  "<[9 ~ ~ 7 ~ ~ 4 ~] [~ ~ 6 ~ ~ ~ ~ ~] [9 ~ ~ 7 ~ ~ 11 ~] [~ ~ 8 ~ ~ 6 ~ ~] [9 ~ ~ 7 ~ ~ 4 ~] [~ ~ 2 ~ ~ ~ ~ ~] [4 ~ ~ 7 ~ ~ 9 ~] [~ ~ 8 ~ ~ ~ 7 ~]>",
+  "<[0 ~ 4 ~ ~ 7 ~ ~] [~ 9 ~ ~ 7 ~ ~ ~] [0 ~ 4 ~ ~ 8 ~ ~] [~ 11 ~ ~ 9 ~ ~ ~]>",
+  "<[4 7 ~ ~ ~ ~ 2 ~] [~ ~ ~ 4 ~ ~ ~ ~] [6 9 ~ ~ ~ ~ 4 ~] [~ ~ ~ 2 ~ ~ 0 ~]>",
+])
+const reply = chosen('hook', ["<~ [~ ~ ~ ~ 14 ~ 11 ~]>", "<~ [~ ~ ~ 11 ~ ~ 9 7] ~ ~>", "<~ [~ ~ ~ ~ 2 4 ~ 7]>"])
+const bells = (line, octave = 5) => struck('glockenspiel', line, octave).gain(.45)
+const chords = voiced(harmony, ninth, 60).struct("<[x ~ ~ ~ ~ ~ ~ ~ ~ ~ x ~ ~ ~ ~ ~] [~ ~ ~ ~ x ~ ~ ~ ~ ~ ~ ~ ~ x ~ ~] ~>")
+const air = voiced(harmony, seventh, 55)
+
+$: drums({ intro: dust, build: stack(pulse.velocity(.6), dust), 'drop finale': withFills(stack(byFury(pulse, splinter(pulse)), dust), fills), second: withFills(stack(splinter(pulse), dust.fast("<1 1 2 1 1 1 2>")), fills), switchUp: withFills(stack(beat('K... .... S... ....', '.... ..k. ...S ....'), splinter(dust)), fills), 'breakdown lull': dust.velocity(.7), rise: shortRoll('rimClick') })
+$: tops({ 'intro breakdown lull': specks.velocity(.8), 'build drop finale': stack(byMotion(specks, sand), s("hatTight(5,16,2)").gain(.16).iter("<4 2 4 8 4>")), second: stack(byMotion(specks, sand), s("hatTight(3,16)").gain(.3).iter("<4 4 8 3>")), switchUp: sand })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.8), 'second switchUp': subTone(bassOver(chosen('bass', [bassline, "<[0@4 ~@2 4@4 ~@2 7@4] [0@10 ~@6]>"], 1), harmony)).gain(.8), breakdown: subTone(bassOver("0@12 ~ ~ ~ ~", harmony)).gain(.45) })
+$: bass({ 'drop finale': bassOver(bassline, harmony, 1).s('sawtooth').attack(.01).decay(.25).sustain(.6).release(.08).lpf(420).gain(.6), second: organBass(bassOver(bassline, harmony, 1)).velocity(.6), switchUp: roundBass(bassOver("0 ~ ~ 0 ~ ~ 7 ~ ~ ~ 4 ~ ~ ~ ~ ~", harmony, 1), 350).velocity(.7) })
+$: hook({ intro: echoed(bells(tune)), build: stack(bells(tune), struck('vibraphone', reply, 4).velocity(.7)), drop: stack(echoed(struck('vibraphone', tune, 4)), flowing(bells(reply))), second: stack(struck('vibraphone', tune, 4), bells(tune, 4).late(.375).velocity(.8), flowing(struck('marimba', reply, 5).gain(.7))), 'breakdown lull': echoed(sung('flute', tune, 4).gain(.5), .25, .55), switchUp: echoed(bells(tune, 4).ply("<1 2 1 [1 3]>"), .0625, .6), finale: stack(struck('vibraphone', tune, 4), bells(tune).late(1).velocity(.8), flowing(bells(reply))) })
+$: pads({ 'intro breakdown lull': bowedPad('choir', air).gain(.4), 'build drop finale': sampled('fmKeys', chords, 1).gain(.7), second: stack(sampled('fmKeys', chords, 1).gain(.6), warmPad(air, 600).velocity(.5)), switchUp: warmPad(air, 900) })
+$: transitions()

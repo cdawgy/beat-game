@@ -1,0 +1,40 @@
+const harmony = chosen('harmony', ["<0 0 3 3>", "<0 6 0 3 0 6 5 4>", "<0 0 6 3>"])
+const beat = drummer(kitOf('kickGarage', 'snareSteel', .75))
+
+const broken = stack(beat('K..k .... ..K. ....', 'K... ..k. ..K. .k..'), beat('.... S... .... S...', '.... S..g .... S.g.'))
+const jagged = stack(beat('K..k ..k. K.K. ....', 'K.k. .... k.K. .kk.'), beat('.... S..g .g.. S..g', '.... S.gg ..g. S.SS'))
+const fills = [beat('K..k S... KK.. S.SS'), beat('K... S.S. ..K. SSSS'), stack(beat('K..k ..K. .... ....'), beat('.... S... rrrr RRRR')), beat('K... .... S.S. ..K.')]
+const crackle = beat('hh.h h.hh .hhh h.ho', 'h.hh .hhh h.h. hhhO')
+const spray = beat('hHhh hHhO hHhh hhHh', 'hhHh hOhh hHhh HhOO')
+
+const bassline = chosen('bass', [
+  "<[0@3 0 ~ ~ 7 ~ ~ ~ 0@2 ~ 3 4 ~] [0@3 0 ~ ~ 9 ~ ~ ~ 0@2 ~ 7 6 ~]>",
+  "<[0 ~ 0 ~ ~ ~ 4@2 ~ ~ 0 0 0 ~ ~ 2] [0 ~ 0 ~ ~ ~ 5@2 ~ ~ 7 7 7 ~ ~ 4]>",
+  "<[0@2 7@2 ~@2 0 0 ~@2 3@2 4@2 ~@2] [0@2 9@2 ~@2 0 0 ~@2 7@4 ~@2]>",
+])
+const stutter = chosen('bass', [
+  "<[0 0 0 ~ 7 ~ 0 0 ~ 3 ~ ~ 4 4 ~ ~] [0 0 0 ~ 9 ~ 0 0 ~ 7 ~ ~ 6 4 ~ ~]>",
+  "<[0 ~ ~ 0 0 ~ 7 ~ 0 0 ~ ~ 3 ~ 6 ~] [0 ~ ~ 0 0 ~ 4 ~ 0 0 ~ ~ 2 ~ 4 ~]>",
+  "<[~ 0 7 ~ 0 ~ ~ 0 0 0 ~ 9 ~ 7 ~ 4] [~ 0 7 ~ 0 ~ ~ 4 4 4 ~ 3 ~ 2 ~ ~]>",
+])
+
+const signal = chosen('hook', [
+  "<[7 ~ ~ 4 ~ ~ 5 ~] [~ 7 ~ ~ 9 ~ 7 ~] [7 ~ ~ 4 ~ ~ 2 ~] [~ 3 ~ 4 ~ ~ ~ ~]>",
+  "<[0 2 4 ~ ~ ~ 7 ~] [~ ~ 5 ~ 4 ~ 2 ~] [0 2 4 ~ ~ ~ 9 ~] [~ ~ 8 ~ 7 ~ ~ ~]>",
+  "<[4@3 5@3 4@2] [~@2 2@2 0@4] [4@3 7@3 5@2] [~@2 4@2 3@4]>",
+])
+const blips = arpeggio("<[0 ~ 3 ~ 1 ~ 2 3] [~ 2 0 ~ 3 1 ~ ~]>", harmony, seventh, 4)
+const chops = chopped('choir', signal, 4).vowel("<a e o i>").penv("<5 -4 3 -2>").pdecay(.07)
+const stabs = voiced(harmony, seventh, 55).struct("<[~ ~ ~ x ~ ~ ~ ~ ~ ~ x ~ ~ ~ ~ ~] [~ ~ ~ x ~ ~ x ~ ~ ~ ~ ~ ~ x ~ ~]>")
+
+$: drums({ intro: beat('K... .... ..K. ....'), build: stack(beat('K... .... ..K. ....'), roll('rimClick', .5)), drop: withFills(byFury(broken, jagged), fills), breakdown: beat('.... r... .... r.r.'), rise: shortRoll('snareSteel', .4),
+  second: withFills(jagged, fills), switchUp: withFills(beat('K... .... K... S...', 'K..k .... K... S.SS'), fills), lull: beat('.... r... .... r...'), finale: withFills(jagged, fills) })
+$: tops({ 'intro build': crackle, 'drop finale': byMotion(crackle, spray), second: byMotion(spray, stack(spray, beat('.... ..w. .... .w.w').velocity(.6))), switchUp: beat('e.ee .e.e e.ee eEeE'), 'breakdown lull': beat('..h. .... ..h. ..hh') })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subDropped(bassOver(stutter, harmony)), 'breakdown lull': subTone(bassOver("0@12 ~ ~ ~ ~", harmony)).gain(.5) })
+$: bass({ 'intro build': reese(bassOver("0@16", harmony, 1), 260).velocity(.5), drop: growl(bassOver(bassline, harmony, 1), "<a o e u>", "<8 4 12 6>", 2000).velocity(.75), second: wobble(bassOver(stutter, harmony, 1), "<8 16 6 12>", 1900),
+  switchUp: neuroBass(bassOver(stutter, harmony, 1), "<12 8 16 4>", 800), finale: stack(growl(bassOver(stutter, harmony, 1), "<o e>", 8, 1700).velocity(.7), warpedBass(bassOver(bassline, harmony, 1), 7).velocity(.5)) })
+$: hook({ 'intro build lull': chops.lpf(1800), drop: stack(chops, playedOn('vibraphone', blips).gain(.5), flowing(struck('marimba', signal, 4).gain(.6))), breakdown: stack(playedOn('vibraphone', blips).gain(.7), sung('violinsLong', signal, 4).slow(2).gain(.6)), rise: chops.fast(2),
+  second: stack(struck('marimba', signal, 4), chops.late(.5).velocity(.6), flowing(playedOn('harp', blips).gain(.6))), switchUp: playedOn('harp', blips).gain(.9), finale: stack(chops, struck('marimba', signal, 4).gain(.7), flowing(playedOn('vibraphone', blips).gain(.5))) })
+$: pads({ 'drop finale': stack(sampled('fmKeys', stabs, .6).gain(.7), bowedPad('cellosLong', voiced(harmony, fifths, 40)).gain(.6)), second: stack(sawStab(stabs, 900), bowedPad('cellosTremolo', voiced(harmony, fifths, 40))), 'intro build switchUp': warmPad(voiced(harmony, fifths, 45), 600), 'breakdown lull': stack(bowedPad('violinsLong', voiced(harmony, ninth, 57)).gain(.5), bowedPad('cellosLong', voiced(harmony, fifths, 40))) })
+$: effects({ 'intro drop second finale lull breakdown': s('crackle').density(.05).gain(.25) })
+$: transitions()

@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 0 0 0 0 4 4>", "<0 0 0 0 5 5 4 4>", "<0 0 3 3 0 0 4 4>"])
+const beat = drummer(handKitOf('kickHard', 'snarePop', .85))
+
+const creeping = stack(beat('K... K... K... K...'), beat('.... s... .... s...', '.... s... .... s..g'), beat('n..N ..n. .N.. n...', '..n. N..n ..N. .n.n').velocity(.75))
+const swarming = stack(beat('K... K... K... K..k', 'K... K... K.k. K...'), beat('.... s..g .g.. s.g.', '..g. s..g .... s.gs'), beat('n..N ..n. .N.. n.n.', '.n.n N..n ..N. .n.N').velocity(.75))
+const lurking = stack(beat('K... .... K... ....', 'K... ..K. .... K...'), beat('w..w ..w. .w.. w...', '..w. w..w ..w. .w.w'))
+const fills = [stack(beat('K... K... K... K...'), beat('.... s... N.N. NnNN')), stack(beat('K... K... K... ....'), beat('.... s... wwww w.ww')), beat('K... K... V.v. VvVV'), stack(beat('K... K... K... K...'), beat('.... s... ..ss s.ss'))]
+const twigs = beat('w..w ..w. .w.. w.w.', '..w. w..w ..w. .w..').velocity(.6)
+const leaves = beat('..o. ..o. ..o. ..oh', '..o. .ho. ..o. ..o.')
+const rustling = beat('Hhoh Hhoh Hhoh Hhoh', 'Hhoh Hhoh HhoH HhoO').velocity(.75)
+
+const roots = chosen('bass', [
+  "<[~ 0 0 0]*4 [~ 0 0 0 ~ 0 0 0 ~ 0 0 0 ~ 1 0 -1]>",
+  "<[~ 0 0 0]*4 [[~ 0 0 0]*2 [~ 2 2 2] [~ 1 0 -1]]>",
+  "<[~ 0 0 7 ~ 0 0 0 ~ 0 0 7 ~ 0 0 0] [~ 0 0 7 ~ 0 0 0 ~ 4 2 1 ~ 0 -1 0]>",
+])
+const birdsong = chosen('hook', [
+  "<[0 ~ 1 ~ 2 ~ 4 ~] [5 ~ 4 ~ 2 ~ 1 ~] [0 ~ 1 ~ 2 ~ 4 ~] [6 ~ 7 ~ ~ ~ ~ ~] [7 ~ 6 ~ 4 ~ 5 ~] [4 ~ 2 ~ 1 ~ 2 ~] [0 ~ -1 ~ 0 ~ 2 ~] [1 ~ 0 ~ ~ ~ ~ ~]>",
+  "<[7 ~ ~ 6 7 ~ 9 ~] [8 ~ 7 ~ 5 ~ 4 ~] [7 ~ ~ 6 7 ~ 11 ~] [9 ~ ~ ~ 8 ~ ~ ~] [7 ~ ~ 6 7 ~ 9 ~] [8 ~ 7 ~ 5 ~ 6 ~] [7 ~ 5 ~ 4 ~ 2 ~] [4 ~ ~ ~ ~ ~ ~ ~]>",
+  "<[4 4 ~ 5 4 ~ 2 ~] [1 ~ 0 ~ ~ ~ 1 2] [4 4 ~ 5 4 ~ 7 ~] [6 ~ ~ ~ 4 ~ ~ ~] [9 9 ~ 8 7 ~ 5 ~] [4 ~ 5 ~ ~ ~ 6 7] [8 ~ 7 ~ 5 ~ 4 ~] [2 ~ 1 ~ 0 ~ ~ ~]>",
+])
+const vines = chosen('hook', ["{0 2 4 5 4 2 1}%16", "{0 1 2 4 7 6 4 2 1}%16", "{7 6 4 2 4 6 7 9 8 6 4}%16"])
+const creepers = playedOn('danTranh', rooted(vines, 3)).clip(.7)
+const thorns = playedOn('harpsichord', rooted(vines, 4)).clip(.5)
+const canopy = voiced(harmony, fifths, 54)
+
+$: drums({ intro: twigs, build: stack(beat('K... K... K... K...'), twigs, roll('logDrum', .45)), 'drop finale': stack(withFills(byFury(creeping, swarming), fills), everyOtherPhrase(twigs)), breakdown: twigs.velocity(.8), rise: stack(twigs, shortRoll('logDrum', .45)),
+  second: stack(withFills(swarming, fills), twigs, everyOtherPhrase(beat('V..v ..V. .v.. V.vv').velocity(.7))), switchUp: withFills(lurking, fills), lull: stack(beat('K... K... K... K...').velocity(.85), twigs) })
+$: tops({ 'intro breakdown rise': beat('e..e ..E. e... ..e.', '..e. E..e ..e. e...').velocity(.6), 'lull build switchUp': leaves, 'drop finale': byMotion(leaves, rustling), second: stack(byMotion(leaves, rustling), beat('..i. .... ..i. ...i').velocity(.8)) })
+$: sub({ 'drop second finale': shortSub(bassOver(roots, harmony), .1), switchUp: shortSub(bassOver("[~ 0 0 0]*4", harmony), .1).gain(.75), 'breakdown lull': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ drop: gallopSaw(bassOver(roots, harmony, 1), 260), second: gallopSaw(bassOver(roots, harmony, 1), sine.range(200, 700).slow(4)), finale: stack(gallopSaw(bassOver(roots, harmony, 1), 340), acid(bassOver("[~ ~ ~ 0]*4", harmony, 2), sine.range(300, 1500).slow(8)).velocity(.35)), switchUp: gallopSaw(bassOver("[~ 0 0 0]*4", harmony, 1), 200).velocity(.8), 'lull build': sweptOpen(gallopSaw(bassOver("[~ 0 0 0]*4", harmony, 1)), 100, 620).velocity(.75) })
+$: hook({ intro: creepers.lpf(1800).gain(.6), 'lull build': sweptOpen(stack(creepers.gain(.6), thorns.gain(.35)), 500, 7000), drop: stack(struck('vibraphone', birdsong, 4).gain(.8), chopped('flute', birdsong, 5).gain(.5), creepers.gain(.4), flowing(thorns.gain(.3))), breakdown: stack(sung('flute', birdsong, 4).gain(.7), creepers.gain(.4)), rise: creepers.gain(.55),
+  second: stack(struck('vibraphone', birdsong, 4).gain(.75), struck('psaltery', birdsong, 5).gain(.45), creepers.gain(.4), thorns.gain(.3), everyOtherPhrase(chopped('flute', birdsong, 5).gain(.5)), flowing(struck('handChimes', birdsong, 4).gain(.4))), switchUp: stack(creepers.gain(.55), thorns.gain(.35)),
+  finale: stack(struck('vibraphone', birdsong, 4).gain(.8), chopped('flute', birdsong, 5).gain(.5), struck('psaltery', birdsong, 5).gain(.4), creepers.gain(.4)) })
+$: pads({ 'intro breakdown rise lull': bowedPad('cellosTremolo', voiced(harmony, fifths, 42)).gain(.5), build: bowedPad('violinsTremolo', voiced(harmony, fifths, 66)).gain(.45), 'drop finale': bowedPad('choir', canopy).vowel("<o u>/2").gain(.4), second: stack(bowedPad('choir', canopy).vowel("<o u>/2").gain(.4), bowedPad('cellosTremolo', voiced(harmony, fifths, 42)).gain(.35)), switchUp: bowedPad('choir', canopy).gain(.45) })
+$: transitions()

@@ -1,0 +1,78 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - DESIGN.md
+      - README.md
+      - workshop/**
+  workflow_dispatch:
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+  TF_IN_AUTOMATION: 'true'
+  TF_VAR_account_id: ${{ secrets.AWS_ACCOUNT_ID }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.15.0
+          cache: npm
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.16.1
+          terraform_wrapper: false
+      - name: Install packages
+        run: npm ci
+      - name: Check types and build the game
+        run: npm run build
+      - name: Terraform format
+        run: terraform fmt -check -recursive iac
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::${{ secrets.AWS_ACCOUNT_ID }}:role/beatwalker-deploy
+          aws-region: eu-west-1
+          mask-aws-account-id: true
+      - name: Update AWS
+        working-directory: iac/site
+        env:
+          STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+        run: |
+          terraform init -input=false -backend-config="bucket=$STATE_BUCKET"
+          terraform plan -input=false -out=site.tfplan
+          terraform apply -input=false site.tfplan
+          {
+            echo "BUCKET=$(terraform output -raw bucket)"
+            echo "DISTRIBUTION_ID=$(terraform output -raw distribution_id)"
+            echo "URL=$(terraform output -raw url)"
+          } >> "$GITHUB_ENV"
+      - name: Upload the code
+        run: aws s3 cp dist/assets "s3://$BUCKET/assets" --recursive --cache-control "public,max-age=31536000,immutable"
+      - name: Upload the recordings
+        run: aws s3 cp dist/samples "s3://$BUCKET/samples" --recursive --exclude strudel.json --cache-control "public,max-age=86400"
+      - name: Upload the list of recordings, the page and its icons
+        run: |
+          aws s3 cp dist/samples/strudel.json "s3://$BUCKET/samples/strudel.json" --cache-control no-cache
+          aws s3 cp dist "s3://$BUCKET" --recursive --exclude "assets/*" --exclude "samples/*" --cache-control no-cache
+          echo "$GITHUB_SHA" | aws s3 cp - "s3://$BUCKET/commit.txt" --content-type text/plain --cache-control no-cache
+      - name: Clear the CloudFront cache
+        run: |
+          invalidation=$(aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths '/*' --query Invalidation.Id --output text)
+          aws cloudfront wait invalidation-completed --distribution-id "$DISTRIBUTION_ID" --id "$invalidation"
+      - name: The live game is the one just built
+        run: |
+          curl -fsS "$URL/" | cmp - dist/index.html
+          curl -fsS "$URL/samples/strudel.json" | cmp - dist/samples/strudel.json
+          curl -fsS "$URL/commit.txt" | grep -x "$GITHUB_SHA"

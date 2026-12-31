@@ -1,0 +1,38 @@
+const harmony = chosen('harmony', ["<0 0 0 0 5 5 6 6>", "<0 0 6 0>", "<0 0 1 1 0 0 6 6>"])
+const beat = drummer({ ...kitOf('kickDeep', 'fieldSnare', .5), A: { s: 'anvil', n: 0, gain: .38 }, V: { s: 'brakeDrum', n: 1, gain: .36 } })
+
+const tread = stack(beat('K... .... K... ....'), beat('z... .... z... ..z.'), beat('.... S... .... S...', '.... S... .... S.ss'), beat('.... A... .... A...'))
+const forced = stack(beat('K... ..k. K... ..k.'), beat('z... ..z. z... z.z.'), beat('..ss S..s ..ss S.ss', '.... S.ss .s.s Ssss'), beat('.... A... ..V. A...'))
+const fills = [stack(beat('K... .... K... ....'), beat('.... S... S.ss SSSS')), beat('z... z... z.z. zzzz'), stack(beat('K... K... K... K...'), beat('s.ss S.ss s.ss SSSS')), beat('z..z ..z. F.F. FFFF')]
+const boots = beat('h... h.h. h... h.h.')
+const hurried = beat('h.hh h.hh h.hh hhhh')
+
+const trudge = chosen('bass', [
+  "0@3 ~ 0 ~ ~ ~ 0@3 ~ 1 ~ 0 ~",
+  "0 ~ ~ ~ 0 ~ 0 0 0 ~ ~ ~ 4@2 3@2",
+  "<[0@6 ~@2 0@4 6@4] [0@6 ~@2 1@4 0@4]>",
+])
+const charge = chosen('bass', [
+  "0 ~ 0 0 0 ~ 0 0 0 ~ 0 0 4 ~ 3 ~",
+  "0 0 ~ 0 0 ~ 0 0 ~ 0 0 ~ 6 6 4 4",
+  "<[0 ~ 7 0 ~ 7 0 ~ 7 0 ~ 7 6 4 3 1] [0 ~ 7 0 ~ 7 0 ~ 8 0 ~ 8 7 5 3 1]>",
+])
+const iron = (line) => line.s('supersaw').unison(2).detune(.12).attack(.004).decay(.2).sustain(.8).release(.05).lpf(480).lpq(3).ftype('24db').distort(2.2).gain(.55)
+const anthem = chosen('hook', [
+  "<[0@4 0@2 2@2 3@4 2@4] [4@6 3@2 2@4 0@4] [0@4 0@2 2@2 3@4 4@4] [5@4 4@4 4@8]>",
+  "<[4@3 4 4@4 5@4 4@4] [2@8 0@4 ~@4] [4@3 4 4@4 7@4 6@4] [4@12 ~@4]>",
+  "<[7 ~ 7 ~ 6 ~ ~ 4 ~ ~ ~ ~ 3 ~ 4 ~] [5 ~ 4 ~ 2 ~ ~ 0 ~ ~ ~ ~ ~ ~ ~ ~]>",
+])
+const tattoo = "[0 ~ ~ 0 0 ~ ~ ~ 0 ~ ~ 0 0 ~ 0 ~]"
+const march = voiced(harmony, fifths, 45).struct("x ~ ~ ~ x ~ ~ ~")
+const farChoir = sung('choir', "<[0,4] [2,5] [0,4] [1,4]>", 3).attack(.6).release(1).lpf(1500).gain(.32)
+
+$: drums({ intro: beat('z... .... z... ....', 'z... .... z... ..z.'), build: stack(beat('z... .... z... ....'), beat('.... s... ..ss s.ss'), roll('fieldSnare', .35)), 'drop finale': withFills(byFury(tread, forced), fills), second: withFills(forced, fills), breakdown: beat('F... .... F..F ....'), rise: shortRoll('fieldSnare', .6), switchUp: withFills(stack(beat('K... K... K... K...'), beat('..s. S.ss ..s. S.ss'), beat('A... .... A... ....')), fills), lull: beat('z... .... .... ....') })
+$: tops({ 'intro build': boots.velocity(.7), 'drop finale': byMotion(boots, hurried), second: stack(byMotion(boots, hurried), beat('..V. .... .... ..V.', '.... ..V. .... ....')), switchUp: hurried, 'breakdown lull': beat('.... .... a... ....') })
+$: sub({ 'drop finale second': subBoom(bassOver("0@8 0@8", harmony)).gain(.6), 'switchUp breakdown lull': subTone(bassOver("0@16", harmony)).gain(.45) })
+$: bass({ 'intro build lull': iron(bassOver(trudge, harmony, 1)).lpf(saw.range(150, 480).slow(4)).velocity(.8), 'drop finale': iron(bassOver(trudge, harmony, 1)), second: stack(iron(bassOver(charge, harmony, 1)), pluckedCello(bassOver(charge, harmony, 1)).velocity(.5)), switchUp: iron(bassOver(charge, harmony, 1)).lpf(900) })
+$: hook({ intro: struck('timpani', tattoo, 2).gain(.6), build: struck('timpani', tattoo, 2).velocity(saw.range(.3, 1).slow(4)), drop: stack(sung('cellosLong', anthem, 3), struck('piano', anthem, 2).gain(.85), flowing(sung('violinsLong', anthem, 4).gain(.4))), breakdown: stack(sung('choir', anthem, 3).gain(.55), sung('cellosLong', anthem, 2).gain(.6)), rise: struck('timpani', "0*8", 2).gain(.8),
+  second: stack(sung('organ', anthem, 3).gain(.65), struck('piano', anthem, 3).gain(.75), sung('cellosLong', anthem, 2).gain(.6), flowing(struck('tubularBells', anthem, 3).gain(.3))), switchUp: chopped('cellosShort', "0 0 ~ 0 1 ~ 0 ~ 0 0 ~ 0 3 ~ 1 ~", 2), lull: struck('piano', anthem, 2).gain(.6), finale: stack(sung('organ', anthem, 3).gain(.6), struck('piano', anthem, 3).gain(.7), sung('violinsLong', anthem, 4).gain(.5), flowing(struck('tubularBells', anthem, 3).gain(.3))) })
+$: pads({ 'intro breakdown lull': farChoir, 'build switchUp': bowedPad('cellosTremolo', voiced(harmony, fifths, 45)).velocity(.7), 'drop finale': stack(sampled('piano', march, .8).gain(.5), farChoir), second: stack(sampled('piano', march, .8).gain(.55), sawStab(march, 600).distort(1.2).velocity(.6)) })
+$: effects({ 'drop second': oneAndDone(s('gong').speed(.6).gain(.4), 8), breakdown: s('cymbalScrape').slow(4).speed(.45).gain(.25) })
+$: transitions()

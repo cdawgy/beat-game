@@ -1,0 +1,39 @@
+const harmony = chosen('harmony', ["<2 2 6 6 6 6 2 2>", "<2 5 6 2 2 5 6 2>", "<0 0 4 4 4 4 0 0>"])
+const beat = drummer(kitOf('kickHouse', 'snareSoft', .5))
+
+const oompah = stack(beat('K... K... K... K...'), beat('..S. ..S. ..S. ..S.', '..S. ..Sg ..S. ..Sg', '..S. ..S. ..S. .gSg'))
+const hopping = stack(beat('K... K... K... K...', 'K... K... K... K..k'), beat('..S. ..Sg g.S. ..Sg', '.gS. .gS. .gS. .gSg'), beat('.... r... .... r...').velocity(.6))
+const fills = [stack(beat('K... K... K... K...'), beat('..S. ..S. gggg GGSS')), stack(beat('K... K... .... K...'), beat('..S. ..S. SSSS SS..')), beat('K.S. K.S. K.SS K.SS'), stack(beat('K... K... K... K...'), beat('gggg gggg GGGG SSSS'))]
+const clip = beat('h.h. h.h. h.h. h.h.', 'h.h. h.hh h.h. h.hh')
+const jingle = beat('m.M. m.M. m.M. m.Mm', 'm.M. m.Mm m.M. mmMm')
+
+const oomBass = chosen('bass', [
+  "<[0 ~ -3 ~] [0 ~ -3 ~] [0 ~ -3 ~] [0 -1 -2 -3]>",
+  "<[0 ~ -3 ~] [0 ~ -3 ~] [0 ~ -3 -2] [-3 ~ -2 -1]>",
+  "<[0 ~ 0 -3] [0 ~ -3 ~] [0 ~ 0 -3] [0 2 1 -1]>",
+])
+const walkingOom = chosen('bass', [
+  "<[0 ~ 2 ~] [-3 ~ 2 ~] [0 ~ -3 ~] [0 1 2 -3]>",
+  "<[0 2 -3 2] [0 2 -3 2] [0 2 4 2] [-3 -2 -1 0]>",
+  "<[0 ~ -3 ~] [4 ~ -3 ~] [0 ~ -3 ~] [-3 -3 -2 -1]>",
+])
+const oom = (line) => stack(playedOn('tubasShort', line).release(.06).gain(.7), doubleBass(line).gain(.6)).struct("x ~ x ~ x ~ x ~")
+
+const fair = chosen('hook', [
+  "<[4 4 6 4 2 ~ 4 ~] [6 6 8 6 4 ~ 6 ~] [8 8 9 8 6 ~ 4 ~] [2 3 4 5 4 ~ ~ ~] [4 4 6 4 2 ~ 4 ~] [6 6 8 6 4 ~ 8 ~] [9 8 6 4 5 4 3 1] [2 ~ 6 ~ 2 ~ ~ ~]>",
+  "<[9 ~ 8 9 11 ~ 9 ~] [8 ~ 7 8 10 ~ 8 ~] [6 7 8 9 10 ~ 8 ~] [9 ~ ~ ~ 4 ~ ~ ~] [9 ~ 8 9 11 ~ 13 ~] [12 ~ 10 ~ 8 ~ 10 ~] [8 9 10 8 6 7 8 6] [9 ~ 6 ~ 9 ~ ~ ~]>",
+  "<[2 4 6 9 6 4 6 ~] [3 5 7 10 7 5 7 ~] [6 8 10 13 10 8 6 ~] [9 8 6 4 6 ~ ~ ~]>",
+])
+const answer = chosen('hook', ["<~ [~ ~ ~ ~ 9 11 13 11] ~ [~ ~ ~ ~ 13 12 11 9]>", "<~ [~ ~ ~ ~ 6 ~ 9 ~] ~ [~ ~ 11 10 9 8 6 ~]>", "<~ [~ ~ ~ 4 6 4 6 9] ~ [~ ~ ~ ~ 8 9 8 9]>"])
+const pah = voiced(harmony, triad, 58).struct("[~ x]*4")
+const fairWhistle = stack(chopped('recorder', fair, 4), struck('strumstick', fair, 3).gain(.8))
+
+$: drums({ intro: beat('K... K... K... K...').velocity(.8), build: stack(beat('K... K... K... K...'), roll('fieldSnare', .4)), drop: withFills(byFury(oompah, hopping), fills), breakdown: beat('..r. ..r. ..r. ..rr'), rise: shortRoll('fieldSnare', .45),
+  second: withFills(hopping, fills), switchUp: withFills(beat('K... S.S. K... S.SS', 'K.S. K.S. K.SS K.S.'), fills), lull: beat('..r. ..r. ..r. ..r.'), finale: withFills(hopping, fills) })
+$: tops({ 'intro build': clip, 'drop finale': byMotion(clip, jingle), second: byMotion(jingle, stack(jingle, beat('..w. .... ..w. ..ww').velocity(.6))), switchUp: beat('..O. ..O. ..O. ..O.'), 'breakdown lull': clip.velocity(.5) })
+$: sub({ 'drop second finale': subTone(bassOver("0 ~ ~ ~ -3 ~ ~ ~", harmony)).velocity(.5), switchUp: subTone(bassOver("0 ~ ~ ~ -3 ~ ~ ~", harmony)).velocity(.5) })
+$: bass({ 'intro lull': doubleBass(bassOver(oomBass, harmony, 1)), 'build drop': oom(bassOver(oomBass, harmony, 1)), breakdown: doubleBass(bassOver("0@8 -3@8", harmony, 1)), second: oom(bassOver(walkingOom, harmony, 1)), switchUp: playedOn('tubasShort', bassOver(walkingOom, harmony, 1)).gain(.85), finale: stack(oom(bassOver(oomBass, harmony, 1)), organBass(bassOver(oomBass, harmony, 1)).velocity(.3)) })
+$: hook({ intro: chopped('recorder', fair, 4), build: chopped('recorder', fair, 4).gain(.8), drop: stack(fairWhistle, flowing(struck('glockenspiel', answer, 4).gain(.45))), breakdown: stack(sung('recorder', fair, 4).slow(2), struck('harp', answer, 4)), rise: struck('strumstick', fair, 3).fast(2),
+  second: stack(struck('psaltery', fair, 4).gain(.8), chopped('organ', fair, 4).gain(.5), flowing(chopped('recorder', answer, 4).gain(.7))), switchUp: struck('piano', fair, 3), lull: struck('harp', fair, 4), finale: stack(fairWhistle, chopped('organ', fair, 3).gain(.5), flowing(struck('glockenspiel', answer, 4).gain(.45))) })
+$: pads({ 'intro lull': sampled('fmKeys', pah, .5).gain(.7), 'build drop': sampled('fmKeys', pah, .5), second: stack(sampled('fmKeys', pah, .5), sampled('strumstick', pah, .5).gain(.6)), 'switchUp finale': sampled('piano', pah, .5), breakdown: bowedPad('violinsLong', voiced(harmony, triad, 58)) })
+$: transitions()

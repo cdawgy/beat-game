@@ -1,0 +1,33 @@
+const harmony = chosen('harmony', ["<0 0 6 3>", "<0 0 0 0 2 2 3 3>", "<0 3 6 2>"])
+const beat = drummer(kitOf('kickDeep', 'snareSteel', .9))
+
+const pulse = stack(beat('K... K... K... K...'), beat('.... S... .... S...'), beat('.... p... .... p...'))
+const machine = stack(beat('K... K... K... K..k', 'K... K.k. K... K.K.'), beat('.... S... .... S...', '.... S..g .... S.gg'), beat('.... p... .... p...'))
+const fills = [beat('K... K... K... SSSS'), beat('K... K... S.S. SSSS'), beat('K... K... F.F. FFFF'), beat('K... K... w.ww wwww')]
+const offs = beat('..O. ..O. ..O. ..O.', '..O. ..O. ..O. .OO.')
+const ticks = beat('h.hh h.hh h.hh h.hh', 'h.hh h.hh hhhh h.hO')
+const metal = beat('.... ..w. .... .w..', '..w. .... .w.. ....')
+
+const bassline = chosen('bass', [
+  "<[0 0 7 0 0 7 0 0 0 0 7 0 6 0 4 0]>",
+  "<[0 ~ 0 ~ 0 ~ 7 0 ~ 0 ~ 0 6 ~ 4 2]>",
+  "<[0 0 0 ~ 0 0 0 ~ 4 4 4 ~ 6 6 6 ~]>",
+])
+const beacon = chosen('hook', [
+  "<[4 ~ ~ 4 ~ ~ 6 ~ 7 ~ ~ 6 ~ ~ 4 ~] [2 ~ ~ 2 ~ ~ 4 ~ 3 ~ ~ ~ ~ ~ ~ ~]>",
+  "<[7@6 9@2 11@8] [9@6 7@2 6@8] [7@6 9@2 11@4 13@4] [11@12 ~@4]>",
+  "<[0 2 4 7 ~ 4 7 ~] [9 7 4 ~ 2 ~ ~ ~]>",
+])
+const ostinato = arpeggio("<[0 1 2 1 0 1 2 1 0 1 2 1 3 2 1 2] [0 2 1 3 0 2 1 3 0 2 1 3 4 3 2 1]>", harmony, triad, 4)
+const spiccato = playedOn('violinsShort', ostinato).attack(.002).release(.04).gain(.55)
+const thunder = struck('timpani', "<[0 ~ ~ ~ ~ ~ ~ ~] [0 ~ ~ ~ 4 ~ ~ ~]>", 1).gain(.8)
+const synth = (line) => pluck(tuned(line, 4), 1600).delay(.3).delayfeedback(.35).gain(.5)
+
+$: drums({ intro: thunder, build: stack(beat('K... K... K... K...'), roll('snareSteel', .35)), 'drop finale': stack(withFills(byFury(pulse, machine), fills), oneAndDone(thunder, 4)), second: stack(withFills(machine, fills), thunder), breakdown: beat('F... .... .... ....').velocity(.7), rise: shortRoll('snareSteel', .45), switchUp: withFills(stack(beat('K... K... K... K...'), metal), fills), lull: struck('timpani', "<0 ~>", 1).gain(.5) })
+$: tops({ 'intro build': offs.velocity(.6), 'drop finale': stack(byMotion(offs, stack(offs, ticks.velocity(.6))), metal), second: stack(byMotion(offs, stack(offs, ticks.velocity(.6))), metal, beat('..m. ..m. ..m. ..mm').velocity(.5)), switchUp: ticks })
+$: sub({ 'drop finale second switchUp': subTone(bassOver("[~ 0@3]*4", harmony)).velocity(.6), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.45) })
+$: bass({ 'intro build': roundBass(bassOver(bassline, harmony, 1), saw.range(200, 800).slow(4)), 'drop finale': stack(roundBass(bassOver(bassline, harmony, 1), "<500 700 500 900>"), pluckedCello(bassOver(bassline, harmony, 1)).velocity(.6)), second: stack(roundBass(bassOver(chosen('bass', [bassline], 1), harmony, 1), "<900 1200 800 1400>"), pluckedCello(bassOver(chosen('bass', [bassline], 1), harmony, 1)).velocity(.6)), switchUp: roundBass(bassOver(bassline, harmony, 1), 400) })
+$: hook({ intro: synth(beacon).gain(.3), build: spiccato, drop: stack(struck('marimba', beacon, 4).gain(.8), synth(beacon), flowing(sung('violinsLong', beacon, 4).gain(.5))), breakdown: stack(sung('choir', beacon, 3), struck('harp', beacon, 4)), rise: struck('harp', "0 2 4 7 9 11 14 16", 3),
+  second: stack(sung('violinsLong', beacon, 4).gain(.7), sung('horns', beacon, 3).gain(.6), struck('glockenspiel', beacon, 5).gain(.35), flowing(synth(beacon))), switchUp: stack(spiccato, struck('tubularBells', beacon, 4).gain(.5)), lull: struck('harp', beacon, 4), finale: stack(sung('trumpets', beacon, 4).gain(.6), sung('violinsLong', beacon, 4).gain(.7), sung('choir', beacon, 3).gain(.6), struck('marimba', beacon, 4).gain(.6)) })
+$: pads({ 'intro breakdown lull': bowedPad('choir', voiced(harmony, triad, 52)).gain(.6), build: bowedPad('violinsTremolo', voiced(harmony, fifths, 60)), 'drop finale': stack(spiccato, bowedPad('cellosLong', voiced(harmony, fifths, 45)).gain(.45)), second: stack(spiccato, bowedPad('choir', voiced(harmony, triad, 52)).gain(.5)), switchUp: bowedPad('cellosTremolo', voiced(harmony, fifths, 45)) })
+$: transitions()

@@ -1,0 +1,42 @@
+const harmony = chosen('harmony', ["<0 0 0 0 1 1 0 0>", "<0 0 0 0 1 1 3 3>", "<0 0 1 1 0 0 -1 -1>"])
+const beat = drummer(handKitOf('kickHard', 'snarePop', .9))
+
+const fluttering = stack(beat('K... K... K... K...'), beat('.... S... .... S...', '.... S... .... S..g'), beat('V..v ..V. .v.. V.vv', 'V..v ..V. v.v. Vvvv').velocity(.7))
+const beating = stack(beat('K... K... K... K..k', 'K... K... K.k. K...'), beat('.... S..g ..g. S.g.', '..g. S... .g.g S.sg'), beat('V..v ..V. v.v. Vvvv').velocity(.7))
+const eclipsed = stack(beat('K... .... K... ....', 'K... .... K.K. ....'), beat('.... .... S... ....'), beat('Y..y ..Y. .y.. Y.yy').velocity(.8))
+const swarmed = stack(beat('K.k. K.k. K.k. K.k.', 'K.k. K.k. K.kk K.k.'), beat('..g. S.g. ..g. S.gS', '.g.g S..g g.g. S.SS'), beat('VvvW VvvW vvVv WvVv').velocity(.6))
+const fills = [stack(beat('K... K... K... K...'), beat('.... S... S.S. SSSS')), beat('K... K... V.v. VvVV'), stack(beat('K... K... .... ....'), beat('.... S... YyYy YYYY')), beat('K... K... KK.. KKKK')]
+const scales = beat('..O. ..O. ..O. ..Oh', '..O. ..O. ..O. .hOh')
+const powder = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOh hhOO')
+
+const wingbeat = chosen('bass', [
+  "<[~ 0 0 0]*4 [~ 0 0 0 ~ 0 0 0 ~ 1 1 1 ~ 3 1 0]>",
+  "<[0 0 0 0 ~ 0 0 0 0 0 0 0 ~ 0 0 0] [0 0 0 0 ~ 0 0 0 1 1 1 1 ~ 3 1 0]>",
+  "<[~ 0 0 7 ~ 0 0 0 ~ 0 0 7 ~ 0 0 0] [~ 0 0 7 ~ 0 0 0 ~ 1 1 8 ~ 3 1 0]>",
+])
+const mothlight = chosen('hook', [
+  "<[4@3 5@3 4@2] [1@4 0@4] [4@3 5@3 7@2] [8@8] [7@3 8@3 7@2] [5@4 4@4] [2@3 1@3 0@2] [1@8]>",
+  "<[7 ~ 8 7 ~ 5 4 ~] [2 ~ 1 ~ 0 ~ ~ ~] [7 ~ 8 7 ~ 9 10 ~] [8 ~ ~ ~ 7 ~ ~ ~] [11 ~ 10 8 ~ 7 5 ~] [4 ~ 5 ~ 7 ~ ~ ~] [8 ~ 7 5 ~ 4 2 ~] [1 ~ ~ ~ 0 ~ ~ ~]>",
+  "<[0 1 2 4 ~ 2 4 5] [7 ~ ~ ~ 5 ~ 4 ~] [0 1 2 4 ~ 4 5 7] [8 ~ ~ ~ 7 ~ ~ ~] [9 8 7 5 ~ 7 5 4] [2 ~ ~ ~ 4 ~ 5 ~] [7 5 4 2 ~ 4 2 1] [0 ~ ~ ~ ~ ~ ~ ~]>",
+])
+const dustSpiral = chosen('hook', ["{0 2 3 4 7 4 3}%16", "{0 1 2 4 5 7 5 4 2}%16", "{7 5 4 2 1 2 4}%16"])
+const echoed = (instrument, octave) => stack(struck(instrument, mothlight, octave).pan(.25), struck(instrument, mothlight, octave).late(.1875).pan(.75).gain(.5))
+const falseCopies = stack(sung('choir', mothlight, 3), sung('choir', mothlight, 3).late(.375).gain(.5))
+const spun = playedOn('harpsichord', rooted(dustSpiral, 3)).clip(.6)
+const moonShell = voiced(harmony, fifths, 54)
+
+$: drums({ 'drop finale': withFills(byFury(fluttering, beating), fills), second: withFills(beating, fills), 'frenzy rampage': withFills(swarmed, fills), switchUp: withFills(eclipsed, fills), breakdown: beat('Y... .... ..y. ....', '.... y... .... Y...').velocity(.7), rise: shortRoll('frameDrumSmall', .5), gasp: roll('darbuka', .5),
+  flourish: beat('S.S. S... S.S. S...', 'V..v .V.v ..V. ....', 'S... S..v ..V. ....', '..v. V..v .v.V vvSS'), breath: beat('V..v .V.v VvVv ....') })
+$: tops({ 'drop second finale': byMotion(scales, powder), 'frenzy rampage': stack(powder, beat('d... d... d... d...').velocity(.5)), switchUp: beat('h.hh h.hh h.hh h.ho') })
+$: sub({ 'drop second finale frenzy rampage': shortSub(bassOver(wingbeat, harmony), .1), switchUp: subBoom(bassOver("0@8 0@6 ~@2", harmony)), 'breakdown afterglow': subTone(bassOver("0@16", harmony)).gain(.45) })
+$: bass({ drop: gallopSaw(bassOver(wingbeat, harmony, 1), 280), second: gallopSaw(bassOver(wingbeat, harmony, 1), sine.range(220, 760).slow(4)), finale: stack(gallopSaw(bassOver(wingbeat, harmony, 1), 360), acid(bassOver("[~ ~ 0 ~]*4", harmony, 2), sine.range(300, 1500).slow(8)).velocity(.4)), switchUp: foghorn(bassOver("0@8 0@6 ~@2", harmony, 1), -12).velocity(.7),
+  frenzy: stack(gallopSaw(bassOver(wingbeat, harmony, 1), 420), acid(bassOver(wingbeat, harmony, 2), sine.range(400, 1800).slow(4)).velocity(.45)), rampage: stack(gallopSaw(bassOver(wingbeat, harmony, 1), sine.range(300, 900).slow(2)), acid(bassOver(wingbeat, harmony, 2), sine.range(500, 2400).slow(4)).velocity(.55)), gasp: acid(bassOver("0*16", harmony, 1), saw.range(200, 2600).slow(4)).velocity(.6) })
+$: hook({ drop: stack(echoed('vibraphone', 4), flowing(spun.gain(.4))), breakdown: stack(falseCopies.gain(.7), spun.gain(.35)), rise: spun.gain(.55), second: stack(echoed('vibraphone', 4), falseCopies.gain(.5), everyOtherPhrase(spun.gain(.4))), switchUp: stack(spun.gain(.5), struck('handChimes', mothlight, 4).gain(.5)), finale: stack(echoed('vibraphone', 4), echoed('handChimes', 5).gain(.5), spun.gain(.35)),
+  frenzy: stack(echoed('vibraphone', 4), falseCopies.gain(.5), spun.gain(.4)), rampage: stack(echoed('vibraphone', 4), falseCopies.gain(.6), spun.gain(.4), flowing(echoed('psaltery', 5).gain(.45))), gasp: struck('vibraphone', "0*4", 4),
+  flourish: victory('violinsShort', 'vibraphone'), afterglow: stack(sung('ocarina', mothlight, 4).slow(2).gain(.6), struck('vibraphone', "<[0 4] [1 5] [3 7] [0 4]>", 4).gain(.5)) })
+$: pads({ 'drop second finale': bowedPad('choir', moonShell).vowel("<a o>/2").gain(.4), 'frenzy rampage': stack(bowedPad('choir', moonShell).vowel("<a o>/2").gain(.45), bowedPad('violinsTremolo', voiced(harmony, fifths, 66)).gain(.4)), 'breakdown gasp': bowedPad('cellosTremolo', voiced(harmony, fifths, 42)), switchUp: bowedPad('choir', moonShell).gain(.5), afterglow: bowedPad('violinsLong', voiced("<0 1 3 0>", fifths, 66)) })
+$: during('walk', stack(
+  walkUp({ kick: 'kickHard', snare: 'snarePop', hint: struck('vibraphone', "<[4@3 5@3 4@2] ~ [4@3 5@3 7@2] ~>", 4) }),
+  beat('V..v ..V. .v.. V.vv').near(.2).gone(.7).orbit(1),
+))
+$: softTransitions()

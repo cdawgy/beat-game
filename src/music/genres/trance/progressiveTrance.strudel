@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<0 0 -2 -2 3 3 -1 -1>", "<0 0 5 5 3 3 4 4>", "<0 0 2 2 -2 -2 -1 -1>"])
+const beat = drummer(kitOf('kickHouse', 'snarePop', .95))
+
+const gliding = stack(beat('K... K... K... K...'), beat('.... p... .... p...'), beat('..r. ...r ..r. ....', '..r. .... .r.. ..r.').velocity(.6))
+const soaring = stack(beat('K... K... K... K...', 'K... K... K... K.k.'), beat('.... P..g .... P.g.', '..g. P... .g.. P..g'), beat('..r. ...r ..r. ..r.').velocity(.6))
+const hovering = stack(beat('K... K... K... K...'), beat('..r. .r.. ..r. r...', '.r.. ..r. .r.. ..rr'))
+const fills = [stack(beat('K... K... K... K...'), beat('.... p... .... pppp')), stack(beat('K... K... K... ....'), beat('.... p... ..t. tTTT')), stack(beat('K... K... K... K...'), beat('.... p... s.s. ssss')), beat('K... K... K.K. K.KK')]
+const ticks = beat('..o. ..o. ..o. ..o.', '..o. ..o. ..o. .hoh')
+const spray = beat('hhOh hhOh hhOh hhOh', 'hhOh hhOh hhOh hhOO').velocity(.85)
+
+const undertow = chosen('bass', ["[~ 0 0 ~ ~ 0 0 ~]*2", "<[~ 0 0 ~ ~ 0 0 ~ ~ 0 0 ~ ~ 0 7 ~] [~ 0 0 ~ ~ 0 0 ~ ~ 0 0 ~ ~ 4 0 ~]>", "[~ 0 0 0 ~ 0 0 ~]*2"])
+const depths = chosen('hook', [
+  "<[0@8] [2@6 4@2] [3@8] [2@4 1@4] [0@8] [4@6 6@2] [7@8] [6@4 4@4]>",
+  "<[4@6 3@2] [2@8] [4@6 6@2] [7@8] [9@6 7@2] [6@8] [4@4 3@4] [2@6 ~@2]>",
+  "<[7@8] [6@4 4@4] [3@8] [4@6 ~@2] [7@8] [9@4 11@4] [10@6 9@2] [7@8]>",
+])
+const plucking = chosen('hook', [
+  "<[0 ~ 0 4 ~ 0 ~ 7 ~ 0 4 ~ 6 ~ 4 ~] [0 ~ 0 4 ~ 0 ~ 9 ~ 7 6 ~ 4 ~ 2 ~]>",
+  "<[0 ~ 4 ~ 0 4 ~ 7 ~ 4 ~ 7 9 ~ 7 ~] [0 ~ 4 ~ 0 4 ~ 7 ~ 9 ~ 11 9 ~ 7 ~]>",
+  "<[7 ~ 4 0 ~ 4 ~ 7 ~ 4 0 ~ 2 ~ 4 ~] [7 ~ 4 0 ~ 4 ~ 9 ~ 7 4 ~ 6 ~ 4 ~]>",
+])
+const ladder = arpeggio("<[0 1 2 3 2 1 2 3 4 3 2 3 4 5 4 3] [5 4 3 4 3 2 3 2 1 2 1 0 1 2 3 4]>", harmony, triad, 4)
+const pizzicato = playedOn('violinsPluck', rooted(plucking, 4))
+const horizon = voiced(harmony, [0, 2, 4, 7], 57)
+
+$: drums({ intro: beat('K... K... K... K...').velocity(.8), build: stack(beat('K... K... K... K...'), roll('snarePop', .45)), 'drop finale': withFills(byFury(gliding, soaring), fills), rise: shortRoll('snarePop', .45), second: stack(withFills(soaring, fills), everyOtherPhrase(beat('.... .... ..t. ....', '.... .... .... T.t.').velocity(.7))),
+  switchUp: withFills(hovering, fills), lull: beat('K... K... K... K...').velocity(.85) })
+$: tops({ 'intro breakdown rise': beat('j.jj j.jj j.jj jjjj').velocity(.45), 'lull build switchUp': ticks, 'drop finale': byMotion(ticks, spray), second: stack(byMotion(ticks, spray), beat('d... d... d... d...').velocity(.45)) })
+$: sub({ 'drop second finale': shortSub(bassOver("[~ ~ 0@2]*4", harmony), .2), switchUp: shortSub(bassOver("[~ ~ 0@2]*4", harmony), .2).gain(.75), 'breakdown lull': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ drop: stack(offbeatBass(bassOver("[~ ~ 0@2]*4", harmony, 1)), rollingSaw(bassOver(undertow, harmony, 1), 360).velocity(.6)), second: stack(offbeatBass(bassOver("[~ ~ 0@2]*4", harmony, 1)), acid(bassOver(undertow, harmony, 2), sine.range(220, 900).slow(8)).velocity(.4)), finale: stack(offbeatBass(bassOver("[~ ~ 0@2]*4", harmony, 1)), rollingSaw(bassOver(undertow, harmony, 1), 520).velocity(.7)),
+  switchUp: rollingSaw(bassOver(undertow, harmony, 1), 300), 'lull build': sweptOpen(rollingSaw(bassOver(undertow, harmony, 1)), 140, 480).velocity(.7) })
+$: hook({ intro: pizzicato.lpf(1800).gain(.8), 'lull build': sweptOpen(stack(pizzicato, playedOn('psaltery', ladder).gain(.3)), 500, 8000), drop: stack(pizzicato, sung('violinsLong', depths, 4).gain(.6), flowing(playedOn('psaltery', ladder).gain(.28))), breakdown: stack(sung('choir', depths, 3).gain(.7), playedOn('harp', ladder).gain(.4)), rise: playedOn('harp', ladder).gain(.55),
+  second: stack(pizzicato, sung('violinsLong', depths, 4).gain(.6), struck('handChimes', depths, 4).gain(.5), everyOtherPhrase(playedOn('psaltery', ladder).gain(.3)), flowing(sung('flute', depths, 5).gain(.4))), switchUp: stack(playedOn('harp', ladder).gain(.6), pizzicato.velocity(.7)),
+  finale: stack(pizzicato, sung('violinsLong', depths, 4).gain(.6), sung('flute', depths, 5).gain(.45), playedOn('psaltery', ladder).gain(.3)) })
+$: pads({ 'intro breakdown rise lull': bowedPad('violinsLong', horizon).gain(.5), build: stack(bowedPad('violinsLong', horizon).gain(.5), bowedPad('violinsTremolo', voiced(harmony, fifths, 69)).gain(.35)), 'drop finale': sampled('choir', voiced(harmony, triad, 57).struct("[~ x x ~ ~ x x ~]*2"), .7).gain(.7), second: stack(sampled('choir', voiced(harmony, triad, 57).struct("[~ x x ~ ~ x x ~]*2"), .7).gain(.7), bowedPad('violinsLong', horizon).gain(.35)), switchUp: bowedPad('choir', voiced(harmony, triad, 57)).gain(.5) })
+$: transitions()

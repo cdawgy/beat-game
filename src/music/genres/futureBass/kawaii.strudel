@@ -1,0 +1,34 @@
+const harmony = chosen('harmony', ["<3 3 0 0 3 3 4 4>", "<0 3 6 3>", "<3 4 2 0>"])
+const beat = drummer(handKitOf('kickHouse', 'snarePop', .85))
+
+const bouncing = stack(beat('K... K... S... ..k.'), beat('.... .... P... ....'), beat('.... ..u. .... ..u.').velocity(.6))
+const skipping = stack(beat('K... K... S..k ..k.', 'K... K... S... k.k.'), beat('.... .... P... ....'), beat('..u. ..u. ..u. ..u.').velocity(.6))
+const fills = [beat('K... K... S.S. SSSS'), beat('K..K ..K. UUUU SSSS'), beat('K... K... S... wwww'), beat('K.K. K.K. S.SS .SSS')]
+const sparkles = beat('h.h. h.hh h.h. .hh.', 'h.h. h.hh h.h. hhhh')
+const sweets = beat('..O. ..O. ..O. .O.O', '..O. ..O. ..O. .hOO')
+const jingle = beat('mmMm .mMm mmMm .mMM').velocity(.6)
+
+const hop = chosen('bass', ["<[~ ~ 0 0 ~ ~ 0 0]*2>", "<[~ ~ 0 7 ~ ~ 0 7] [~ ~ 4 7 ~ ~ 2 4]>", "<[~ ~ 7 0 ~ ~ 4 0] [~ ~ 6 0 ~ ~ 4 2]>"])
+const jelly = "<8 8 6 12>"
+const pumped = (line, brightness = 1100) => line.s('square').attack(.004).decay(.1).sustain(1).release(.03).lpf(brightness).tremolosync(jelly).tremolodepth(.9).tremoloskew(.5).gain(.5)
+
+const candy = chosen('hook', [
+  "<[7 9 11 ~ 9 ~ 7 ~] [4 ~ 7 ~ 9@4] [8 10 11 ~ 10 ~ 8 ~] [7 ~ 4 ~ 7@4] [7 9 11 ~ 14 ~ 11 ~] [12 ~ 11 ~ 9@4] [11 10 9 ~ 7 ~ 6 ~] [7@4 ~@4]>",
+  "<[11 ~ 11 9 ~ 7 9 ~] [11 ~ 14 ~ 11@4] [10 ~ 10 8 ~ 6 8 ~] [10 ~ 13 ~ 10@4]>",
+  "<[4 4 7 7 9 ~ 11 ~] [12 11 9 ~ 7@4] [4 4 7 7 9 ~ 13 ~] [12 11 9 ~ 11@4]>",
+])
+const giggle = chosen('hook', ["<[~@8 14 16 14 ~@5] ~>", "<~ [~@10 11 14 16 ~ 18 ~]>"])
+const pulse = voiced(harmony, [0, 2, 6], 57).struct("x@3 x@3 x@2 x@3 x@3 x@2")
+const glow = (brightness) => stack(bowedPad('violinsLong', pulse), sampled('choir', pulse, .9), sampled('harp', pulse, .9)).lpf(brightness)
+const fizz = arpeggio("<[0 1 2 3 1 2 3 4 2 3 4 5 3 4 5 6] [6 5 4 3 5 4 3 2 4 3 2 1 3 2 1 0]>", harmony, triad, 5)
+
+$: drums({ intro: beat('K... K... .... ....'), build: stack(beat('K... K... K... K...'), roll('snarePop', .35)), 'drop finale': withFills(byFury(bouncing, skipping), fills), breakdown: beat('.... u... .... u...').velocity(.6), rise: shortRoll('woodblock', .5), second: withFills(skipping, fills), switchUp: withFills(beat('K..K ..K. K..K ..K.', 'K..K ..K. K.K. K.K.'), fills), lull: beat('K... .... S... ....').velocity(.7) })
+$: tops({ 'intro breakdown rise': sparkles.velocity(.5), 'build lull switchUp': sweets.velocity(.7), 'drop finale': byMotion(sparkles, stack(sparkles, jingle)), second: stack(sweets, jingle) })
+$: sub({ 'drop second finale': subTone(bassOver(hop, harmony)).gain(.65), 'switchUp breakdown lull': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ 'drop finale': pumped(bassOver(hop, harmony, 1)), second: pumped(bassOver(hop, harmony, 1), 1800), switchUp: pumped(bassOver("0@3 0@3 0@2 4@3 4@3 7@2", harmony, 1), 1500), build: sweptOpen(pumped(bassOver("[~ ~ 0 0]*4", harmony, 1), 300), 200, 1800).velocity(.6) })
+$: hook({ intro: playedOn('glockenspiel', fizz).gain(.25), 'build rise': playedOn('handChimes', fizz).gain(.4), drop: stack(struck('glockenspiel', candy, 4).gain(.45), struck('marimba', candy, 4).gain(.85), flowing(struck('handChimes', giggle, 4).gain(.4))), breakdown: stack(sung('ocarina', candy, 4).gain(.55), playedOn('handChimes', fizz).gain(.25)),
+  second: stack(sung('recorder', candy, 4).gain(.55), struck('glockenspiel', candy, 4).gain(.45), struck('marimba', candy, 3).gain(.65), flowing(struck('handChimes', giggle, 4).gain(.4))), switchUp: stack(chopped('choir', candy, 3).vowel("i").gain(.8), struck('glockenspiel', giggle, 4).gain(.35)), lull: struck('marimba', candy, 4).gain(.6),
+  finale: stack(sung('recorder', candy, 4).gain(.55), struck('marimba', candy, 4).gain(.85), struck('glockenspiel', candy, 4).gain(.4)) })
+$: pads({ 'intro breakdown lull': glow(1400).velocity(.3), build: sweptOpen(glow(5000), 600, 5000).velocity(.45), 'drop finale': glow(3400).velocity(.5), second: glow(4600).velocity(.5), 'rise switchUp': bowedPad('violinsLong', voiced(harmony, triad, 64)).gain(.3) })
+$: windVoice()
+$: transitions()

@@ -1,0 +1,4 @@
+const doubleBass = (line) => stack(
+  playedOn('bassPluck', line).release(.06).gain(1),
+  line.s('sawtooth').attack(.004).decay(.2).sustain(.3).release(.05).lpf(380).gain(.3),
+)

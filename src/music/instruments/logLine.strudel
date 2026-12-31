@@ -1,0 +1,4 @@
+const logLine = (line, bend = 8) => stack(
+  logBass(line, bend),
+  reify(line).withValue(() => ({ s: 'logDrum', n: 0, gain: .34 })),
+)

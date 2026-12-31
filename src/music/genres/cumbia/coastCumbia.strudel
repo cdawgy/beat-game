@@ -1,0 +1,35 @@
+const harmony = chosen('harmony', ["<0 0 6 6>", "<0 3 4 0>", "<0 0 3 3 6 6 0 0>"])
+const beat = drummer(handKitOf('kickHouse', 'snareSoft', .5))
+
+const tambora = stack(beat('K... .... K... ....', 'K... .... K... ..k.'), beat('.... q... .... q.Q.'), beat('.... g... .... g...').velocity(.8), beat('..f. ..ff ..f. ..ff').velocity(.45))
+const alegre = stack(beat('K... .... K... ....', 'K... ...k K... ....', 'K... .... K... ..k.', 'K... ..k. K... k...'), beat('.... Q... ..q. Q.Q.', '.... Q..q .... Q.QQ'), beat('.... G..g .... G...').velocity(.8), beat('F... ..ff ..F. ..ff', '..f. f.ff ..f. F.ff').velocity(.5))
+const fills = [beat('K... qqQQ K.K. QQQQ'), beat('K... f.fF f.fF FFFF'), beat('K..q ..Q. K.gg gGGG'), beat('K... .... bbBB qqQQ')]
+const guira = beat('E... e.E. E... e.E.')
+const maracas = beat('jjJj jjJj jjJj jjJj')
+const llamador = beat('.... w... .... w...').velocity(.7)
+
+const bassline = chosen('bass', [
+  "<[0@4 ~@4 4@4 4@2 ~@2] [0@4 ~@4 4@4 6@2 ~@2]>",
+  "<[0@3 ~ ~@2 0@2 4@3 ~ ~@2 -3@2] [0@3 ~ ~@2 2@2 4@3 ~ 3@2 1@2]>",
+  "<[0@4 2@2 ~@2 4@4 7@2 4@2] [0@4 2@2 ~@2 4@4 1@2 -1@2]>",
+])
+const paddle = chosen('bass', ["<[0 ~ ~ 0 4 ~ 4 ~ 0 ~ ~ 0 4 ~ 2 1] [0 ~ ~ 0 4 ~ 4 ~ 7 ~ ~ 6 4 ~ 2 ~]>", "<[0@6 4@2 7@4 4@4] [3@6 4@2 2@4 -1@4]>"])
+
+const gaita = chosen('hook', [
+  "<[4 ~ 4 7 ~ 6 4 ~] [2 ~ 3 4 ~ ~ ~ ~] [4 ~ 4 7 ~ 8 9 ~] [8 ~ 7 6 ~ ~ ~ ~] [4 ~ 4 7 ~ 6 4 ~] [2 ~ 3 4 ~ 6 ~ ~] [5 ~ 4 2 ~ 3 1 ~] [0@4 ~@4]>",
+  "<[7 9 ~ 7 9 11 ~ 9] [~ 7 ~ 6 4@2 ~@2] [6 8 ~ 6 8 10 ~ 8] [~ 6 ~ 4 2@2 ~@2]>",
+  "<[0 2 4 ~ 2 4 ~ 7] [6@3 4 ~@4] [1 3 5 ~ 3 5 ~ 8] [7@3 4 ~@4]>",
+])
+const hembra = chosen('hook', ["<~ [~@4 9 11 9 ~] ~ [~@4 6 7 4@2]>", "<~ [~ ~ 11 ~ 9 ~ 11 ~] ~ [~@4 9 ~ 7@2]>"])
+const chords = voiced(harmony, triad, 55)
+
+$: drums({ intro: beat('K... .... K... ....', '.... q... .... q.Q.'), build: stack(beat('K... q... K... q.Q.'), roll('snareSoft', .3)), drop: withFills(byFury(tambora, alegre), fills), 'breakdown lull': beat('..f. ..ff ..f. ..ff').velocity(.6),
+  rise: shortRoll('conga', .5), second: withFills(alegre, fills), switchUp: withFills(stack(beat('K... .... K... ....'), beat('..qQ ..qQ ..q. .QqQ'), beat('.... G... .... G.g.')), fills), finale: withFills(alegre, fills) })
+$: tops({ 'intro build': guira, 'drop finale': stack(guira, llamador, byMotion(silence, maracas.velocity(.6))), second: stack(guira, maracas.velocity(.7)), switchUp: stack(llamador, maracas), breakdown: llamador })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.45), 'second switchUp': subTone(bassOver(paddle, harmony)).gain(.45) })
+$: bass({ 'drop finale': uprightBass(bassOver(bassline, harmony, 1)), 'second switchUp': uprightBass(bassOver(paddle, harmony, 1)), 'build lull': uprightBass(bassOver("0@4 ~@4 4@4 ~@4", harmony, 1)) })
+$: hook({ 'intro build': sung('recorder', gaita, 4).gain(.6), drop: stack(sung('recorder', gaita, 4), flowing(sung('ocarina', hembra, 4).gain(.7))), breakdown: stack(sung('ocarina', gaita.slow(2), 4).gain(.7), sung('choir', hembra, 3).vowel("o").gain(.5)),
+  second: stack(sung('ocarina', gaita, 4).gain(.85), struck('marimba', gaita, 3).gain(.6), flowing(sung('recorder', hembra, 4).gain(.8))), switchUp: stack(sung('recorder', hembra, 4), struck('marimba', hembra, 3).late(1), sung('choir', hembra, 3).vowel("e").gain(.6).late(1)),
+  lull: sung('ocarina', gaita.slow(2), 4).gain(.5), finale: stack(sung('recorder', gaita, 4), struck('marimba', gaita, 4).gain(.7), sung('choir', hembra, 3).vowel("a").gain(.55)) })
+$: pads({ 'intro breakdown lull': bowedPad('organ', chords).gain(.22), 'build drop finale': skanked('strumstick', chords, .3).gain(.45), 'second switchUp': stack(skanked('strumstick', chords, .3).gain(.4), skanked('harp', chords, .4).late(1 / 16).gain(.3)) })
+$: softTransitions()

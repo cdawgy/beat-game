@@ -1,0 +1,5 @@
+const steelPan = (melody, octave = 4) => stack(
+  struck('marimba', melody, octave).velocity(.85),
+  struck('vibraphone', melody, octave).release(.2).velocity(.6),
+  struck('glockenspiel', melody, octave + 1).velocity(.22),
+)

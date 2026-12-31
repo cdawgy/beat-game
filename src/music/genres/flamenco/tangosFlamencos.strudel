@@ -1,0 +1,40 @@
+const harmony = chosen('harmony', ["<0 0 1 1>", "<3 3 2 2 1 1 0 0>", "<0 6 2 1>"])
+const beat = drummer(handKitOf('kickGarage', 'snareSoft', .65))
+
+const compas = stack(beat('K... ..k. K... ....', 'K... ..k. K..k ....'), beat('.... U... U... U...', '.... U... U..u U...', '.... U..u U... U.u.'), beat('...w .... ...w ..w.').velocity(.5))
+const jaleo = stack(beat('K..k ..k. K... ..k.', 'K... ..k. K..k ..k.'), beat('.... U... U... U..U', '..u. U.u. U..u U.uu'), beat('.... .... .... s...').velocity(.7))
+const fills = [beat('K... U... U.U. UUUU'), beat('K... ..U. .U.. U.U.'), beat('K... U... wwww WWUU'), beat('K... .... .... UUU.')]
+const taconeo = beat('w.w. ..ww w.w. ..w.', 'w.w. ..ww w.ww w.ww', '.ww. w.w. .ww. w.ww')
+const brushes = beat('e.eE e.eE e.eE e.eE', 'e.eE eeeE e.eE eEeE')
+
+const bassline = chosen('bass', [
+  "<[~@4 0@3 0 4@4 0@2 1@2] [~@4 0@3 0 4@4 2@2 1@2]>",
+  "<[0@6 4@2 ~@2 0@2 4@2 0@2] [0@6 2@2 ~@2 4@2 1@2 0@2]>",
+  "<[0@3 ~ 0 ~ 4@2 ~@2 7@2 4@2 ~@2] [0@3 ~ 0 ~ 6@2 ~@2 4@2 1@2 ~@2]>",
+])
+const otherBass = chosen('bass', [
+  "<[0 ~ ~ 0 ~ ~ 7 ~ 4 ~ ~ 4 2 ~ 1 ~] [0 ~ ~ 0 ~ ~ 7 ~ 6 ~ ~ 4 2 ~ -1 ~]>",
+  "<[0@4 2@4 4@4 2@2 1@2] [0@4 4@4 7@4 4@2 1@2]>",
+  "<[~ ~ 0 0 ~ ~ 4@2 ~ ~ 0 0 ~ ~ 1@2] [~ ~ 0 0 ~ ~ 7@2 ~ ~ 4 4 ~ ~ 2@2]>",
+])
+
+const quejio = chosen('hook', [
+  "<[~@4 4@3 5 4@2 3@2 2@4] [~@4 3@3 4 3@2 2@2 1@4] [~@4 2@3 3 4@2 5@2 7@4] [5 4 3 2 1 ~ 2 1 0@8]>",
+  "<[~@4 7 7 8 7 ~@2 5 4 5@4] [~@4 5 5 7 5 ~@2 4 3 4@4] [~@4 4 4 5 4 ~@2 3 2 3@4] [~@2 2 3 2 1 0 1 0@8]>",
+  "<[0@3 4@3 4@2 5 4 3 2 4@4] [1@3 5@3 5@2 7 5 4 3 5@4] [2@3 7@3 7@2 9 8 7 5 8@4] [7@2 5@2 4@2 2@2 1@2 0@6]>",
+])
+const picado = chosen('hook', [
+  "<~ [~@8 0 1 2 3 4 3 2 1] ~ [4 5 7 8 9 8 7 5 4 3 2 1 0@4]>",
+  "<~ [~@10 7 8 7 5 4 3] ~ [~@12 2 1 0 ~]>",
+  "<[~@12 9 8 7 ~] ~ [~@6 4 4 5 ~ 7 ~ 8 ~ 7 ~] ~>",
+])
+const rasgueo = voiced(harmony, [0, 4, 7, 9], 52).struct("<[~ ~ ~ ~ x ~ ~ ~ x ~ x ~ x x x ~] [~ ~ ~ ~ x ~ ~ x x ~ ~ x x ~ x ~]>")
+
+$: drums({ intro: beat('.... u... u... u...', '.... U... U... U...'), build: stack(beat('K... ..k. K... ....').velocity(.8), roll('handClap', .4)), 'drop finale': withFills(byFury(compas, jaleo), fills), second: withFills(jaleo, fills), breakdown: beat('.... u... u... u...'), rise: shortRoll('handClap', .5), switchUp: withFills(beat('K... ..k. K... ..k.'), fills), lull: taconeo.velocity(.6) })
+$: tops({ 'intro build': taconeo.velocity(.7), 'drop finale': byMotion(taconeo, brushes), second: stack(byMotion(taconeo, brushes), beat('..i. .... ..i. ....')), switchUp: stack(taconeo, beat('..o. ..o. ..o. ..o.')), breakdown: brushes.velocity(.5) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subTone(bassOver(otherBass, harmony)), 'breakdown lull': subTone(bassOver("0@8 1@8", harmony)).gain(.45) })
+$: bass({ 'drop finale': stack(doubleBass(bassOver(bassline, harmony)), roundBass(bassOver(bassline, harmony, 1), 340).velocity(.75)), 'second switchUp': stack(doubleBass(bassOver(otherBass, harmony)), reese(bassOver(otherBass, harmony, 1), 440).velocity(.4)), 'intro build lull': pluckedCello(bassOver(bassline, harmony, 1)).velocity(.6) })
+$: hook({ intro: struck('danTranh', picado, 4), build: struck('harpsichord', quejio, 4).lpf(saw.range(1000, 7000).slow(4)), drop: stack(struck('danTranh', quejio, 4), struck('strumstick', quejio, 3).gain(.6), flowing(struck('harpsichord', picado, 4).gain(.45))), breakdown: stack(sung('flute', quejio, 4).gain(.7), struck('harp', quejio, 3).gain(.7)), rise: struck('harpsichord', picado, 4),
+  second: stack(struck('harpsichord', quejio, 4).gain(.6), struck('strumstick', quejio, 3).gain(.8), sung('violinsLong', quejio, 4).gain(.35), flowing(struck('danTranh', picado, 4))), switchUp: struck('strumstick', picado, 4), lull: struck('harp', quejio, 4), finale: stack(struck('danTranh', quejio, 4), struck('harpsichord', quejio, 4).gain(.4), flowing(struck('strumstick', picado, 4))) })
+$: pads({ 'drop finale': sampled('strumstick', rasgueo, .8).gain(.55), second: sampled('harpsichord', rasgueo, .5).gain(.45), 'intro breakdown lull': bowedPad('cellosTremolo', voiced(harmony, fifths, 45)).gain(.6), 'build switchUp': sampled('strumstick', rasgueo, .5).gain(.45) })
+$: softTransitions()

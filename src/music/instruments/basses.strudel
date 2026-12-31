@@ -1,0 +1,32 @@
+const subTone = (line) => line.s('sine').attack(.003).decay(.25).sustain(.85).release(.05).gain(.95)
+const subDropped = (line) => subTone(line).penv(9).pdecay(.05)
+const subBoom = (line) => line.s('sine').penv(14).pdecay(.05).attack(.002).decay(.7).sustain(.25).release(.08).gain(1)
+
+const organBass = (line) => stack(
+  line.s('sine').fmi(1.7).fmh(2).fmdecay(.1).fmsustain(.12).attack(.002).decay(.2).sustain(.2).release(.04).gain(.95),
+  line.s('fmKeys').release(.05).gain(.55),
+)
+const warpedBass = (line, bend = -4) => line.s('supersaw').unison(3).detune(.24).spread(.15).penv(bend).pdecay(.14).attack(.002).decay(.3).sustain(.55).release(.04)
+  .lpf(260).lpenv(3.4).lpdecay(.2).lpsustain(.22).lpq(7).ftype('24db').distort(1.4).gain(.8)
+const reese = (line, brightness = 520) => line.s('supersaw').unison(4).detune(.36).spread(.3).attack(.012).decay(.1).sustain(1).release(.07)
+  .lpf(brightness).lpq(2).lprate(.21).lpdepth(.8).ftype('24db').distort(1).gain(.8)
+const wobble = (line, rate, depth = 1700) => line.s('supersaw').unison(2).detune(.12).spread(.1).attack(.004).decay(.1).sustain(1).release(.03)
+  .lpf(depth * .52).lpdepthfrequency(depth).lpsync(rate).lpq(5).ftype('24db').distort(1.8).gain(.8)
+const growl = (line, vowels, rate, depth = 2600) => stack(
+  line.s('supersaw').unison(2).detune(.1).spread(.2).fmi(2.6).fmh(.5).attack(.003).decay(.1).sustain(1).release(.03).vowel(vowels).distort(2.6).gain(1.1),
+  line.s('sawtooth').fmi(1.2).fmh(1).attack(.003).decay(.1).sustain(1).release(.03).lpf(depth * .55).lpdepthfrequency(depth).lpsync(rate).lpq(8).distort(2).gain(.62),
+)
+const acid = (line, brightness = 260) => line.s('sawtooth').attack(.002).decay(.16).sustain(.2).release(.02).lpf(brightness).lpenv(4.2).lpdecay(.13).lpq(15).ftype('24db').distort(1.6).gain(.75)
+const donk = (line) => line.s('sine').fmi(5).fmh(2).fmdecay(.045).penv(14).pdecay(.03).attack(.001).decay(.17).sustain(0).release(.02).gain(1.1)
+const offbeatBass = (line) => line.s('supersaw').unison(2).detune(.1).attack(.002).decay(.16).sustain(.35).release(.02).lpf(420).lpenv(2.4).lpdecay(.09).lpq(3).ftype('24db').distort(1.2).gain(.85)
+const foghorn = (line, bend = -7) => line.s('sawtooth').fmi(1.4).fmh(1).penv(bend).pdecay(.12).attack(.006).decay(.2).sustain(.9).release(.04).lpf(700).lpenv(1.6).lpdecay(.25).lpq(6).ftype('24db').distort(1.8).gain(.72)
+const neuroBass = (line, rate, colour = 900) => stack(
+  line.s('supersaw').unison(4).detune(.42).spread(.35).attack(.003).decay(.1).sustain(1).release(.03).lpf(colour * 2.4).lpdepthfrequency(colour * 3).lpsync(rate).lpq(3).phaser(rate).phaserdepth(.8).distort(2.4).gain(.62),
+  line.s('sawtooth').fmi(2).fmh(1.5).attack(.003).decay(.12).sustain(.8).release(.02).bpf(colour).bpdepthfrequency(colour * 1.6).bpsync(rate).bpq(3).distort(3).gain(.6),
+)
+const uprightBass = (line) => stack(
+  playedOn('bassPluck', line).release(.06).gain(1),
+  line.s('triangle').attack(.004).decay(.2).sustain(.3).release(.05).lpf(700).gain(.4),
+)
+const pluckedCello = (line) => playedOn('cellosPluck', line).release(.05).gain(.95)
+const roundBass = (line, brightness = 300) => line.s('sawtooth').attack(.004).decay(.2).sustain(.3).release(.04).lpf(brightness).lpenv(1.8).lpdecay(.14).lpq(1.5).ftype('24db').gain(.8)

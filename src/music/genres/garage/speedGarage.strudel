@@ -1,0 +1,44 @@
+const harmony = chosen('harmony', ["<0 0 3 4>", "<0 0 0 5 0 0 3 6>", "<0 5 0 6>"])
+const beat = drummer(kitOf('kickHouse', 'snareGarage', .85))
+
+const fourFour = stack(beat('K... K... K... K...'), beat('.... p.g. .... p..g', '.... p..g .g.. p.gg'))
+const tumbling = stack(beat('K... K... K... K..k'), beat('.g.. P.g. .gs. P.sg', '..sg P..g s.g. Pgsg'))
+const fills = [stack(beat('K... K... K... K...'), beat('.... p... s.s. PsPs')), beat('K... K... ..S. S.SS'), stack(beat('K... K... K... ....'), beat('.... p.s. s.sg SSSS')), beat('K... .... S.S. ....')]
+const skips = beat('..O. ..Oh ..O. .hOh', '..Oh ..O. h.O. ..Oh')
+const running = beat('jhOj jhOh jhOj hhOh', 'jhOh jhOj jhOh jhOE')
+
+const bassline = chosen('bass', [
+  "<[~ ~ 0@2 ~ ~ 0 0 ~ ~ 7@2 ~ ~ 4@2] [~ ~ 0@2 ~ 0 ~ ~ 2@3 ~ 0@2 ~ ~]>",
+  "<[~ ~ 0 0 ~ ~ 0@2 ~ 7 ~ 6 ~ ~ 4 ~] [~ ~ 0 0 ~ ~ 0@2 ~ 2 ~ 4 ~ ~ 7@2]>",
+  "<[0 ~ ~ 0 ~ ~ 0@2 ~ ~ 4 ~ ~ 7@3] [~ ~ 0@2 ~ ~ 6@2 ~ ~ 4@2 ~ ~ 2 ~]>",
+])
+const rudeBass = chosen('bass', [
+  "<[0@2 ~ 0 ~ ~ 7@2 ~ ~ 0 ~ 9@2 7 ~] [~ ~ 0@2 ~ 0 ~ 4 ~ ~ 6@3 ~ 4 ~]>",
+  "<[~ 0 ~ 0 ~ ~ 0@3 ~ 7 ~ ~ 7 ~ ~] [~ 0 ~ 0 ~ ~ 4@3 ~ 2 ~ ~ 0 ~ ~]>",
+  "<[0@3 ~ ~ ~ 0@3 ~ ~ ~ 7@2 6@2] [0@3 ~ ~ ~ 4@3 ~ ~ ~ 2 ~ 0 ~]>",
+])
+const bends = "<-5 7 -12 3>"
+
+const shout = chosen('hook', [
+  "<[4 ~ ~ 4 ~ 6 4 ~] [~ ~ 7 ~ 6 ~ 4 ~] [4 ~ ~ 4 ~ 6 7 ~] [~ 9 ~ 7 ~ ~ ~ ~]>",
+  "<[7 7 ~ 4 ~ ~ 7 ~] [7 7 ~ 9 ~ ~ ~ ~] [7 7 ~ 4 ~ ~ 2 ~] [4 ~ 2 ~ 0 ~ ~ ~]>",
+  "<[~ 0 ~ 4 ~ 0 ~ 7] [~ ~ 6 ~ 4 ~ ~ ~] [~ 0 ~ 4 ~ 0 ~ 9] [~ ~ 7 ~ 6 ~ 4 ~]>",
+])
+const chops = chopped('choir', shout, 4).penv("<4 -3 5>").pdecay(.06).vowel("<a e a o>").gain(1)
+const jig = chosen('hook', [
+  "<[0 2 4 2 7 4 6 4] [5 4 2 4 0 ~ ~ ~] [0 2 4 7 9 7 6 4] [6 ~ 4 ~ 2 ~ 1 ~]>",
+  "<[7 ~ 7 6 4 ~ 6 7] [9 7 6 4 ~ ~ ~ ~] [7 ~ 7 6 4 ~ 2 4] [3 5 7 5 4 ~ ~ ~]>",
+  "<[4 4 6 4 2 ~ 0 2] [4 ~ 7 ~ ~ ~ ~ ~] [4 4 6 4 2 ~ 4 6] [7 ~ 4 ~ ~ ~ ~ ~]>",
+])
+const organStabs = memorised(harmony, minorStab, 4).struct("<[~ ~ x ~ ~ ~ x x ~ ~ x ~ ~ ~ x ~] [~ ~ x ~ ~ x ~ ~ ~ ~ x ~ x ~ ~ ~]>")
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), roll('clapWide', .5)), drop: withFills(byFury(fourFour, tumbling), fills), rise: shortRoll('snareGarage'), breakdown: beat('.... p... .... p...'),
+  second: withFills(tumbling, fills), switchUp: withFills(beat('K... S..k ..K. S..g', 'K..k S... .kK. S.gg'), fills), finale: withFills(tumbling, fills), lull: beat('.... p... .... p.p.') })
+$: tops({ 'intro build': skips, 'drop finale': byMotion(skips, running), second: stack(byMotion(skips, running), beat('l..l ..l. l..l ..l.').velocity(.45)), switchUp: beat('.hhO .hhh .hhO hhhh') })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subDropped(bassOver(rudeBass, harmony)), breakdown: subTone(bassOver("0@14 ~ ~", harmony)).gain(.6) })
+$: bass({ drop: warpedBass(bassOver(bassline, harmony, 1), bends), second: stack(warpedBass(bassOver(rudeBass, harmony, 1), bends), organBass(bassOver(rudeBass, harmony, 2)).velocity(.35)), switchUp: wobble(bassOver(rudeBass, harmony, 1), "<6 8 12 4>", 1500), finale: warpedBass(bassOver(bassline, harmony, 1), "<7 -12 5 -7>") })
+$: hook({ 'intro build': chops.lpf(2200), drop: stack(chops, flowing(struck('danTranh', jig, 4).gain(.7))), breakdown: stack(sung('recorder', jig, 4), struck('harp', jig, 3).gain(.7)), rise: chops.fast(2), second: stack(sung('recorder', jig, 4), chops.velocity(.6).late(.5)),
+  switchUp: struck('strumstick', jig, 4).gain(1.1), lull: struck('harp', jig, 4), finale: stack(chops, flowing(sung('recorder', jig, 5).gain(.6))) })
+$: pads({ 'drop finale': sampled('fmKeys', organStabs, .6).gain(.8), second: stack(sampled('organ', organStabs, .5).gain(.7), sawStab(organStabs, 700)), 'breakdown lull': bowedPad('cellosLong', voiced(harmony, seventh, 52)), 'build switchUp': sampled('fmKeys', organStabs, .4).gain(.6) })
+$: effects({ rise: s('siren').n(0).slow(2).gain(.3), second: oneAndDone(dubSiren(tuned("7", 4)), 8) })
+$: transitions()

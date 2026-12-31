@@ -1,0 +1,32 @@
+const harmony = chosen('harmony', ["<0 3 0 6>", "<0 0 2 2 3 3 3 3>", "<0 6 3 3>"])
+const beat = drummer(kitOf('kickGarage', 'snareBreak', .55))
+
+const surf = stack(beat('K... .... K... ....', 'K... .... K... ..K.'), beat('.... S... .... S...').room(.35), beat('.... .... ..K. ....'))
+const thrash = stack(beat('K.K. .... K.K. ....', 'K... ..K. K.K. ..K.'), beat('.... S... .... S...', '.... S..S .S.. S...').room(.35))
+const fills = [beat('S.SS S.SS TTTT tttt'), beat('K... S... S.S. SSSS'), beat('K.K. S... K.K. SSSS'), beat('TtTt TtTt SSSS SSSS')]
+const hats = beat('h.h. h.h. h.h. h.h.', 'h.h. h.h. h.h. h.hO')
+const slosh = beat('O.O. O.O. O.O. O.O.', 'O.O. O.O. O.O. O.OO')
+const wall = (chords, brightness) => chords.s('supersaw').unison(5).detune(.38).spread(.9).attack(.04).decay(.3).sustain(.8).release(.2).lpf(brightness).distort(.9).gain(.15)
+const fuzz = (brightness) => wall(voiced(harmony, triad, 50).struct("x*8"), brightness)
+
+const bassline = chosen('bass', [
+  "<[0 0 0 0 0 0 0 0] [0 0 0 0 0 0 4 2]>",
+  "<[0 0 7 0 0 7 4 2] [0 0 7 0 6 4 2 1]>",
+  "<[0@3 0@3 0@2 4@3 4@3 6@2] [0@3 0@3 0@2 2@3 4@3 1@2]>",
+])
+const sugar = chosen('hook', [
+  "<[4 ~ 4 ~ 5 4 2 ~] [4 ~ ~ 2 0 ~ ~ ~] [4 ~ 4 ~ 5 7 5 ~] [4@6 ~@2]>",
+  "<[7@3 6@3 4@2] [2@3 3@3 4@2] [7@3 6@3 9@2] [7@8]>",
+  "<[0 2 4 ~ 4 ~ 2 0] [3 ~ 4 ~ 2 ~ ~ ~] [0 2 4 ~ 7 ~ 5 4] [6@4 4@4]>",
+])
+const feedback = chosen('hook', ["<~ [11@12 ~@4]>", "<[~ ~ ~ ~ 14@8 ~@4] ~>", "<~ ~ ~ [~ ~ 9 11 14@8 ~@4]>"])
+const tune = (line) => line.s('square').attack(.01).decay(.2).sustain(.6).release(.1).lpf(2400).vib(5).vibmod(.15).gain(.2).room(.5)
+
+$: drums({ intro: beat('.... .... .... ....', 'K... K... K... K...').velocity(.6), build: stack(beat('K... K... K... K...'), roll('snareBreak', .4)), 'drop finale': withFills(byFury(surf, thrash), fills), second: withFills(thrash, fills), breakdown: beat('K... .... .... ....').velocity(.6), rise: shortRoll('snareBreak', .55), switchUp: withFills(stack(beat('K... .... ..K. ....'), beat('.... .... S... ....').room(.5)), fills), lull: beat('.... .... S... ....').room(.6).velocity(.4) })
+$: tops({ 'intro build': hats, 'drop finale': byMotion(slosh, stack(slosh, beat('.m.m .m.m .m.m .m.m'))), second: stack(byMotion(slosh, stack(slosh, hats.late(.0625))), beat('c... .... .... ....').velocity(.5)), switchUp: beat('d.d. d.d. d.d. d.d.'), 'breakdown lull': beat('j.j. j.j. j.j. j.j.').velocity(.3) })
+$: sub({ 'drop finale second switchUp': subTone(bassOver("0@8 0@8", harmony)).velocity(.5), 'breakdown lull': subTone(bassOver("0@14 ~ ~", harmony)).gain(.45) })
+$: bass({ 'intro build': roundBass(bassOver(bassline, harmony, 1), 280), 'drop finale': stack(doubleBass(bassOver(bassline, harmony)), roundBass(bassOver(bassline, harmony, 1), 420).distort(.8).velocity(.5)), second: stack(doubleBass(bassOver(chosen('bass', [bassline], 1), harmony)), roundBass(bassOver(chosen('bass', [bassline], 1), harmony, 1), 600).distort(1).velocity(.5)), switchUp: roundBass(bassOver("0@6 ~@2 0@6 6@2", harmony, 1), 350) })
+$: hook({ build: tune(tuned(sugar, 3)), drop: stack(tune(tuned(sugar, 4)), sung('choir', sugar, 3).gain(.6), flowing(chopped('violinsLong', feedback, 4).gain(.4))), breakdown: stack(sung('choir', sugar, 3), struck('piano', sugar, 4).gain(.7)), rise: chopped('strumstick', "0*8", 3),
+  second: stack(sung('violinsLong', sugar, 4).gain(.7), struck('strumstick', sugar, 3), tune(tuned(sugar, 3)).gain(.14), flowing(struck('glockenspiel', sugar, 4).gain(.35))), switchUp: stack(struck('piano', sugar, 4), sung('violinsLong', feedback, 4).gain(.5)), lull: struck('vibraphone', sugar, 4).gain(.7), finale: stack(tune(tuned(sugar, 4)), sung('choir', sugar, 4).gain(.6), struck('strumstick', sugar, 3)) })
+$: pads({ 'intro lull': warmPad(voiced(harmony, seventh, 52), 900).gain(.25), build: fuzz(saw.range(500, 2400).slow(4)), 'drop finale': stack(fuzz(1900), warmPad(voiced(harmony, ninth, 55), 1400).gain(.18)), second: stack(fuzz(2600), warmPad(voiced(harmony, ninth, 55), 1600).gain(.18)), breakdown: bowedPad('violinsLong', voiced(harmony, ninth, 55)), switchUp: wall(voiced(harmony, fifths, 45).struct("<[x x] [x@3 x]>"), 1200).gain(.22) })
+$: transitions()

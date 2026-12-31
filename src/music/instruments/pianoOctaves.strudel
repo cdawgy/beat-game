@@ -1,0 +1,4 @@
+const highestPianoRecording = 87
+const pianoInReach = (part) => part.withValue((value) => (value.note > highestPianoRecording ? { ...value, note: value.note - 12 } : value))
+const pianoInOctaves = (line, upper = .7) => pianoInReach(stack(struck('piano', line, 3), struck('piano', line, 4).gain(upper)))
+const montunoInOctaves = (riff, upper = .6) => pianoInReach(stack(sampled('piano', rooted(riff, 3), .8), sampled('piano', rooted(riff, 4), .8).gain(upper)))

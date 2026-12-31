@@ -1,0 +1,40 @@
+const harmony = chosen('harmony', ["<0 3 4 3>", "<0 0 4 4 4 4 0 0>", "<3 4 0 0>"])
+const beat = drummer(handKitOf('kickDeep', 'snareSteel', .3))
+
+const clave = beat('w..w ..w. ..w. w...').velocity(.75)
+const marcha = stack(beat('.... ..k. .... ..k.').velocity(.55), beat('..q. ..QQ ..q. ..QQ'), beat('.... .... .... s...').velocity(.4))
+const martillo = stack(marcha, beat('bbbb bbbB bbbb bbbB', 'bbbb bbbB bbBb bbBB').velocity(.5))
+const caliente = stack(beat('.... ..k. .... ..k.', '.... ..k. .... k.k.').velocity(.6), beat('..q. ..QQ ..q. ..QQ', '..q. .qQQ ..q. qQQQ'), beat('bbbb bbbB bbBb bBbB').velocity(.55), beat('.... s... .... s...', '.... s... ..s. s.ss').velocity(.5))
+const fills = [beat('..q. ..QQ SsSs SSSS'), beat('bBbB bBbB BBBB BBBB'), beat('k..k ..k. tttt TTTT'), beat('..q. .... SS.S S.SS')]
+const maracas = beat('Jj.j Jj.j Jj.j Jj.j')
+const campana = beat('L.l. L.ll L.l. L.ll').velocity(.7)
+
+const tumbao = chosen('bass', [
+  "<[~@6 4@6 0@4] [~@6 4@6 2@4]>",
+  "<[0@3 ~@3 4@6 7@4] [0@3 ~@3 4@6 2@4]>",
+  "<[~@3 2@3 4@6 0@4] [~@3 2@3 4@6 -1@4]>",
+])
+const andante = chosen('bass', ["<[0@6 4@6 7@2 6@2] [0@6 2@6 4@2 1@2]>", "<[~@6 0@6 4@4] [~@3 0@3 4@6 2@4]>"])
+
+const tres = chosen('hook', [
+  "<[0 ~ 2 4 ~ 4 7 ~] [~ 2 ~ 4 ~ 7 ~ 4] [1 ~ 3 4 ~ 4 8 ~] [~ 3 ~ 4 ~ 6 ~ 4]>",
+  "<[7 7 ~ 4 ~ 9 ~ 7] [~ 4 ~ 2 4 ~ 7 ~] [8 8 ~ 4 ~ 10 ~ 8] [~ 6 ~ 4 6 ~ 8 ~]>",
+  "<[4 ~ 7 ~ 9 7 ~ 4] [~ 2 4 ~ 2 0 ~ ~] [4 ~ 8 ~ 10 8 ~ 4] [~ 3 4 ~ 3 1 ~ ~]>",
+])
+const sonero = chosen('hook', [
+  "<[4@3 5 4 ~ 2 ~] [0@4 ~@4] [3@3 4 6 ~ 4@2] [2@4 ~@4] [4@3 5 7 ~ 9@2] [8@3 6 4@4] [5 ~ 4 ~ 2 ~ 1 ~] [0@6 ~@2]>",
+  "<[7 ~ 7 6 ~ 7 9@2] [8@2 6@2 4@4] [7 ~ 7 6 ~ 7 11@2] [9@2 8@2 7@4]>",
+])
+const coro = chosen('hook', ["<~ [~ ~ 7 ~ 7 9 ~ 7] ~ [~ ~ 9 ~ 8 ~ 7@2]>", "<~ [~@4 4@2 7@2] ~ [~@4 6@2 4@2]>"])
+const guajeo = chosen('hook', ["<[0 ~ 4 2 ~ 4 ~ 0 ~ 4 2 ~ 4 ~ 2 ~]>", "<[~ 7 ~ 4 2 ~ 4 7 ~ 4 ~ 2 4 ~ 7 ~]>"])
+
+$: drums({ intro: clave, build: stack(clave, marcha.velocity(.8), roll('bongo', .35)), drop: stack(clave, withFills(byFury(martillo, caliente), fills)), 'breakdown lull': stack(clave, beat('..q. ..QQ ..q. ..QQ').velocity(.7)),
+  rise: shortRoll('conga', .5), second: stack(clave, withFills(caliente, fills)), switchUp: stack(clave, withFills(stack(beat('.... ..k. .... ..k.'), beat('qQ.q .qQ. qQ.q .qQq')), fills)), finale: stack(clave, withFills(caliente, fills)) })
+$: tops({ 'intro build': maracas.velocity(.7), 'drop finale': stack(maracas, byMotion(silence, campana.velocity(.6))), second: stack(maracas, campana), switchUp: campana, breakdown: maracas.velocity(.4) })
+$: bass({ 'drop finale': uprightBass(bassOver(tumbao, harmony, 1)), 'second switchUp': uprightBass(bassOver(andante, harmony, 1)), 'build lull': uprightBass(bassOver("~@6 4@6 0@4", harmony, 1)) })
+$: sub({ 'drop finale': subTone(bassOver(tumbao, harmony)).gain(.35), 'second switchUp': subTone(bassOver(andante, harmony)).gain(.35) })
+$: hook({ 'intro build': struck('strumstick', tres, 3).gain(.6), drop: stack(struck('strumstick', tres, 3), sung('flute', sonero, 4).gain(.6), flowing(sung('choir', coro, 3).vowel("a").gain(.65))),
+  breakdown: stack(sung('choir', sonero, 3).vowel("o").gain(.7), struck('strumstick', tres, 3).gain(.5)), second: stack(struck('strumstick', tres, 3), struck('marimba', sonero, 4).gain(.6), flowing(sung('choir', coro, 3).vowel("e").gain(.75))),
+  switchUp: stack(struck('strumstick', coro, 3), sung('flute', coro, 4).late(1).gain(.6), sung('choir', coro, 3).vowel("a").late(1)), lull: struck('harp', tres, 4).gain(.45), finale: stack(struck('strumstick', tres, 3), sung('flute', sonero, 4).gain(.55), sung('choir', coro, 3).vowel("a").gain(.7)) })
+$: pads({ 'drop finale': montunoInOctaves(guajeo).gain(.3), 'second switchUp': montunoInOctaves(guajeo.rev()).gain(.3), 'intro breakdown lull': bowedPad('cellosLong', voiced(harmony, fifths, 48)).gain(.3), build: montunoInOctaves(guajeo).gain(.2) })
+$: softTransitions()

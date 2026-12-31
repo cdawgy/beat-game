@@ -1,0 +1,4 @@
+const bubbled = (chords) => sampled('organ', chords.struct("[~ ~ x ~ x ~ x ~]*2"), .35).velocity("[.5 .5 .55 .5 1 .5 .6 .5]*2")
+const skanked = (instrument, chords, length = .28) => sampled(instrument, chords.struct("[~ ~ x ~]*2"), length)
+const upbeat = (instrument, chords, length = .22) => sampled(instrument, chords.struct("[~ x]*4"), length)
+const thrown = (part, feedback = .5) => part.delay(.55).delaysync(3 / 8).delayfeedback(feedback)

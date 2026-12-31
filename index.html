@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Beatwalker</title>
+    <meta name="description" content="A free fantasy roguelike in your browser where everything lands on the beat. Hear the call, dodge the answer." />
+    <meta name="theme-color" content="#1d1330" />
+    <link rel="canonical" href="https://beatwalker.dawgbox.xyz/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Beatwalker" />
+    <meta property="og:title" content="Beatwalker" />
+    <meta property="og:description" content="A free fantasy roguelike in your browser where everything lands on the beat. Hear the call, dodge the answer." />
+    <meta property="og:url" content="https://beatwalker.dawgbox.xyz/" />
+    <meta property="og:image" content="https://beatwalker.dawgbox.xyz/share.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A hooded wanderer looks out over a night valley with a volcano, a dragon and beams of coloured light." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/node_modules/@fontsource/grenze-gotisch/files/grenze-gotisch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/alegreya-sans/files/alegreya-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <canvas id="title-stage"></canvas>
+
+    <div id="display" hidden>
+      <div id="experience" class="leaded"><div id="experience-fill"></div></div>
+      <div id="status">
+        <strong class="level-hex glass glass-hex"><span class="spoken">Level </span><span id="level"></span></strong>
+        <span id="gold"></span>
+        <span id="slain"></span>
+      </div>
+      <div id="clock"></div>
+      <div id="boss" hidden>
+        <strong id="boss-name"></strong>
+        <div class="boss-track leaded"><div id="boss-fill"></div></div>
+      </div>
+      <div id="belongings" class="honeycomb"></div>
+      <div id="powers"></div>
+      <div id="pack-hint"><kbd>Tab</kbd> Your pack</div>
+      <div id="compass" aria-hidden="true"></div>
+      <aside id="quest-log" class="glass glass-pointer" data-state="closed">
+        <div class="fold tale"><div>
+          <h2 id="quest-realm"></h2>
+          <p id="quest-story"></p>
+        </div></div>
+        <div class="fold task"><div>
+          <p id="quest-objective" aria-live="polite"></p>
+          <p id="quest-tally"></p>
+          <div id="quest-steps" class="facets"></div>
+          <p id="quest-hint"></p>
+        </div></div>
+      </aside>
+    </div>
+
+    <div id="curtain"></div>
+
+    <div id="announcement" role="status">
+      <strong id="announcement-title"></strong>
+      <span id="announcement-subtitle"></span>
+    </div>
+
+    <section id="level-up" class="screen" role="dialog" aria-labelledby="level-up-heading" hidden>
+      <h2 id="level-up-heading">Choose one</h2>
+      <div id="choices"></div>
+      <div class="carried"><span>You carry</span><div id="level-up-carried"></div></div>
+      <p class="seed"></p>
+    </section>
+
+    <section id="pack" class="screen" role="dialog" aria-labelledby="pack-heading" hidden>
+      <h2 id="pack-heading">Your pack</h2>
+      <div class="pack-columns">
+        <div><h3>Weapons</h3><ul id="pack-weapons"></ul></div>
+        <div><h3>Relics</h3><ul id="pack-relics"></ul></div>
+      </div>
+      <button id="pack-close" class="action glass glass-long" type="button">Back to the fight <kbd>Tab</kbd></button>
+    </section>
+
+    <section id="treasure" class="screen" role="dialog" aria-labelledby="treasure-heading" hidden>
+      <h2 id="treasure-heading"></h2>
+      <ul id="treasure-rewards"></ul>
+      <p id="treasure-description"></p>
+      <button id="continue" class="action glass glass-long" type="button">Continue</button>
+      <p class="seed"></p>
+    </section>
+
+    <section id="result" class="screen" role="dialog" aria-labelledby="result-heading" hidden>
+      <div class="panel glass glass-cut">
+        <h2 id="result-heading"></h2>
+        <dl>
+          <div><dt>Time</dt><dd id="result-time"></dd></div>
+          <div><dt>Level</dt><dd id="result-level"></dd></div>
+          <div><dt>Slain</dt><dd id="result-slain"></dd></div>
+          <div><dt>Gold earned</dt><dd id="result-gold"></dd></div>
+        </dl>
+        <div id="result-belongings" class="honeycomb"></div>
+        <div id="result-unlocked" hidden>
+          <h3>Unlocked</h3>
+          <ul id="result-unlocked-items"></ul>
+        </div>
+        <div class="actions">
+          <button id="again" class="action glass glass-long" type="button">Go again</button>
+          <button id="to-menu" class="action quiet glass glass-long" type="button">Main menu</button>
+        </div>
+        <p class="seed"></p>
+      </div>
+    </section>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

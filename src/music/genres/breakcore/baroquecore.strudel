@@ -1,0 +1,38 @@
+const harmony = chosen('harmony', ["<0 3 4 0>", "<0 0 3 3 6 6 4 4>", "<0 5 3 4>"])
+const beat = drummer(kitOf('kickBreak', 'snareBreak', .6))
+const echoed = (part, gap = .1875, level = .45) => stack(part, part.late(gap).velocity(level))
+
+const amen = slowcatPrime(beat('K.K. S..g .gKK S..g'), beat('K.K. S..g .gKK S..g'), beat('K.K. S..g .gK. ..S.'), beat('.gKK S..g .gK. ..S.'))
+const sliced = amen.bite(8, "<[0 1 2 3 4 5 6 7] [0 1 2 3 [4 4] 5 [6 6 6 6] 7] [4 5 2 3 4 5 [6 6] [7 7 7 7]] [0 [0 0] 2 [2 2 2] 4 4 ~ 7]>")
+const shredded = amen.bite(16, "<[0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15] [0 1 2 3 0 1 2 3 [4 4 4 4] 5 6 7 [12 12] 13 [14 14 14 14] 15] [4 5 6 7 4 5 6 7 4 4 [4 4] [4 4 4 4] ~ ~ 12 13] [0 1 10 11 4 5 [14 14 14] 7 8 9 2 3 [12 12 12 12] [12 12 12 12] ~ ~]>")
+const stops = [beat('S.SS .SS. SS.S SSSS'), beat('K... S... .... ....'), beat('K.KS .gSg SgSg SSSS'), beat('K..S ..S. .... SSSS')]
+const rides = beat('d.d. d.d. d.d. d.d.', 'd.d. d.dh d.d. dhD.')
+const frenzied = beat('dhdh dhdh dhdh dhdO', 'dhdh dhdh dDdh hOhO')
+
+const bassline = chosen('bass', [
+  "<[0@3 0@3 ~@2 0@2 4@3 3@3] [0@3 0@3 ~@2 6@4 4@4] [0@3 0@3 ~@2 0@2 4@3 7@3] [4@6 3@4 1@6]>",
+  "<[0 ~ 7 ~ 6 ~ 4 ~ 3 ~ 4 ~ 6 ~ 7 ~] [3 ~ 10 ~ 9 ~ 7 ~ 4 ~ 6 ~ 8 ~ 6 ~]>",
+  "<[0@8 6@8] [3@8 4@8]>",
+])
+const otherBass = chosen('bass', [
+  "<[0 0 ~ 0 7 ~ 0 ~ 0 0 ~ 0 6 ~ 4 ~]>",
+  "<[0@2 7@2 6@2 4@2 3@2 4@2 6@2 7@2] [0@2 7@2 8@2 7@2 6@2 4@2 3@2 1@2]>",
+  "<[0@6 0@4 6@6] [3@6 3@4 4@6]>",
+])
+const fugue = chosen('hook', [
+  "<[4 7 6 7 4 7 3 7] [2 4 6 4 7 ~ ~ ~] [3 6 5 6 3 6 2 6] [4 6 8 6 7 ~ ~ ~] [4 7 6 7 4 7 3 7] [9 8 7 6 7 ~ 4 ~] [11 10 9 8 9 8 7 6] [7 ~ 6 ~ 7@4]>",
+  "<[0@2 4 3 4@2 2 0] [3@2 6 5 6@2 ~ ~] [4@2 7 6 7@2 9 11] [8@2 6 4 7@4]>",
+  "<[7 ~ 9 ~ 11 ~ 9 ~] [10 ~ 8 ~ 6 ~ ~ ~] [9 ~ 11 ~ 13 ~ 11 ~] [8 ~ 6 ~ 7 ~ ~ ~]>",
+])
+const harpsi = (line, octave = 4) => chopped('harpsichord', line, octave)
+const fiddles = (line, octave = 4) => chopped('violinsShort', line, octave)
+const runs = arpeggio("<[0 1 2 3 4 3 2 1]*2 [4 2 5 3 6 4 7 5]*2>", harmony, triad, 4)
+const vault = voiced(harmony, triad, 55)
+
+$: drums({ intro: beat('K... .... S... ....', 'K... ..K. S... ..g.'), build: stack(amen.velocity(.55), roll('snareBreak', .35)), 'drop finale': withFills(byFury(sliced, shredded), stops), second: withFills(shredded, stops), switchUp: withFills(beat('K... .... S... ..g.', 'K.K. .... S..g .gSg'), stops), 'breakdown lull': beat('r... .... .... ....').velocity(.6), rise: shortRoll('snareBreak') })
+$: tops({ 'intro build': rides.velocity(.7), 'drop finale': byMotion(rides, frenzied), second: byMotion(rides, frenzied), switchUp: beat('..o. ..o. ..o. .oo.'), 'breakdown lull': beat('.... h... .... h...').velocity(.6) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.85), 'second switchUp': subTone(bassOver(otherBass, harmony)).gain(.85), breakdown: subTone(bassOver("0@16", harmony)).gain(.45) })
+$: bass({ drop: reese(bassOver(bassline, harmony, 1), 900), second: reese(bassOver(otherBass, harmony, 1), "<1200 1800>"), switchUp: acid(bassOver(otherBass, harmony, 1), 500).velocity(.7), finale: stack(reese(bassOver(chosen('bass', [bassline, otherBass]), harmony, 1), 1600), acid(bassOver(bassline, harmony, 2), 400).velocity(.3)) })
+$: hook({ intro: harpsi(fugue).velocity(.7), build: stack(harpsi(fugue), fiddles(fugue).velocity(.4)), drop: stack(harpsi(fugue), fiddles(fugue).late(.5).velocity(.6)), second: stack(harpsi(fugue), fiddles(fugue, 4).late(1).velocity(.65), flowing(playedOn('harpsichord', runs).gain(.4))), 'breakdown lull': stack(echoed(sung('violinsLong', fugue, 4).gain(.55), .5, .5), struck('tubularBells', "<0 4>", 3).gain(.4)), switchUp: echoed(harpsi(fugue).ply("<1 [1 2] 1 4>"), .125, .5), finale: stack(harpsi(fugue), fiddles(fugue, 5).late(.25).velocity(.55), flowing(playedOn('harpsichord', runs).gain(.45))) })
+$: pads({ 'drop second finale': sampled('violinsShort', vault.struct("<[x ~ ~ x ~ ~ x ~] [x ~ x ~ ~ ~ ~ ~]>"), .7).gain(.5), 'intro breakdown lull': bowedPad('violinsLong', vault).gain(.5), build: bowedPad('violinsTremolo', vault).gain(.5), switchUp: bowedPad('cellosLong', voiced(harmony, fifths, 46)) })
+$: transitions()

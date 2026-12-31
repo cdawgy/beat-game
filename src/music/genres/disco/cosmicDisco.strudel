@@ -1,0 +1,34 @@
+const harmony = chosen('harmony', ["<0 0 0 0 6 6 6 6>", "<0 0 5 5>", "<0 0 3 3 0 0 4 4>"])
+const beat = drummer(kitOf('kickBreak', 'snareDub', .85))
+
+const orbitBeat = stack(beat('K... K... K... K...'), beat('.... S... .... S...'), beat('..T. ...t ..T. .t..', '..T. ...t .tT. ..t.').velocity(.6))
+const comet = stack(beat('K... K... K... K...'), beat('.... S... .... S...'), beat('..Tt ..q. .TtQ .t.q', 't.Tq ..qt .Tq. tqTt').velocity(.65))
+const fills = [beat('K.t. S.t. TtTt TtTT'), stack(beat('K... K... K... K...'), beat('.... S... tttt TTTT')), beat('K... S... K.QQ qqTT'), stack(beat('K... K... .... ....'), beat('.... S... T... T.t.'))]
+const space = beat('..O. ..O. ..O. ..O.')
+const tribal = beat('q.lq .qQ. q.lq .Q.q', 'q.lq .qQ. qQlq .qQq')
+
+const bassline = chosen('bass', [
+  "<[0 0 7 0 0 6 0 0 4 0 7 0 6 0 4 0]>",
+  "<[0 ~ 0 0 ~ 4 ~ 0 ~ 0 6 ~ 4 ~ 2 ~] [0 ~ 0 0 ~ 4 ~ 0 ~ 0 7 ~ 9 ~ 7 ~]>",
+  "<[0@2 4@2 7@2 4@2 0@2 4@2 6@2 4@2] [0@2 4@2 7@2 9@2 7@2 6@2 4@2 2@2]>",
+])
+const deeper = chosen('bass', ["<[0 7 0 ~ 0 7 0 ~ 6 7 ~ 4 ~ 3 2 ~]>", "<[0@6 7@2 ~@2 6@2 4@4] [0@6 7@2 ~@2 9@2 7@4]>"])
+
+const signal = chosen('hook', [
+  "<[4@8] [~@2 6@2 7@4] [9@8] [~@2 8@2 7@4] [4@8] [~@2 2@2 3@4] [4@4 6@4] [7@8]>",
+  "<[0 ~ ~ 4 ~ ~ 7 ~] [~ ~ 6 ~ 4 ~ ~ ~] [0 ~ ~ 4 ~ ~ 9 ~] [~ ~ 7 ~ 6 ~ ~ ~] [0 ~ ~ 4 ~ ~ 11 ~] [~ ~ 9 ~ 7 ~ ~ ~] [2 ~ ~ 3 ~ ~ 6 ~] [~ ~ 4@6]>",
+  "<[11 ~ 9 ~ ~ 7 ~ ~] [~ 4 ~ 6 ~ 7 ~ ~] [11 ~ 9 ~ ~ 14 ~ ~] [~ 13 ~ 11 ~ 9 ~ ~]>",
+])
+const orbitArp = arpeggio("<[0 1 2 3 4 3 2 1]*2 [0 2 4 1 3 5 4 2]*2>", harmony, seventh, 4)
+
+$: drums({ intro: beat('K... K... K... K...'), build: stack(beat('K... K... K... K...'), roll('tomHigh', .35)), drop: withFills(byFury(orbitBeat, comet), fills), 'breakdown lull': beat('T... ..t. .... t...').velocity(.55),
+  rise: shortRoll('tomLow', .45), second: withFills(comet, fills), switchUp: withFills(stack(beat('K... K... K... K...'), beat('.... .... .... S...'), beat('T.tq .TtQ T.tq .tTQ').velocity(.6)), fills), finale: withFills(comet, fills) })
+$: tops({ intro: space, build: tribal, 'drop finale': byMotion(space, stack(space, tribal)), second: stack(tribal, byMotion(space, beat('..O. jjOj ..O. jjOj'))), switchUp: beat('L..l ..L. .lL. l.l.').velocity(.7), breakdown: tribal.velocity(.5) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)).gain(.5), 'second switchUp': subTone(bassOver(deeper, harmony)).gain(.5), 'intro breakdown': subTone(bassOver("0@16", harmony)).gain(.4) })
+$: bass({ 'drop finale': octaveSaw(bassOver(bassline, harmony, 1), sine.range(360, 900).slow(16)), 'second switchUp': squelchBass(bassOver(deeper, harmony, 1), sine.range(260, 800).slow(8)) })
+$: hook({ 'intro build': struck('vibraphone', signal, 4).delay(.4).gain(.7), drop: stack(sung('violinsLong', signal, 4), struck('vibraphone', signal, 4).delay(.35), flowing(playedOn('harp', orbitArp).gain(.45))),
+  breakdown: stack(sung('flute', signal, 4).gain(.7), playedOn('harp', orbitArp).gain(.6)), second: stack(sung('choir', signal, 3).vowel("a").gain(.8), struck('marimba', signal, 4).delay(.3), flowing(playedOn('vibraphone', orbitArp).gain(.5))),
+  switchUp: playedOn('marimba', orbitArp).delay(.3), lull: sung('flute', signal, 4).gain(.5), finale: stack(sung('violinsLong', signal, 4), sung('choir', signal, 3).vowel("o").gain(.6), playedOn('harp', orbitArp).gain(.45)) })
+$: pads({ 'intro build drop': warmPad(voiced(harmony, ninth, 58), 900), 'second finale': stack(warmPad(voiced(harmony, ninth, 58), 1400), sawStab(voiced(harmony, triad, 58).struct("~ ~ x ~"), 700).gain(.25).delay(.5)), 'breakdown lull switchUp': bowedPad('violinsTremolo', voiced(harmony, triad, 66)).gain(.45) })
+$: effects({ 'intro breakdown lull': s('cymbalScrape').gain(.18).room(.6), 'drop second': oneAndDone(s('gong').gain(.25), 8) })
+$: transitions()

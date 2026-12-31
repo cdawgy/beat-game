@@ -1,0 +1,36 @@
+const harmony = chosen('harmony', ["<5 6 0 0>", "<0 0 5 6>", "<3 4 5 6>"])
+const beat = drummer(kitOf('kickHouse', 'snareBreak', .7))
+
+const breakbeat = beat('K..g S.gK .gK. S..g', 'K.K. S.g. .gKK S.g.')
+const stompers = stack(beat('K... K... K... K...'), beat('.gg. S.g. .gg. S.gg', '..g. S..g g.g. SgSg'))
+const fills = [beat('K..g S.S. .SS. SSSS'), beat('K.K. S.g. SSSS SSSS'), beat('K..g S.g. P.P. PPPP'), beat('K... S... K.S. S.SS')]
+const jangling = beat('h.hm h.hm h.hm h.hm', 'h.hm h.hm h.mm hhom')
+const giddy = beat('hmhm hmhm hmhm hmom', 'hmhm hmhO hmhm mmOm')
+
+const bassline = chosen('bass', [
+  "<[0@2 ~@2 0@2 ~@2 0@2 ~ 0 ~ 4 ~@2] [0@2 ~@2 0@2 ~@2 7@2 ~ 4 ~ 0 ~@2]>",
+  "<[0 ~ 0 0 ~@2 0@2 ~@2 4@2 ~@2 7@2] [0 ~ 0 0 ~@2 0@2 ~@2 2@2 ~@2 -1@2]>",
+  "<[~@2 0@2 ~@2 0@2 ~@2 0@2 ~@2 7@2] [~@2 0@2 ~@2 4@2 ~@2 0@2 ~ 4 6 7]>",
+])
+const pianoRhythm = chosen('hook', [
+  "<[x ~ ~ x ~ ~ x ~] [~ x ~ x ~ x x ~]>*1",
+  "<[x ~ x ~ ~ x ~ x] [x ~ ~ x ~ x ~ ~]>*1",
+  "<[~ x x ~ x ~ x ~] [x x ~ x ~ ~ x x]>*1",
+])
+const houseChords = voiced(harmony, [0, 2, 4, 7], 60).struct(pianoRhythm)
+const riff = chosen('hook', [
+  "<[7 ~ 7 4 ~ 7 9 ~] [8 ~ 6 ~ 4 ~ ~ ~] [7 ~ 7 9 ~ 11 9 ~] [7 ~ 6 7 ~ ~ ~ ~]>",
+  "<[4 6 7 ~ 9 ~ 7 ~] [6 ~ 8 ~ 6 ~ 4 ~] [4 6 7 ~ 11 ~ 9 ~] [7 ~ 9 ~ 7@2 ~ ~]>",
+  "<[9 ~ 7 ~ 9 11 ~ 9] [8 ~ ~ 6 ~ ~ ~ ~] [7 ~ 6 ~ 7 9 ~ 7] [4 ~ ~ 2 ~ ~ ~ ~]>",
+])
+const chipmunk = tuned(riff, 4).s('choir').attack(.004).release(.03).clip(.8).penv(3).pdecay(.05).vowel("<a e i a>").gain(.8)
+const alarm = hoover(tuned("<[0@3 0@3 2@2] [4@4 2@4] [0@3 0@3 6@2] [4@8]>", 3))
+
+$: drums({ intro: beat('.g.. S.g. .g.. S.gg').velocity(.7), build: stack(beat('K... K... K... K...'), roll('snareBreak', .45)), 'drop finale': withFills(byFury(breakbeat, stompers), fills), second: withFills(stompers, fills), rise: shortRoll('snareBreak'), breakdown: beat('.... p... .... p..p'), switchUp: withFills(breakbeat.bite(8, "<[0 1 2 3 2 3 6 7] [0 1 2 [3 3] 4 5 6 7]>"), fills), lull: beat('.... p... .... p.p.') })
+$: tops({ 'intro build drop finale': byMotion(jangling, giddy), second: stack(byMotion(jangling, giddy), beat('..O. ..O. ..O. ..O.')), switchUp: giddy })
+$: sub({ 'drop second finale': subTone(bassOver(bassline, harmony)), switchUp: subBoom(bassOver("0@6 ~@2 0@4 ~@4", harmony)), breakdown: subTone(bassOver("0@14 ~@2", harmony)).gain(.5) })
+$: bass({ 'drop finale': organBass(bassOver(bassline, harmony, 1)), second: offbeatBass(bassOver("~ 0 ~ 0 ~ 0 ~ 7", harmony, 1)), switchUp: hoover(bassOver("0@6 ~@2 0@4 ~@4", harmony, 1)).velocity(.7) })
+$: hook({ 'intro build': chipmunk.lpf(2600), drop: stack(chipmunk, flowing(sung('ocarina', riff, 4).gain(.6))), breakdown: stack(sung('ocarina', riff, 4), struck('handChimes', riff, 4).gain(.5)), second: stack(alarm, flowing(chipmunk.velocity(.7))), switchUp: chipmunk, lull: struck('handChimes', riff, 4), finale: stack(chipmunk, sung('ocarina', riff, 4).gain(.6)) })
+$: pads({ 'build drop finale': stack(sampled('piano', houseChords, .7), sawStab(houseChords, 900).velocity(.5)), breakdown: stack(sampled('piano', houseChords, .9), bowedPad('violinsLong', voiced(harmony, triad, 64))), second: sampled('piano', houseChords, .5).gain(.7), 'intro lull': bowedPad('violinsLong', voiced(harmony, triad, 64)), switchUp: sampled('piano', houseChords, .4) })
+$: effects({ 'drop second finale': oneAndDone(s('ballWhistle').struct("~ ~ x [x x]").gain(.25), 8), rise: s('siren').n(0).slow(2).gain(.3) })
+$: transitions()

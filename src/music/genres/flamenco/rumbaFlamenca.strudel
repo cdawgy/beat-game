@@ -1,0 +1,40 @@
+const harmony = chosen('harmony', ["<3 2 1 0>", "<0 0 1 0 3 2 1 0>", "<0 1 2 1>"])
+const beat = drummer(handKitOf('kickHouse', 'snarePop', .7))
+
+const rumba = stack(beat('K... K... K... K...'), beat('...U ..U. ...U ..U.', '...U ..U. ...U ..Uu', '...U ..U. .u.U ..U.'), beat('.u.. .u.. .u.. u...').velocity(.6))
+const fiesta = stack(beat('K... K... K... K..k', 'K... K... K... K.k.'), beat('...U ..U. ...U ..U.', '.u.U ..U. ...U u.UU'), beat('.u.u .u.u .u.u uu.u').velocity(.6))
+const fills = [beat('K... K... U.UU UUUU'), beat('K..K ..K. U..U ..U.'), beat('K... K... w.ww wwww'), beat('K..K ..K. UUU. ....')]
+const heels = beat('..w. ..w. ..ww ..w.', '..w. .ww. ..w. w.w.', '..w. ..ww ..w. .www')
+const shakes = beat('j.Jj j.Jj j.Jj j.Jj', 'j.Jj jjJj j.Jj jJJj')
+
+const bassline = chosen('bass', [
+  "<[0@3 0@3 4@2 0@3 0@3 4@2] [0@3 0@3 4@2 7@3 4@3 2@2]>",
+  "<[0@3 ~@3 0@2 4@3 ~@3 4@2] [0@3 ~@3 0@2 2@3 ~@3 1@2]>",
+  "<[0@3 4@5 0@3 7@3 4@2] [0@3 4@5 0@3 2@3 1@2]>",
+])
+const otherBass = chosen('bass', [
+  "<[~@3 0@3 7@2 ~@3 4@3 2@2] [~@3 0@3 7@2 ~@3 6@3 4@2]>",
+  "<[0 ~ ~ 0 ~ ~ 4 ~ 7 ~ ~ 4 ~ ~ 2 ~] [0 ~ ~ 0 ~ ~ 4 ~ 6 ~ ~ 4 ~ ~ 1 ~]>",
+  "<[0@6 4@6 7@4] [0@6 4@6 2 1 0@2]>",
+])
+
+const copla = chosen('hook', [
+  "<[4 4 5 4 ~ 3 2 ~ 3 3 4 3 ~ 2 1 ~] [2 2 3 2 ~ 1 0 ~ 0@4 ~@4] [4 4 5 4 ~ 3 2 ~ 5 ~ 7 ~ 5 ~ 4 ~] [3 2 1 2 1 0 1 ~ 0@4 ~@4]>",
+  "<[7 ~ ~ 7 ~ ~ 8 7 5@6 ~@2] [5 ~ ~ 5 ~ ~ 7 5 4@6 ~@2] [4 ~ ~ 4 ~ ~ 5 4 3@3 2@3 1@2] [2 1 0 1 0@8 ~@4]>",
+  "<[0 2 4 ~ 4 ~ 5 4 ~ 2 ~ 4 ~ ~ ~ ~] [1 3 5 ~ 5 ~ 7 5 ~ 3 ~ 5 ~ ~ ~ ~] [2 4 7 ~ 7 ~ 8 7 ~ 9 ~ 8 7 ~ 5 ~] [4 ~ 3 ~ 2 ~ 1 ~ 0@4 ~@4]>",
+])
+const falseta = chosen('hook', [
+  "<~ [~@8 7 8 7 5 4 3 2 1] ~ [~@8 0 1 2 3 4 5 7 8]>",
+  "<~ [~@12 4 3 2 1] ~ [~@10 9 8 7 5 4 ~]>",
+  "<[~@8 11 ~ 9 8 7 ~ ~ ~] ~ [~@8 7 5 4 3 2 1 0 ~] ~>",
+])
+const strums = voiced(harmony, [0, 4, 7, 9], 52).struct("<[x ~ ~ x ~ x x ~ x ~ ~ x ~ x x ~] [x ~ ~ x ~ x x ~ x x x x x ~ x ~]>")
+
+$: drums({ intro: beat('.... .... ...U ..U.', '...U ..U. ...U ..U.'), build: stack(beat('K... K... K... K...'), beat('...U ..U. ...U ..U.'), roll('handClap', .4)), 'drop finale': withFills(byFury(rumba, fiesta), fills), second: withFills(fiesta, fills), breakdown: beat('...u ..u. ...u ..u.'), rise: shortRoll('handClap', .55), switchUp: withFills(beat('K..K ..U. K..K ..U.'), fills), lull: heels.velocity(.6) })
+$: tops({ 'intro build': heels, 'drop finale': byMotion(heels, shakes), second: stack(byMotion(heels, shakes), beat('..m. ..m. ..m. ..mm')), switchUp: stack(heels, shakes.velocity(.6)), breakdown: heels.velocity(.6) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), 'second switchUp': subTone(bassOver(otherBass, harmony)), 'breakdown lull': subTone(bassOver("0@12 ~@4", harmony)).gain(.45) })
+$: bass({ 'drop finale': stack(doubleBass(bassOver(bassline, harmony)), roundBass(bassOver(bassline, harmony, 1), 400).velocity(.65)), 'second switchUp': stack(doubleBass(bassOver(otherBass, harmony)), roundBass(bassOver(otherBass, harmony, 1), 460).velocity(.65)), 'build lull': pluckedCello(bassOver(bassline, harmony, 1)).velocity(.6) })
+$: hook({ intro: struck('strumstick', copla, 3), build: struck('strumstick', copla, 4).lpf(saw.range(1200, 7000).slow(4)), drop: stack(struck('strumstick', copla, 4), struck('danTranh', copla, 4).gain(.5), flowing(struck('harpsichord', falseta, 4).gain(.5))), breakdown: stack(struck('danTranh', copla, 4).gain(.9), struck('harp', falseta, 3)), rise: struck('harpsichord', falseta, 4),
+  second: stack(struck('danTranh', copla, 4), struck('harpsichord', copla, 4).gain(.45), everyOtherPhrase(sung('flute', copla, 4).gain(.5)), flowing(struck('strumstick', falseta, 4))), switchUp: struck('harpsichord', falseta, 4), lull: struck('harp', copla, 4), finale: stack(struck('strumstick', copla, 4), sung('violinsLong', "<7@16 8@16 7@16 4@16>", 4).gain(.3), flowing(struck('danTranh', falseta, 4))) })
+$: pads({ 'drop finale': sampled('strumstick', strums, .7).gain(.55), second: sampled('harpsichord', strums, .5).gain(.45), 'intro breakdown lull': bowedPad('cellosLong', voiced(harmony, triad, 50)).gain(.55), 'build switchUp': sampled('strumstick', strums, .5).gain(.45) })
+$: softTransitions()

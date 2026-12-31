@@ -1,0 +1,41 @@
+const harmony = chosen('harmony', ["<0 5 3 4>", "<0 0 3 3 5 5 4 6>", "<3 4 0 0 3 4 5 6>"])
+const beat = drummer(kitOf('kickGarage', 'snareGarage', .5))
+
+const twoStep = beat('K... S..g ..K. S...', 'K... S..k ..K. S.g.')
+const skippy = beat('K..g S..k .gK. S.gk', 'K.k. S..g k.K. Sg.g')
+const fills = [beat('K... S..g ..KS .gSg'), beat('K... S.K. s.KS ..SS'), beat('K..k S.gS .gK. SgSS'), beat('K... S... ..wQ qrPP')]
+const hats = beat('.hH. .hHe .hH. .hHh', '.hHe .hH. hhHo .HHe')
+const shuffle = beat('jhHj jhHe jhHj hhHE', 'jhHe jhHj hhHo jHHe')
+
+const bassline = chosen('bass', [
+  "<[0 ~ ~ 0 ~ ~ 7 ~ ~ ~ 0 ~ ~ 4 ~ 6] [0 ~ ~ ~ ~ 0 ~ ~ 4 ~ 6 ~ 7 ~ ~ ~] [0 ~ ~ 0 ~ ~ 7 ~ ~ 6 ~ 4 ~ ~ 2 ~] [0@2 ~ ~ ~ 2 ~ 4 ~ ~ 7 ~ ~ ~ ~ ~]>",
+  "<[0@3 ~ ~ ~ 0 ~ ~ ~ 4@2 ~ ~ 7 ~] [~ ~ 0@2 ~ ~ 2 ~ 4 ~ ~ ~ 0@2 ~ ~] [0@3 ~ ~ ~ 0 ~ ~ ~ 7@2 ~ ~ 4 ~] [~ ~ 0@2 ~ ~ 7 ~ 6 ~ 4 ~ ~ ~ ~ ~]>",
+  "<[0 ~ 0 ~ ~ ~ ~ 4 ~ ~ 7 ~ ~ 7 ~ ~] [0 ~ ~ ~ ~ ~ 4 ~ ~ 2 ~ ~ 0 ~ ~ -1] [0 ~ 0 ~ ~ ~ ~ 4 ~ ~ 9 ~ ~ 7 ~ ~] [0 ~ ~ ~ 4 ~ 6 ~ ~ 7 ~ ~ ~ ~ ~ ~]>",
+])
+const otherBass = chosen('bass', [
+  "<[~ ~ 0 ~ ~ ~ 0@2 ~ ~ 7 ~ ~ 6 ~ ~] [0 ~ ~ 4 ~ ~ ~ ~ 0 ~ ~ 7 ~ ~ 4 ~]>",
+  "<[0 ~ 7 ~ ~ ~ 0 ~ ~ 7 ~ ~ 4 ~ 0 ~] [0 ~ ~ 7 ~ ~ 6 ~ ~ ~ 4 ~ ~ 2 ~ ~]>",
+  "<[0@2 ~ ~ ~ ~ ~ 7 ~ ~ 0 ~ ~ 7 ~ 9] [~ ~ ~ 0 ~ ~ 4@2 ~ ~ 0 ~ 7 ~ ~ ~]>",
+])
+
+const tune = chosen('hook', [
+  "<[4 ~ 4 2 ~ 4 ~ 6] [~ 7 ~ 6 4 ~ 2 ~] [~ ~ 5 ~ 7 ~ 5 4] [6 ~ 4 ~ ~ 2 1 ~] [4 ~ 4 2 ~ 4 ~ 7] [~ 9 ~ 7 6 ~ 4 ~] [~ ~ 5 7 ~ 9 ~ 7] [8 ~ 6 ~ 4@4]>",
+  "<[~ 0 ~ 2 ~ 4 ~ ~] [4 ~ 5 4 ~ 2 ~ ~] [~ 0 ~ 2 ~ 5 ~ 4] [2 ~ ~ 1 ~ ~ ~ ~] [~ 0 ~ 2 ~ 7 ~ ~] [7 ~ 9 7 ~ 5 ~ ~] [~ 7 ~ 5 ~ 3 ~ 2] [4@3 1 ~ ~ ~ ~]>",
+  "<[7@3 6 ~ 4 ~ ~] [~ 4 6 ~ 7 ~ ~ ~] [9@3 7 ~ 5 ~ ~] [~ 4 ~ 6 ~ 4 ~ ~] [7@3 6 ~ 4 ~ 2] [~ 4 6 ~ 7 ~ 9 ~] [10@3 9 ~ 7 ~ 5] [8 ~ 6 ~ 4 ~ ~ ~]>",
+])
+const reply = chosen('hook', [
+  "<~ [~ ~ ~ ~ 0 2 4 7] ~ [~ ~ ~ 4 2 4 1 ~]>",
+  "<~ [~ ~ ~ ~ ~ 4 7 9] ~ [~ ~ 4 6 8 6 4 1]>",
+  "<~ [~ ~ 2 4 7 ~ 4 ~] ~ [~ ~ ~ ~ 8 6 4 ~]>",
+])
+const keys = voiced(harmony, ninth, 60).struct("<[~ ~ x ~ ~ x ~ ~] [~ x ~ ~ x ~ ~ x] [~ ~ x ~ ~ x ~ x] [~ x ~ x ~ ~ x ~]>")
+
+$: drums({ intro: beat('K... .... ..K. ....').velocity(.8), build: stack(beat('K... p... K... p...'), roll('rimClick', .45)), drop: withFills(byFury(twoStep, skippy), fills),
+  'breakdown lull': beat('r... ..r. .... r..r').velocity(.6), rise: shortRoll('snareSoft'), second: withFills(byFury(skippy, skippy.ply("<1 1 [1 2] 1>")), fills), switchUp: withFills(beat('K..K ..S. .K.. S..g', 'K..K ..S. .Kg. S.K.'), fills), finale: withFills(skippy, fills) })
+$: tops({ intro: hats, build: hats, 'drop finale': byMotion(hats, shuffle), second: byMotion(hats, stack(shuffle, beat('..q. ..q. .Q.. q.q.').velocity(.6))), breakdown: beat('..h. ..h. ..h. .hh.').velocity(.7), switchUp: byMotion(beat('..O. ..O. ..O. ..Oe'), shuffle) })
+$: sub({ 'drop finale': subTone(bassOver(bassline, harmony)), second: subTone(bassOver(otherBass, harmony)), switchUp: subTone(bassOver("0@3 ~ ~ ~ 0@2 ~ ~ 4@2 ~ ~ ~ ~", harmony)), breakdown: subTone(bassOver("0@12 ~ ~ ~ ~", harmony)).gain(.6) })
+$: bass({ 'drop finale': organBass(bassOver(bassline, harmony, 1)), second: warpedBass(bassOver(otherBass, harmony, 1), -3).velocity(.8), switchUp: organBass(bassOver("0@3 ~ ~ ~ 0@2 ~ ~ 4@2 ~ ~ 7 ~", harmony, 1)) })
+$: hook({ intro: chopped('recorder', tune, 4).lpf(1600), build: chopped('recorder', tune, 4).lpf(saw.range(900, 6000).slow(4)), drop: stack(chopped('recorder', tune, 4), flowing(struck('harp', reply, 5).gain(.8))),
+  second: stack(struck('harp', tune, 4).gain(1.05), flowing(chopped('mutedTrumpet', reply, 5)), struggling(struck('danTranh', reply, 4).gain(.7))), 'breakdown lull': playedOn('harp', arpeggio("0 1 2 3 4 3 2 1", harmony, ninth, 4)).gain(.7), switchUp: chopped('mutedTrumpet', tune, 4), finale: stack(chopped('recorder', tune, 5).velocity(.8), struck('harp', tune, 4)) })
+$: pads({ 'drop finale': sampled('fmKeys', keys, .7).gain(.8), second: stack(sampled('fmKeys', keys, .7).gain(.6), sawStab(keys, 600)), 'intro breakdown lull': bowedPad('violinsLong', voiced(harmony, ninth, 62)), build: sampled('fmKeys', keys, .6).lpf(900), switchUp: sampled('fmKeys', keys, .4) })
+$: transitions()

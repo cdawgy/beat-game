@@ -1,0 +1,4 @@
+const everySection = 'intro build drop breakdown rise second switchUp lull finale'
+$: tops({ [everySection]: s('shaker*16').gain("[.2 .09 .13 .09]*4").needs('bloom1') })
+$: hook({ [everySection]: playedOn('marimba', arpeggio("[~ 0 1 2 ~ 3 2 1]", harmony, triad, 4)).gain(.3).needs('bloom2') })
+$: pads({ [everySection]: bowedPad('choir', voiced(harmony, fifths, 60)).vowel("a").gain(.24).needs('bloom3') })

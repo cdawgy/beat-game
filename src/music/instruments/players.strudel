@@ -1,0 +1,26 @@
+const highestNotes = {
+  recorder: 91, flute: 89, ocarina: 91, harp: 91, vibraphone: 88, mutedTrumpet: 86, trumpets: 86, trumpetsShort: 86, saxophone: 82, horns: 78, hornsShort: 79, trombones: 72, trombonesShort: 69,
+  bassPluck: 47, cellosPluck: 62, choir: 82, fmKeys: 77, piano: 90, organ: 88, strumstick: 72, danTranh: 90, marimba: 84, psaltery: 93, handChimes: 90, violinsLong: 91, violinsShort: 88, violinsPluck: 88, cellosShort: 66, cellosLong: 64, harpsichord: 87, tubularBells: 81, glockenspiel: 108, timpani: 60, didgeridoo: 45,
+}
+const playedOn = (instrument, notes) =>
+  notes.withValue((value) => ({ ...value, note: value.note - 12 * Math.max(0, Math.ceil((value.note - (highestNotes[instrument] ?? 127)) / 12)) })).s(instrument)
+
+const sung = (instrument, melody, octave) => playedOn(instrument, tuned(melody, octave)).attack(.012).release(.12)
+const struck = (instrument, melody, octave) => playedOn(instrument, tuned(melody, octave))
+const chopped = (instrument, melody, octave) => playedOn(instrument, tuned(melody, octave)).attack(.004).release(.03).clip(.85)
+const sampled = (instrument, chords, length = .8) => playedOn(instrument, chords).attack(.002).release(.05).clip(length)
+
+const sawStab = (chords, brightness = 700) => chords.s('sawtooth').attack(.002).decay(.16).sustain(.12).release(.05).lpf(brightness).lpenv(2.6).lpdecay(.12).lpq(3).gain(.42)
+const superChord = (chords, brightness = 2600) => chords.s('supersaw').unison(4).detune(.3).spread(.8).attack(.004).decay(.25).sustain(.7).release(.08).lpf(brightness).gain(.5)
+const superLead = (line, brightness = 4200) => line.s('supersaw').unison(5).detune(.28).spread(.6).attack(.004).decay(.2).sustain(.75).release(.08).lpf(brightness).gain(.62)
+const hoover = (line) => line.s('supersaw').unison(6).detune(.55).spread(.5).penv(-12).pdecay(.11).attack(.006).decay(.3).sustain(.8).release(.1).lpf(3400).distort(1).gain(.6)
+const pluck = (line, brightness = 900) => line.s('supersaw').unison(2).detune(.16).spread(.6).attack(.002).decay(.14).sustain(0).release(.06).lpf(brightness).lpenv(2.4).lpdecay(.1).lpq(2).gain(.7)
+const dubSiren = (line) => line.s('square').vib(3).vibmod(5).attack(.02).decay(.1).sustain(.7).release(.2).lpf(1500).delay(.5).delayfeedback(.55).gain(.22)
+const warmPad = (chords, brightness = 1100) => chords.s('supersaw').unison(3).detune(.24).spread(.9).attack(.25).decay(.3).sustain(.8).release(.5).lpf(brightness).gain(.34)
+const bowedPad = (instrument, chords) => playedOn(instrument, chords).attack(.14).release(.35).gain(.62)
+
+const riser = (bars) => s('white').slow(bars).attack(bars * 1.5).decay(.1).sustain(1).release(.05).bpf(900).bpenv(3).bpattack(bars * 1.6).bpq(1.4).gain(.5)
+const downlifter = s('white').attack(.005).decay(1.6).sustain(0).lpf(6000).lpenv(-4).lpattack(1.4).gain(.32)
+const boom = stack(s('warDrum').n(0).gain(.7), s('sbd').decay(.9).gain(.55))
+const crashDown = stack(s('crash').n(0).gain(.5), boom.velocity(.8))
+const arrival = (bars) => oneAndDone(crashDown, bars)
