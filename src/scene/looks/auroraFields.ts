@@ -24,7 +24,6 @@ export const auroraFieldsLook: Look = {
     backdrop: { kind: 'clouds', level: -9, deep: '#141732', bright: '#40587c' },
     motes: { hex: '#7affb0', size: 0.17, rise: 0.35, drift: 0.4, ceiling: 10, count: 170 },
     stone: { body: '#51557b', trim: '#7affb0' },
-    sinksAroundCell: 12,
   },
   atmosphere: {
     road: atmosphere('#404e7c', 40, 100, '#a9ffcc', '#584c90', 1.6, '#ecdcff', 2),

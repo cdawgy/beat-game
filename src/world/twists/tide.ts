@@ -26,7 +26,7 @@ export const tide: Twist = {
   paceAt: playerPace,
   enemyPaceAt: enemyPace,
   sting: (battle) => tideOf(battle)?.stingDue ?? 0,
-  opensCell: (battle, player) => tideOf(battle)?.water === floodSteps && isFlooded(battle, player),
+  isTimeToFree: (battle, player) => tideOf(battle)?.water === floodSteps && isFlooded(battle, player),
   targets: (battle) => {
     const state = tideOf(battle)
     return state ? bellTargets(state) : []

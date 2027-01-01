@@ -40,7 +40,6 @@ export const bassCavesLook: Look = {
     backdrop: { kind: 'earth', level: -3, deep: '#05071a', bright: '#202a58' },
     motes: { hex: '#4ad8ff', size: 0.3, rise: 0.3, drift: 0.6, ceiling: 7, count: 160 },
     stone: { body: '#33427e', trim: '#8a6bff' },
-    clearAtCrackedWall: 6,
   },
   atmosphere: {
     road: atmosphere('#0a0e28', 36, 80, '#c8c0ff', '#1a2250', 1.5, '#a4ecff', 1.7),

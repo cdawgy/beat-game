@@ -29,7 +29,7 @@ const countTowardQuest = (moment: TwistMoment, state: ContrabandState, songs: nu
     state.stepDelivered -= neededSongs(rules, battle.quest.stepsDone)
     finishStep(moment, null)
   }
-  if (battle.quest.isComplete) Object.assign(state, { songs: [], lamps: [], stepDelivered: 0, owed: 0, isDared: false })
+  if (battle.quest.isComplete) Object.assign(state, { songs: [], lamps: [], stepDelivered: 0, owed: 0 })
 }
 
 export const deliver = (moment: TwistMoment, state: ContrabandState, lamp: Lamp) => {

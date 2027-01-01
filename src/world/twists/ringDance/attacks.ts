@@ -9,7 +9,6 @@ import { rulesOfRealm } from './realmRules'
 import type { Dancer, RingDanceState } from './state'
 
 const stare = { length: 60, width: 4 }
-const wholeLineSize = 10
 
 export const markDancers = ({ battle }: TwistMoment, { line, marked }: RingDanceState) => {
   for (const attack of battle.strikes) {
@@ -29,9 +28,6 @@ export const cutByAttacks = ({ battle, to, events }: TwistMoment, state: RingDan
     const front = state.line.findIndex(isCaught)
     if (front < 0) continue
     const fallen = state.line.slice(front).filter((dancer) => !cutsOne || isCaught(dancer))
-    if (front === 0 && fallen.length === state.line.length && fallen.length >= wholeLineSize) {
-      state.wholeLineLostAt = { at: state.now, position: { ...fallen[0].position }, size: fallen.length }
-    }
     turnToStone(state, new Set(fallen), events)
   }
 }

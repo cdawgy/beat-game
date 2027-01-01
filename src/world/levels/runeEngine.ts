@@ -12,5 +12,9 @@ export const runeEngine: Level = {
   victory: 'You have changed the tune',
   realms: [longHall, quietWorks, toyVault, hammerPits, engineHeart],
   prizes: { weapon: 'runeMines', relic: 'thornedMail' },
-  hiddenHero: { hero: 'brunna', realm: 'hammerPits' },
+  hiddenHero: {
+    hero: 'brunna', realm: 'hammerPits', rescue: 'ironWall', needs: 'runicHammer',
+    hint: 'Walled up behind iron in the Hammer Pits. Only the Runic Hammer can break the iron.',
+    nearby: 'Break the iron with the Runic Hammer.',
+  },
 }

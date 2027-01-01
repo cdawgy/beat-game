@@ -12,5 +12,9 @@ export const lastNight: Level = {
   victory: 'It is morning',
   realms: [lightlessVillage, hollowWood, sleepersField, drumOfTheDead, sunsGrave],
   prizes: { weapon: 'sunLance', relic: 'phoenixFeather' },
-  hiddenHero: { hero: 'aurel', realm: 'drumOfTheDead' },
+  hiddenHero: {
+    hero: 'aurel', realm: 'drumOfTheDead', rescue: 'darkness',
+    hint: "Asleep in the dark at the Watchers' Wall. Let your flame go out, then sit beside her until she wakes.",
+    nearby: 'Come to her without a light.',
+  },
 }

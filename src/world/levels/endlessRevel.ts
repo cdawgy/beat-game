@@ -12,5 +12,9 @@ export const endlessRevel: Level = {
   victory: 'The last song is played',
   realms: [lanternMarket, silverLawn, hedgeMasque, endlessTable, queensCourt],
   prizes: { weapon: 'moonblade', relic: 'swiftBoots' },
-  hiddenHero: { hero: 'tansy', realm: 'hedgeMasque' },
+  hiddenHero: {
+    hero: 'tansy', realm: 'hedgeMasque', rescue: 'dance',
+    hint: 'Bound to the dance in the Hedge Masque, and unable to stop. Dance beside her for four bars without standing still to free her.',
+    nearby: 'Dance around her. Do not stand still.',
+  },
 }

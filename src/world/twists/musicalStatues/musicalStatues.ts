@@ -70,7 +70,6 @@ export const musicalStatues: Twist = {
   mayCall: (battle, callBar) => !isHushNear(battle, statuesOf(battle).clock, callBar),
   mayTouch: (battle) => !statuesOf(battle).isHushed,
   toll: (battle) => statuesOf(battle).toll,
-  opensCell: (battle) => statuesOf(battle).openSongs > 0,
   holdsStill: (battle) => statuesOf(battle).isHushed,
   dropSpot: (battle, point) => reachableInArena(sealedMapOf(battle), point),
   silentBarsAfterVictory: (battle) => rulesOfRealm(currentRealm(battle)).silentBarsAfterVictory ?? 0,

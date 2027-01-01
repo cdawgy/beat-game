@@ -12,5 +12,9 @@ export const northWindRoad: Level = {
   victory: 'The thaw has come',
   realms: [frozenCauseway, iceWorks, wolfPines, auroraFields, windsThrone],
   prizes: { weapon: 'frostOrb', relic: 'frozenTear' },
-  hiddenHero: { hero: 'neve', realm: 'auroraFields' },
+  hiddenHero: {
+    hero: 'neve', realm: 'auroraFields', rescue: 'iceBlock', needs: 'dragonStaff',
+    hint: 'Frozen in a block of ice in the Aurora Fields. Only the fire of the Dragon Staff can melt it.',
+    nearby: 'Melt the ice with the Dragon Staff.',
+  },
 }

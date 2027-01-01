@@ -12,5 +12,9 @@ export const drownedKingdom: Level = {
   victory: 'The sea is paid',
   realms: [tideFlats, sunkenMarket, wreckShoals, coralCathedral, drownedThrone],
   prizes: { weapon: 'tidalHorn', relic: 'lodestone' },
-  hiddenHero: { hero: 'corrin', realm: 'coralCathedral' },
+  hiddenHero: {
+    hero: 'corrin', realm: 'coralCathedral', rescue: 'divingBell',
+    hint: 'Stuck in his diving bell in the Coral Cathedral. Stand in the water beside it at high tide until it floats free.',
+    nearby: 'Stand here at high tide.',
+  },
 }

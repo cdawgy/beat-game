@@ -134,7 +134,6 @@ export const northernGale: Twist = {
     return isBoosted(state) ? hitGain : 1
   },
   secondsBeforeResult: (battle) => (battle.outcome === 'victorious' ? secondsOfThaw : 0),
-  opensCell: (battle) => galeOf(battle).openGales > 0,
   dropSpot: (battle, point) => clearOfStones(mapOf(battle), galeOf(battle), point),
   targets: (battle, player) => {
     const state = galeOf(battle)

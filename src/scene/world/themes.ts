@@ -17,8 +17,6 @@ export type Theme = {
   backdrop: Backdrop
   motes: Motes
   stone: { body: string; trim: string }
-  clearAtCrackedWall?: number
-  sinksAroundCell?: number
 }
 
 export const scatter = (create: () => Prop, on: Footing, chance: number, size: [number, number]): Scatter => ({ create, on, chance, size })

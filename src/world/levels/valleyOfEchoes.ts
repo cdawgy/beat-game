@@ -12,5 +12,9 @@ export const valleyOfEchoes: Level = {
   victory: 'The valley falls silent',
   realms: [whisperMoor, glassCanyon, mirrorHalls, bellHollow, lastWord],
   prizes: { weapon: 'moonGlaive', relic: 'echoStone' },
-  hiddenHero: { hero: 'twain', realm: 'bellHollow' },
+  hiddenHero: {
+    hero: 'twain', realm: 'bellHollow', rescue: 'twinStones', needs: 'shadowTwin',
+    hint: 'Held in two halves in the Bell Hollow by two stones. Carry the Shadow Twin and step on both stones: your shadow holds the one you leave.',
+    nearby: 'Stand on one stone, then the other.',
+  },
 }

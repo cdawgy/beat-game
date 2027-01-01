@@ -26,7 +26,7 @@ export const lightEdgeLamp = (battle: Battle, state: ContrabandState) => {
   state.lastBeside = others[Math.floor(Math.random() * others.length)]
   const edge = onward(arena.position, (state.lastBeside / places) * Math.PI * 2, arena.radius - insideEdge)
   const position = { x: edge.x, z: Math.min(edge.z, arenaEntrance.z - clearOfEntrance) }
-  const lamp: Lamp = { ...fightHours, position, radius: lampRadius, pays: 1, isFull: false, landmark: state.lastBeside, path: [], travelled: 0, wasEntered: false }
+  const lamp: Lamp = { ...fightHours, position, radius: lampRadius, pays: 1, isFull: false, landmark: state.lastBeside, path: [], travelled: 0 }
   state.lamps = [lamp]
 }
 

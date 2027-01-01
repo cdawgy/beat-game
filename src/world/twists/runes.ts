@@ -4,7 +4,6 @@ import { fadeRunes, touchRunes, turnBackByBoss } from '../runes/holding'
 import { cycleFor, eachStep } from '../runes/line'
 import { placeArenaRunes, placeDials, placeFieldRunes } from '../runes/placing'
 import { activeRunes, runesOf, type RunesState } from '../runes/state'
-import { watchWall } from '../runes/wall'
 import { stepsPerBar } from '../rhythm'
 import { createClock, tickClock, waitClock } from './phraseClock'
 import type { Twist, TwistMoment } from './twist'
@@ -44,7 +43,7 @@ export const runes: Twist = {
     const dials = placeDials(map)
     return {
       kind: 'runes', clock: createClock(), field: placeFieldRunes(battle, map).concat(dials.flatMap((dial) => dial.runes)), arena: placeArenaRunes(map), dials, held: [],
-      isInArena: false, calledStep: null, soundedStep: null, atDial: null, wallBar: 0, isWatchingWall: false, isWallEarned: false,
+      isInArena: false, calledStep: null, soundedStep: null, atDial: null,
     }
   },
   advance(moment) {
@@ -58,7 +57,6 @@ export const runes: Twist = {
     touchRunes(state, battle, player.position, events)
     fadeRunes(state, battle, player.position, to - from)
     sweep(state, moment)
-    watchWall(state, moment)
     settleDials(state, moment)
   },
   waitOut(battle, bars) {
@@ -67,7 +65,6 @@ export const runes: Twist = {
     waitClock(state.clock, bars)
     if (state.clock.start === null) forget(state)
   },
-  opensCell: (battle) => runesOf(battle)?.isWallEarned ?? false,
   targets(battle, player) {
     const state = runesOf(battle)
     return state ? dialTargets(state, player) : []

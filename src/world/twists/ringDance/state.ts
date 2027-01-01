@@ -36,7 +36,6 @@ export type RingDanceState = {
   silenceAt: number | null
   hasSilenced: boolean
   stareAt: number | null
-  wholeLineLostAt: { at: number; position: Point; size: number } | null
   isSeeded: boolean
   isFighting: boolean
   halfBeats: number
@@ -51,7 +50,7 @@ export const createState = (battle: Battle, map: RealmMap): RingDanceState => {
     kind: 'ringDance', clock: createClock(), now: 0, line: [], statues: [], revellers: [], freed: [], marked: new WeakMap(), short: null,
     stones: map.landmarks.map(({ position }) => ({ position, radius: radii[0], need: needs[0], isSinging: false })),
     closing: null, struck: null, lit: -1, lastRingAt: -10, lastRing: { size: 0, kills: 0 }, lastBossRingAt: -100, barsWithoutRing: 0,
-    stoppedUntil: 0, silenceAt: null, hasSilenced: false, stareAt: null, wholeLineLostAt: null, isSeeded: false, isFighting: false,
+    stoppedUntil: 0, silenceAt: null, hasSilenced: false, stareAt: null, isSeeded: false, isFighting: false,
     halfBeats: 0, nextGroup: 0, nextLook: 0, ground: null,
   }
 }

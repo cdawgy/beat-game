@@ -15,7 +15,6 @@ import { rulesOfRealm } from './realmRules'
 import { seedFromKill } from './seeding'
 import { colours, patchAt } from './sheet'
 import { ashSpawnPoint } from './spawn'
-import { watchThinGround } from './thinGround'
 import { createState, isGreen, regrowthOf, type RegrowthState } from './state'
 
 export const cycle: Cycle = { bars: 32, phases: [{ name: 'rest', bar: 1, kind: 'quiet' }, { name: 'creep', bar: 9, kind: 'build' }, { name: 'bloom', bar: 17, kind: 'drop' }] }
@@ -42,7 +41,6 @@ const advance = (moment: TwistMoment) => {
   if (Math.floor(to) > Math.floor(from)) bloomReadyFields(moment, state)
   const rules = rulesOfRealm(currentRealm(battle))
   for (const { bar, beat } of beats) if (beat === 1 && bar > 0 && !battle.quest.isComplete) creepOnBarLine(state, rules, bar, cycle.bars)
-  watchThinGround(moment, state)
 }
 
 const paceOfHero = (battle: Battle, point: Point) => {
@@ -73,7 +71,6 @@ export const regrowth: Twist = {
   },
   damageShare: (battle, enemy) => (regrowthOf(battle).isFighting && isBoss(enemy) ? bossDamageShare(regrowthOf(battle)) : 1),
   whenSlain: (battle, enemy, events) => seedFromKill(battle, regrowthOf(battle), enemy, events),
-  opensCell: (battle) => battle.previousBar < (regrowthOf(battle).thinGround?.openUntilBar ?? 0),
   secondsBeforeResult: (battle) => (battle.stage === 'bossDefeated' && floodsAtHalf[currentRealm(battle).boss] ? secondsOfGreening : 0),
   targets: (battle, player) => nearestFirst(unbloomedParts(regrowthOf(battle).fields), player).map((part) => ({ position: part.centre, kind: 'landmark' })),
   tally: (battle) => {
@@ -90,6 +87,5 @@ export const regrowth: Twist = {
     waitClock(state.clock, bars)
     if (state.floodBar !== null) state.floodBar += bars
     if (state.dryBar !== null) state.dryBar += bars
-    if (state.thinGround) state.thinGround.openUntilBar += bars
   },
 }
