@@ -21,8 +21,6 @@ const brushDamage = { base: 4, perRealm: 2 }
 const nearStone = 14
 const tiringNotice = 2
 const shortShownBars = 1.5
-const silenceReach = 25
-const barsCracked = 16
 const chestRoom = 0.7
 
 const isResting = (battle: Battle) => battle.stage === 'travelling' && battle.quest.isComplete
@@ -116,11 +114,6 @@ const hintOf = (battle: Battle, state: RingDanceState) => {
   return `${wordOfPhase[state.clock.phase?.kind ?? 'quiet']}: ${taskOf(state)}`
 }
 
-const isWallCracked = ({ captive, twist }: Battle) => {
-  const { now, wholeLineLostAt: lost } = twist as RingDanceState
-  return !!captive && !!lost && now - lost.at < barsCracked && distanceBetween(lost.position, captive.cell.wall) <= silenceReach
-}
-
 const chestSpot = (battle: Battle, point: Point) => {
   const map = mapOf(battle)
   const spot = { ...point }
@@ -156,7 +149,6 @@ export const ringDance: Twist = {
     return `Stone ${battle.quest.stepsDone + 1} of ${state.stones.length}: ${ask}`
   },
   hint: (battle) => hintOf(battle, ringDanceOf(battle)),
-  opensCell: isWallCracked,
   dropSpot: chestSpot,
   waitOut: (battle, bars) => waitClock(ringDanceOf(battle).clock, bars),
 }

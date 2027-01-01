@@ -39,7 +39,7 @@ Any new type: why the twist needs it and how it behaves.
 |---|---|---|
 
 ## <Hero name>
-Who they are, health, speed, bonus, where they are hidden and how they are freed.
+Who they are, health, speed, bonus, where they are held, how they are freed, the weapon that needs if any, and the exact hint.
 
 ## Not in this level
 

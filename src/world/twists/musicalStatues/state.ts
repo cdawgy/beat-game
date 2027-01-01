@@ -19,8 +19,6 @@ export type MusicalStatuesState = {
   isStillnessRewarded: boolean
   hushes: number
   eyeStrikes: number
-  dancedBeats: number
-  openSongs: number
   isHushed: boolean
   isEyeOnlyWarning: boolean
   toll: number
@@ -37,7 +35,7 @@ export const noWalls: Wall[] = []
 
 export const createState = (plans: Wall[][]): MusicalStatuesState => ({
   kind: 'musicalStatues', clock: createClock(), plans, plan: 0, nextPlan: 0, walls: plans[0], coming: null, objective: null,
-  hasFinishedObjective: false, isStillnessRewarded: false, hushes: 0, eyeStrikes: 0, dancedBeats: 0, openSongs: 0, isHushed: false, isEyeOnlyWarning: false, toll: 0,
+  hasFinishedObjective: false, isStillnessRewarded: false, hushes: 0, eyeStrikes: 0, isHushed: false, isEyeOnlyWarning: false, toll: 0,
   hushStartBar: 0, nextCalledHush: 0, isFighting: false, arenaPlan: 0, arenaPlans: [], spots: [], bossHealthAtHush: 0,
 })
 

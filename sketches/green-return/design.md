@@ -144,7 +144,7 @@ She walked ahead of the hunger for forty years and picked up one seed of everyth
 - 125 health, 5% slower, starts with the Grasping Roots, cannot hover. Id `oda`.
 - **Ripening:** a gem that lies for 4 bars before she picks it up is worth half as much again.
 
-**Hidden in the Termite City.** The level teaches you never to let the green die. Turn at least 6 patches green within 12 units of her wall (all of them, where there are fewer), then let the ash take every one of them back while you stand within 24 units. Dead ground there is thin: the cracks show, and the wall can be broken for the next 12 bars. (At first it closed again as soon as a patch near it was green, but every kill on the way to the wall did that.) No marker and no hint.
+**Held in the Termite City.** Dead roots have grown over her, and only the Moonblade, the prize of level 3, can cut them. Without it a message says what is missing.
 
 ## Not in this level
 

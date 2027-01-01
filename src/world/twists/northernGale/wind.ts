@@ -61,11 +61,8 @@ const steer = ({ battle, events, to }: TwistMoment, state: NorthernGaleState) =>
 export const blow = (moment: TwistMoment, state: NorthernGaleState) => {
   const { battle } = moment
   const cycle = state.isFighting ? bossCycle : rulesOfRealm(currentRealm(battle)).cycle
-  const before = state.strength
   const { bars } = tickClock(state.clock, cycle, moment)
   state.strength = strengthAt(state)
-  if (before === 0 && state.strength > 0) state.upwind = 0
-  if (before > 0 && state.strength === 0) state.openGales = Math.max(0, state.openGales - 1)
   steer(moment, state)
   return bars
 }

@@ -49,8 +49,8 @@ export const lightsOf = (battle: Battle, state: SpotlightState): Light[] => {
   const counting = isAlternating ? countingLampAt(time) : -1
   const isOut = isDark(state)
   return lamps.map((lamp, index) => {
-    const to = positionIn(state.place, lamp, time, state.place.still ? 0 : reach)
-    const from = share < 1 ? positionIn(state.from, lamp, time, state.from.still ? 0 : reach) : to
+    const to = positionIn(state.place, lamp, time, reach)
+    const from = share < 1 ? positionIn(state.from, lamp, time, reach) : to
     const position = { x: from.x + (to.x - from.x) * share, z: from.z + (to.z - from.z) * share }
     const isFalse = Boolean(lamp.isFalse)
     return { position, radius, isFalse, counts: !isFalse && !isOut && (counting < 0 || counting === index) }

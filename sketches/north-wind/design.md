@@ -143,7 +143,7 @@ The Wind's lost daughter. She did not melt. She walked away, because his grief w
 - 105 health, usual speed, starts with the Frost Orb, cannot hover. Id `neve`.
 - **Cold Comfort:** when an enemy hurts her, everything within 7 units freezes for one bar. It needs 8 bars to come back.
 
-**Hidden in the Aurora Fields.** The level teaches you to go with the wind or hide from it. In one gale gain 55 units against it: every step back with the wind counts off. Her wall then shows its cracks and can be broken until the end of the next gale. The wind takes nearly half your pace, so it needs most of a gale, on ice, with the horde blowing into your face. No marker and no hint.
+**Held in the Aurora Fields.** She is frozen in a block of ice, and only the fire of the Dragon Staff melts it. Without it a message says what is missing.
 
 ## Not in this level
 
@@ -173,7 +173,6 @@ Ways to make the wind:
 - **Heading:** in every gale the wind blows along the axis of the gate to be done. It is drawn from bar 13. In realm 2 it turns by a quarter on bar 23. In realm 5 it turns by an eighth on bars 21 and 25, and the gate can be passed while the wind is within 0.8 of its axis, so until bar 24. (Built 2026-12-31: this said 0.6, which a turn of an eighth, 0.79, already leaves on bar 21.)
 - **Ride:** the units the hero has moved along `heading` since the ride began. It begins when the hero moves with the wind in a gale at more than half pace. It goes back to 0 when the hero stands in a lee, stops or moves against the wind for more than one beat. A hit does not end it but makes it unclean.
 - **Passing a gate:** the hero crosses the line between the stones, in the direction of the axis, in a gale, with `ride` at 20, 30 or 40 for steps 1, 2 and 3. That finishes the step.
-- **Upwind:** units gained against `heading` in this gale: steps with the wind take them back. At 55 the cell opens until the end of the next gale.
 - **Crowd:** spawn pressure 1.15 in the calm, 0.8 in the gale. In the gale new creatures come from upwind, in realm 3 with one extra pack every 4 bars.
 - **Tally:** `Gate 2 of 3: ride 18 of 30`. **Hints:** `Get upwind of the gate`, `The wind is turning`, `Ride through the gate`, `Wait for the next gale`. Targets: in the calm the start of the lane, 45 units upwind of the gate, in the gale the gate itself.
 - **Scene:** an aurora that bends to the coming heading, streaks of snow over the ground with small arrows in their shape, banners and trees that lean, still air behind stones shown by snow that settles. Attack colours are checked against the pale ground: a dark rim goes round every call in this level. Reduced motion: fewer streaks, no leaning.

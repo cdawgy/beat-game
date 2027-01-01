@@ -12,5 +12,9 @@ export const stoneCarnival: Level = {
   victory: 'The carnival dances again',
   realms: [highPastures, cobbleMarket, featherAvenue, stackedHouses, sunstonePlaza],
   prizes: { weapon: 'ravenFlock', relic: 'huntersEye' },
-  hiddenHero: { hero: 'ixa', realm: 'featherAvenue' },
+  hiddenHero: {
+    hero: 'ixa', realm: 'featherAvenue', rescue: 'stoneMasks',
+    hint: "Turned to stone in the Feather Avenue by the King's three stone masks. Find all three around her and break them to wake her.",
+    nearby: 'Follow the threads and break the three masks.',
+  },
 }

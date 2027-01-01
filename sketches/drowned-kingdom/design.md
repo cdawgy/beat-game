@@ -56,7 +56,7 @@ The sea rises and falls with the song. A tide lasts 32 bars.
 
 - Weapon: Tidal Horn, by slaying the Tide King. Relic: Lodestone, by reaching the Wreck Shoals.
 - **Corrin, the Deep Diver** (`corrin`): a big round figure in a brass diving helmet with one lit window. 125 health, 8% slower, starts with the Tidal Horn. *Sea Legs:* water never slows him, and standing in shallows heals 1 health each second, but not while the tide is stinging him.
-- Hidden in the Coral Cathedral. The level teaches you to leave low ground when the bell tolls. His wall only cracks at high tide, while you stand in flooded water beside it.
+- Held in the Coral Cathedral, in his diving bell. The level teaches you to leave low ground when the bell tolls. Stand in the water beside him for two bars of high tide and the bell floats free.
 
 ## The tide as built
 
@@ -69,5 +69,5 @@ The sea rises and falls with the song. A tide lasts 32 bars.
 - **Boss fights:** the water comes in from the edge of the arena by 2.5 paces for each step, leaving a dry middle of radius 17 at high tide. Bosses are never slowed.
 - **Bells:** a bell's ground always floods with the first step, so it can be rung for 14 of every 32 bars. A circle of radius 9 marks where to stand. A bell chimes on each bar it is being rung. While the bells are under water the compass does not point at them.
 - **Corrin:** flooded ground counts as shallows, so it heals him during the grace bar and stops healing him once the tide stings.
-- **The hidden wall:** the ground beside it floods at high tide whatever its height.
+- **The diving bell:** the ground beside it floods at high tide whatever its height.
 - **Cues:** a tolling bell on each bar of the turn, a surge as each quarter floods, and chimes as the water starts to fall.

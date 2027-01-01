@@ -1,15 +1,15 @@
-import type { Island } from './climb/climbMap'
 import { grid, mapRadius } from './mapFrame'
 import { heightAt, kindAt, roomAt } from './mapOf'
 import { distanceBetween, type Point } from './maths'
 import { cellOf, kindCodes, type RealmMap } from './realmMap'
+import { cellInTheOpen } from './rescues/openSpot'
 import { reachableFrom } from './routes'
 import { createRandom, type Random } from './seededRandom'
 import { visitDisc } from './terrainPainting'
 import { measureRooms } from './terrainShaping'
 import { wayOut } from './walking'
 
-export type HiddenCell = { wall: Point; facing: Point; centre: Point; radius: number; opened: RealmMap; isSlab: boolean }
+export type HiddenCell = { place: 'behindWall' | 'underSlab' | 'openGround'; wall: Point; facing: Point; centre: Point; radius: number; opened: RealmMap }
 
 type RimSpot = { stand: Point; wall: Point; centre: Point; facing: Point; degreesFromNorth: number }
 
@@ -107,17 +107,22 @@ const openUp = (map: RealmMap, { stand, facing, centre }: RimSpot): RealmMap => 
 
 const cellBehindWall = (map: RealmMap): HiddenCell => {
   const spot = chooseSpot(map)
-  return { wall: spot.wall, facing: spot.facing, centre: spot.centre, radius: cellRadius, opened: openUp(map, spot), isSlab: false }
+  return { place: 'behindWall', wall: spot.wall, facing: spot.facing, centre: spot.centre, radius: cellRadius, opened: openUp(map, spot) }
 }
 
-const cellUnderSlab = (map: RealmMap, { centre, radius }: Island): HiddenCell => ({ wall: centre, facing: { x: 0, z: 1 }, centre, radius, opened: map, isSlab: true })
+const cellUnderSlab = (map: RealmMap): HiddenCell => {
+  const { centre, radius } = map.climb!.slab!
+  return { place: 'underSlab', wall: centre, facing: { x: 0, z: 1 }, centre, radius, opened: map }
+}
+
+const makeCell: Record<HiddenCell['place'], (map: RealmMap) => HiddenCell> = { behindWall: cellBehindWall, underSlab: cellUnderSlab, openGround: cellInTheOpen }
 
 const known = new WeakMap<RealmMap, HiddenCell>()
 
-export const hiddenCellOf = (map: RealmMap): HiddenCell => {
+export const hiddenCellOf = (map: RealmMap, place: HiddenCell['place']): HiddenCell => {
   const found = known.get(map)
   if (found) return found
-  const cell = map.climb?.slab ? cellUnderSlab(map, map.climb.slab) : cellBehindWall(map)
+  const cell = makeCell[place](map)
   known.set(map, cell)
   return cell
 }

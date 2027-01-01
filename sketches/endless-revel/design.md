@@ -173,7 +173,7 @@ The one guest who never stopped, because she feared what she would remember if s
 - **Never Still:** each bar she keeps moving adds 4% damage, up to 32%. Standing still for a whole beat takes it all away.
 - The hush costs her that bonus in this level. That is the joke, and a good player learns to stop late and start early.
 
-**Hidden in the Hedge Masque.** The level teaches you to stop when the music does. Keep moving through all four beats of one hush within 20 units of her wall, and take the 24 damage. The cracks then show, and the wall can be broken, until the end of the next song. Then stand with her for two bars as usual. No marker and no hint.
+**Held in the Hedge Masque.** She cannot stop dancing. Dance around her, within 6.5 units, for four bars without standing still. Standing still runs the bars back, so a hush costs you either a bar or the 24 damage.
 
 ## Not in this level
 

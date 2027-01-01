@@ -21,7 +21,7 @@ const hintOf = (state: EchoState) => {
 export const echo: Twist = {
   begin: (_, map) => ({
     kind: 'echo', realmStart: null, recording: createRecording(), echoes: createEchoes(), pairs: placeStones(map),
-    bossCalls: [], heardBossBar: -Infinity, isOnStone: false, isEchoOnStone: false, hasBurstByCell: false,
+    bossCalls: [], heardBossBar: -Infinity, isOnStone: false, isEchoOnStone: false,
   }),
   advance(moment) {
     const state = stateOf(moment.battle)
@@ -34,7 +34,6 @@ export const echo: Twist = {
     strikeFromEchoes(state, moment)
     echoTheBoss(state, moment)
   },
-  opensCell: (battle) => stateOf(battle)?.hasBurstByCell ?? false,
   targets(battle, player) {
     const pairs = stateOf(battle)?.pairs ?? []
     return pairs

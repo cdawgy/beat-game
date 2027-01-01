@@ -24,7 +24,6 @@ const strikeShove = 6
 const beatsPerBar = 4
 const cueLeadBars = 0.05
 const stepsPerBar = 16
-const cellReach = 12
 
 const createEcho = (delayBars: number): Echo => ({ delayBars, x: 0, z: 0, facing: 0, isPresent: false, isSolid: false, fadeFrom: null, returnsAt: 0 })
 
@@ -83,6 +82,5 @@ export const burstTouchedEchoes = (state: EchoState, { battle, player, to, event
     echo.returnsAt = to + barsGone
     battle.enemyShots.push({ position: { ...player.position }, heading: { x: 0, z: 0 }, damage: biteDamage, secondsLeft: biteShotSeconds })
     events.twist.push({ kind: 'echoBurst', position })
-    if (battle.captive && distanceBetween(position, battle.captive.cell.wall) <= cellReach) state.hasBurstByCell = true
   }
 }

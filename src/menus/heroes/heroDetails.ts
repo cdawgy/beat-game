@@ -1,6 +1,10 @@
+import { deedOf, itemsUnlockedBy } from '../../profile/deeds'
+import { currentProfile } from '../../profile/profile'
+import { hidingLevelOf, isLevelOpen, levelBefore } from '../../profile/roster'
 import { portraitOf } from '../../scene/items/itemShowcase'
-import { weapons } from '../../world/arsenal'
+import { weapons, type WeaponId } from '../../world/arsenal'
 import { mostHealth, type Hero } from '../../world/heroes'
+import type { Level } from '../../world/levels'
 import { create, createPicture } from '../elements'
 
 const pipCount = 10
@@ -37,4 +41,22 @@ export const writeHero = ({ name, epithet, description, bonus, health, pace, sta
   create('p', 'm-hero-bonus', create('strong', '', bonus.name), bonus.effect),
 ]
 
-export const writeUnknownHero = (): Node[] => [create('h3', 'm-hero-name', '???')]
+const writeWeaponNeeded = (weapon: WeaponId) => {
+  const isEarned = itemsUnlockedBy(currentProfile()).includes(weapon)
+  const lines = [create('small', '', 'Bring this weapon'), create('strong', '', weapons[weapon].name)]
+  if (!isEarned) lines.push(create('span', '', `${deedOf(weapon)?.replace(/\.$/, '')} to win it.`))
+  return create('div', 'm-hero-weapon', createWeaponPane(weapon), create('p', '', ...lines))
+}
+
+const describeRoad = (level: Level) => {
+  const before = levelBefore(level)
+  return isLevelOpen(level) || !before ? `Level: ${level.name}` : `Open ${level.name} first. Beat ${before.name} to open it.`
+}
+
+export const writeUnknownHero = ({ id }: Hero): Node[] => {
+  const level = hidingLevelOf(id)
+  const name = create('h3', 'm-hero-name', '???')
+  if (!level?.hiddenHero) return [name]
+  const { hint, needs } = level.hiddenHero
+  return [name, create('p', 'm-hero-hint', hint), ...(needs ? [writeWeaponNeeded(needs)] : []), create('p', 'm-hero-road', describeRoad(level))]
+}

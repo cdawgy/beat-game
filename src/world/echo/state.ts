@@ -16,5 +16,4 @@ export type EchoState = {
   heardBossBar: number
   isOnStone: boolean
   isEchoOnStone: boolean
-  hasBurstByCell: boolean
 }

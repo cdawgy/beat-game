@@ -55,7 +55,7 @@ The Symphonic boss track quotes short pieces of the tunes of earlier bosses, so 
 
 - Weapon: Sun Lance, by slaying the Night. Relic: Phoenix Feather, by reaching the Sleepers' Field.
 - **Aurel, Child of Dawn** (`aurel`): a small child of faceted gold with ember hair and a feather cloak. 65 health, 8% faster, starts with the Sun Lance. *First Light:* once in each run rises again with half health, beside anything a Phoenix Feather does.
-- Hidden in the Watchers' Wall. The level teaches you to keep the flame alive. The wall only cracks while your flame is quite out.
+- Held at the Watchers' Wall, asleep among cold fires. The level teaches you to keep the flame alive. Sit beside her for three bars while your flame is quite out.
 - The win screen says: "It is morning".
 
 ## The twist as built (all proposed)

@@ -6,7 +6,7 @@ import { keepEnemiesApart, moveEnemies, shove, spawnNewcomers } from './enemies'
 import { currentRealm, nextRealm, settleRealm, travel } from './journey'
 import { dropBossGold, dropEnemyGold, earnGold } from './gold'
 import { grooveOf } from './grooves'
-import { openSlab, tendCaptive } from './captive'
+import { isKeeper, openSlab, tellCaptiveOfDeath, tendCaptive } from './captive'
 import { countShave } from './closeShave'
 import { lastWaveBeforeSlab } from './climb/climbMap'
 import { crumbleSummit } from './climb/summitCrumble'
@@ -203,6 +203,7 @@ const removeDefeated = (battle: Battle, events: BattleEvents) => {
   for (const enemy of defeated) {
     twist?.whenSlain?.(battle, enemy, events)
     recordKill(battle, enemy)
+    tellCaptiveOfDeath(battle, enemy)
     if (Math.random() < drainChance(battle.loadout)) heal(battle, drainedHealth)
     events.deaths.push({ position: enemy.position, kind: enemy.kind })
     if (isBoss(enemy)) {
@@ -210,7 +211,7 @@ const removeDefeated = (battle: Battle, events: BattleEvents) => {
     } else {
       dropPickup(battle, 'gem', enemy.position, Math.round(traits[enemy.kind].worth * currentRealm(battle).gemWorth * (isMiniBoss(enemy) ? miniBossWorth : 1)))
       dropEnemyGold(battle, enemy)
-      if (isMiniBoss(enemy)) dropPickup(battle, 'lightChest', enemy.position, 1)
+      if (isMiniBoss(enemy) && !isKeeper(battle, enemy)) dropPickup(battle, 'lightChest', enemy.position, 1)
       if (enemy.isElite) restBeforeNextElite(battle)
       if (enemy.isWarden || isPotionDue(battle)) dropPickup(battle, 'potion', enemy.position, 1)
     }
@@ -366,7 +367,7 @@ export const updateBattle = (battle: Battle, player: Player, barPosition: number
   sufferSting(battle, player.position, events)
   const toll = twistOf(battle)?.toll?.(battle) ?? 0
   if (toll > 0 && canBeTolled(battle, events)) sufferDeepWater(battle, player.position, toll, events)
-  tendCaptive(battle, player.position, from, to, events)
+  tendCaptive(battle, player, from, to, events)
   if (events.carriedOff && battle.climb) moveToGroundAhead(battle, player, battle.climb.wavesFallen)
   gatherPickups(battle, player, seconds, events)
   if (battle.outcome === 'undecided') travel(battle, player, from, to, seconds, events)

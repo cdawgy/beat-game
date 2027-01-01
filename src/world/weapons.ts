@@ -4,7 +4,7 @@ import { kindAt, mapOf } from './mapOf'
 import { distanceBetween, type Point } from './maths'
 import type { Player } from './player'
 import { smashAround } from './breakables'
-import { breakCellWall } from './captive'
+import { strikePrison } from './captive'
 import { frenzyHits } from './powers'
 import { echoChance, extrasOnStep, mirroringOf } from './relics'
 import { stepsPerBar } from './rhythm'
@@ -38,7 +38,7 @@ export const attackOnRhythm = (battle: Battle, player: Player, from: number, to:
       if (!attackSteps(weapon, loadout, evolved, battle.groove, frenzyHits(battle)).includes(step % stepsPerBar)) continue
       attackWith(weapon, battle, player, step, events)
       smashAround(battle, player.position, events)
-      breakCellWall(battle, player.position, events)
+      strikePrison(battle, weapon, player.position, events)
       repeatForSecondSelf(battle, weapon, step)
       if (Math.random() < echoChance(loadout)) battle.echoes.push({ weapon, bar: (step + stepsBeforeEcho) / stepsPerBar })
     }

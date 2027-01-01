@@ -3,7 +3,7 @@ import type { Battle, Enemy } from '../../state'
 import { createClock, type PhraseClock } from '../phraseClock'
 
 export type Lane = { ahead: number; behind: number }
-export type Place = { mark: Point; heading: number; along: Lane; across: Lane; sides?: Record<number, Lane>; still?: true }
+export type Place = { mark: Point; heading: number; along: Lane; across: Lane; sides?: Record<number, Lane> }
 export type Light = { position: Point; radius: number; counts: boolean; isFalse: boolean }
 
 export type SpotlightState = {
@@ -21,8 +21,6 @@ export type SpotlightState = {
   isFighting: boolean
   applause: number
   lastClapBar: number
-  outsideSinceBar: number
-  searchUntil: number
   hitThisStep: boolean
   barClaps: { bar: number; lights: number[]; earned: number; isDoubled: boolean }
   encoreUntil: number
@@ -38,7 +36,7 @@ export const placeAt = ({ x, z }: Point, heading = 0, along = open, across = ope
 
 export const createState = (place: Place): SpotlightState => ({
   kind: 'spotlight', clock: createClock(), place, from: place, next: null, movedAt: -1000, moveBars: 1, lights: [], isHeroInside: false, isHeroOnStage: false, isBossUnlit: false, isFighting: false,
-  applause: 0, lastClapBar: 0, outsideSinceBar: 0, searchUntil: 0, hitThisStep: false, barClaps: { bar: 0, lights: [], earned: 0, isDoubled: false },
+  applause: 0, lastClapBar: 0, hitThisStep: false, barClaps: { bar: 0, lights: [], earned: 0, isDoubled: false },
   encoreUntil: 0, encored: new WeakSet(), quarters: 0, darkFrom: 0, darkUntil: 0,
 })
 

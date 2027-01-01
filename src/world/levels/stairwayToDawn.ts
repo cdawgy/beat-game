@@ -12,5 +12,8 @@ export const stairwayToDawn: Level = {
   victory: 'The morning is yours',
   realms: [brokenStair, cloudHarbour, stormTemple, shatteredMoon, gatesOfDawn],
   prizes: { weapon: 'thunderSpear', relic: 'ironSkin' },
-  hiddenHero: { hero: 'orin', realm: 'stormTemple' },
+  hiddenHero: {
+    hero: 'orin', realm: 'stormTemple', rescue: 'fallingSlab',
+    hint: 'Buried under a stone slab in the Storm Temple. Stay on the slab while the second island falls, then stand beside him until his chains snap.',
+  },
 }

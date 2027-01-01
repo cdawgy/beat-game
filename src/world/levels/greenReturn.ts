@@ -12,5 +12,9 @@ export const greenReturn: Level = {
   victory: 'The land is green again',
   realms: [ashFlats, baobabRoad, termiteCity, reedRiver, hollowTree],
   prizes: { weapon: 'graspingRoots', relic: 'trollBlood' },
-  hiddenHero: { hero: 'oda', realm: 'termiteCity' },
+  hiddenHero: {
+    hero: 'oda', realm: 'termiteCity', rescue: 'deadRoots', needs: 'moonblade',
+    hint: 'Buried under dead roots in the Termite City. Only the Moonblade can cut her free.',
+    nearby: 'Cut the roots with the Moonblade.',
+  },
 }

@@ -36,7 +36,6 @@ const gainOf = (battle: Battle, state: SpotlightState, lit: number[], claps: num
 
 export const applaud = (battle: Battle, state: SpotlightState, enemy: Enemy, events: BattleEvents) => {
   const lit = litBy(state.lights, enemy.position)
-  if (lit.length) state.outsideSinceBar = state.clock.time
   if (battle.stage !== 'travelling' || battle.quest.isComplete) return
   if (!lit.length || !state.isHeroOnStage) {
     if (state.isHeroInside) state.applause += distantClap

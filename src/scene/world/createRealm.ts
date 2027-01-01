@@ -1,6 +1,5 @@
 import { Group } from 'three'
 import type { HiddenCell } from '../../world/hiddenCell'
-import { distanceBetween } from '../../world/maths'
 import type { Quest } from '../../world/quest'
 import type { RealmMap } from '../../world/realmMap'
 import type { Realm } from '../../world/realms'
@@ -35,7 +34,7 @@ export const createRealm = (map: RealmMap, next: Realm | undefined, quest: Quest
   const tiles = layTiles(map)
   const cover = cell && liftRock(tiles, cell)
   const ground = createGround(map, cover?.kept ?? tiles, theme)
-  const scenery = createScenery(map, quest, tiles, theme, materials, cover && ((point) => cover.isCovering(point) || distanceBetween(point, cell!.centre) < (theme.sinksAroundCell ?? 0)), cell?.wall)
+  const scenery = createScenery(map, quest, tiles, theme, materials, cover?.isCovering, cell?.place === 'openGround' ? cell.centre : undefined)
   const sinkingRock = cover && createSinkingRock([ground.lay(cover.covering), scenery.onCover], ground.lay(cover.floor))
   const water = map.climb ? createOpenSky(map, look) : createWater(tiles, theme.water)
   const backdrop = map.climb ? null : createBackdrop(map, theme.backdrop, look.daybreak)

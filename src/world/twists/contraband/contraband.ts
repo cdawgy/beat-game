@@ -15,7 +15,6 @@ import { gatherSongs, payForSlain, scatterSack } from './songs'
 import { contrabandOf, createState, type ContrabandState } from './state'
 
 const cartSpeed = 4
-const dareReach = 14
 const beatBars = 0.25
 const quietStart = { until: 4, pressure: 0.8 }
 const drop = { from: 21, until: 28, pressure: 1.2 }
@@ -47,25 +46,23 @@ const onBeat = (moment: TwistMoment, state: ContrabandState, { at, bar, beat }: 
   for (const lamp of [...state.lamps]) {
     if (beat === 1 && bar === lamp.outBar) {
       events.twist.push({ kind: 'out', position: { ...lamp.position } })
-      if (!lamp.wasEntered && state.sack >= sackSize && distanceBetween(player.position, lamp.position) <= dareReach) state.isDared = true
     }
     if (isLit(lamp, bar) && distanceBetween(player.position, lamp.position) <= lamp.radius) deliver(moment, state, lamp)
   }
 }
 
 const tendLamps = (moment: TwistMoment, state: ContrabandState) => {
-  const { player, seconds } = moment
+  const { seconds } = moment
   for (const lamp of state.lamps) {
     const stage = stageOf(lamp, state.clock.bar)
     if (stage === 'burning' && lamp.path.length > 1) {
       lamp.travelled += cartSpeed * seconds
       lamp.position = pointAlong(lamp.path, lamp.travelled)
     }
-    if (stage === 'burning' && distanceBetween(player.position, lamp.position) <= lamp.radius) lamp.wasEntered = true
   }
 }
 
-const rest = (state: ContrabandState) => Object.assign(state, { sack: 0, owed: 0, songs: [], lamps: [], thieves: [], searchers: [], isDared: false })
+const rest = (state: ContrabandState) => Object.assign(state, { sack: 0, owed: 0, songs: [], lamps: [], thieves: [], searchers: [] })
 
 const advance = (moment: TwistMoment) => {
   const { battle, player, to, events } = moment
@@ -79,7 +76,6 @@ const advance = (moment: TwistMoment) => {
   gatherSongs(state, player.position, to, events)
   if (state.isFighting) dropMissedNotes(moment, state)
   tendMagpies(moment, state)
-  if (state.sack < sackSize) state.isDared = false
 }
 
 const hintOfSong = (state: ContrabandState) => {
@@ -105,7 +101,6 @@ export const contraband: Twist = {
   },
   spawnPoint: (battle, player) => aheadOfPlayer(battle, contrabandOf(battle), player),
   mayTouch: (_, enemy) => !isMagpie(enemy),
-  opensCell: (battle) => contrabandOf(battle).isDared,
   toll: (battle) => contrabandOf(battle).toll,
   enemyPush: (battle, enemy) => flightPush(contrabandOf(battle), enemy),
   targets: (battle) => {

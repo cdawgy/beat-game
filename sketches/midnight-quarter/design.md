@@ -142,7 +142,7 @@ He was told to wait in the wings and never go on. A quick, thin figure in a coat
 - 75 health, 8% faster, starts with the Shadow Twin, cannot hover. Id `remy`.
 - **Close Shave:** when a called attack lands within 2 units of him and misses, he does half as much damage again for one bar. A volley that hits him with any of its shapes earns him nothing.
 
-**Hidden in the Rooftop Club.** The level teaches you to stay in the light. Keep every light waiting: for 8 bars in a row stand outside all lights and kill nothing in them, while within 30 units of his wall. The crowd boos, the lights go to look for you, and all three stop on his wall. While they rest there, 16 bars, the cracks show and it can be broken. No marker and no hint.
+**Held in the Rooftop Club.** He is locked in a cage in the wings. A golden Doorman guards him and carries the key: beat him, then go to the cage.
 
 ## Not in this level
 

@@ -143,7 +143,7 @@ He wrote down every song before the Collector came, and hid in the caves with th
 - 85 health, 6% slower, starts with the Bone Flute, cannot hover. Id `osric`.
 - **Well Read:** every level gives him four cards to choose from, not three.
 
-**Hidden in the Bass Caves.** The level teaches you to deliver before the lamp dies. Hold 20 songs and let a burning lamp go out while you are within 14 units of it and have not stepped into it. For as long as you still hold all 20, his wall shows its cracks and can be broken. So you must carry the heaviest sack across the cave without one hit. No marker and no hint.
+**Held in the Bass Caves.** The pages of his song book lie about, 15 to 34 units from him. Find all three and bring them back to him.
 
 ## Not in this level
 
