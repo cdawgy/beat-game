@@ -82,9 +82,9 @@ export const cutOffCells = (map: RealmMap, walled: RealmMap) => {
 
 const nearby = [-grid.cellSize, 0, grid.cellSize]
 
-const canWalkHome = (map: RealmMap, { x, z }: Point) => nearby.some((east) => nearby.some((south) => reachedIn(map)[cellUnder({ x: x + east, z: z + south })] === 1))
+export const canWalkHome = (map: RealmMap, { x, z }: Point) => nearby.some((east) => nearby.some((south) => reachedIn(map)[cellUnder({ x: x + east, z: z + south })] === 1))
 
-const isAmongTrees = (map: RealmMap, point: Point) => obstaclesNear(map, point).some(({ position, radius }) => distanceBetween(position, point) < radius + bodyRoom)
+export const isAmongTrees = (map: RealmMap, point: Point) => obstaclesNear(map, point).some(({ position, radius }) => distanceBetween(position, point) < radius + bodyRoom)
 
 const nearestFree = (map: RealmMap, from: Point): Point => {
   const column = cellOf(grid, from.x)

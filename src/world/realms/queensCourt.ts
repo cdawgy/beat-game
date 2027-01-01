@@ -8,12 +8,12 @@ export const queensCourt: Realm = {
   quest: {
     kind: 'twist',
     story: 'Nobody may leave before the last song. So you have to play it.',
-    objective: 'Win crowns under the lantern',
+    objective: "Play back the Queen's tune on her glowing keys",
   },
   twist: 'musicalStatues',
   terrain: revelGrounds,
   enemyNames: { swarmling: 'Thorn Pixie', footman: 'Petal Page', charger: 'Black Unicorn', shooter: 'Rose Archer', crusher: 'Throne Bearer' },
   rolesByZone: [usualEnemies, usualEnemies, usualEnemies],
   rhythm: { charger: { notes: 3, finestGrid: 2 }, shooter: { notes: 6, finestGrid: 2 }, crusher: { notes: 2, finestGrid: 4 }, boss: { notes: 6, finestGrid: 2 } },
-  miniBossHealth: 10450, gemWorth: 4.6, bossGold: 48,
+  miniBossHealth: 10450, gemWorth: 7, bossGold: 48,
 }

@@ -33,7 +33,7 @@ const tick = (game: Game) => {
   const events = updateBattle(game.battle, game.player, game.bar, step)
   game.battle.health = game.battle.fullHealth
   game.battle.outcome = game.battle.outcome === 'defeated' ? 'undecided' : game.battle.outcome
-  if (game.battle.stage === 'travelling') game.battle.enemies = []
+  if (game.battle.stage === 'travelling') game.battle.enemies = game.battle.enemies.filter((enemy: any) => enemy.isWarden)
   return events
 }
 
@@ -106,7 +106,10 @@ const hiddenWall = () => {
   tickUntil(game, () => battle.twist.isHushed)
   check('it is still open in the hush that ends the next song', open())
   tickUntil(game, () => !battle.twist.isHushed)
-  check('it closes after the next song', !open())
+  tickUntil(game, () => battle.twist.isHushed)
+  check('it is still open in the hush that ends the second song', open())
+  tickUntil(game, () => !battle.twist.isHushed)
+  check('it closes after the second song', !open())
   breakCellWall(battle, battle.captive.cell.wall, createEvents())
   check('a shut wall cannot be broken', !battle.captive.isWallBroken)
   danceHush(game, 8)
@@ -119,31 +122,42 @@ const hiddenWall = () => {
   check('two bars beside her free her', battle.captive.isFree && battle.heroesFreed.includes('tansy'))
 }
 
-const winCrowns = (game: Game, isCaughtOnce: boolean) => {
+const placeOf = (objective: any) => {
+  if (objective.kind === 'crowns') return objective.lantern
+  if (objective.kind === 'danceFloor') return objective.tiles.find((tile: any) => !tile.isLit)?.position
+  if (objective.kind === 'impostor') return objective.isRevealed ? objective.guests[objective.impostor].position : objective.place
+  if (objective.kind === 'waiters') return objective.waiter?.position
+  return objective.isKnown ? objective.keys[objective.tune[objective.answered]].position : objective.place
+}
+
+const winObjective = (game: Game, isCaughtOnce: boolean) => {
   const { battle, player } = game
-  let hasMoved = false
   tickUntil(game, () => {
     const { twist } = battle
-    if (twist.lanternHall) Object.assign(player.position, twist.lanternHall)
-    const isCaughtNow = isCaughtOnce && !hasMoved && twist.isHushed && twist.hushes === 2
-    player.steering = isCaughtNow ? 1 : 0
-    if (twist.eyeStrikes) hasMoved = true
+    const place = twist.objective && placeOf(twist.objective)
+    if (place && !twist.isHushed) Object.assign(player.position, place)
+    if (twist.objective?.kind === 'waiters' && twist.objective.isOpen) twist.objective.waiter.health -= 50
+    player.steering = isCaughtOnce && !twist.eyeStrikes && twist.isHushed && twist.hushes === 2 ? 1 : 0
     return battle.quest.isComplete
   }, 400)
 }
 
 const feat = () => {
-  const clean = start(0)
-  winCrowns(clean, false)
-  check('a realm with five clean hushes gives neverCaught', clean.battle.feats.includes('neverCaught'), `${clean.battle.twist.hushes} hushes`)
+  for (let realm = 0; realm < realmCount; realm++) {
+    const clean = start(realm)
+    winObjective(clean, false)
+    tickUntil(clean, () => clean.battle.twist.hushes >= 3 && !clean.battle.twist.isHushed)
+    check(`realm ${realm + 1}: three clean hushes and a finished objective give neverCaught once`, clean.battle.feats.join() === 'neverCaught', `${clean.battle.twist.hushes} hushes`)
+  }
   const struck = start(0)
-  winCrowns(struck, true)
+  winObjective(struck, true)
+  tickFor(struck, 20)
   check('a strike of the eye takes it', struck.battle.twist.eyeStrikes > 0 && !struck.battle.feats.includes('neverCaught'))
 }
 
 const winRealm = (game: Game) => {
   const { battle, player } = game
-  winCrowns(game, true)
+  winObjective(game, true)
   const { arena } = mapOf(battle)
   Object.assign(player.position, arena.position)
   player.steering = 0

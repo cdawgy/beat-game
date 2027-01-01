@@ -23,6 +23,7 @@ export type Enemy = {
   kind: EnemyKind
   isElite: boolean
   isWarden: boolean
+  title?: string
   isBelowHalf?: boolean
   home: Point | null
   position: Point

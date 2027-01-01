@@ -8,6 +8,32 @@ Levels 1 and 2 are journeys. This one stays in one place, and the place changes 
 
 It would have failed if the stop feels like a pause in the fun, if a wall ever shuts someone in without warning, or if the garage at the end sounds like the garage of the Crypt.
 
+## Changed on 2027-01-01: one objective for each realm
+
+The owner played the level and found it too long, and the lantern objective unclear until the last realm. Every realm had the same objective. Where this section and the rest of this file disagree, this section is right.
+
+| Realm | Objective | What you do | What the hush is for |
+|---|---|---|---|
+| The Lantern Market | Stand in the lantern light until the crown drops | Stop in the right place | The crown comes down |
+| The Silver Lawn | Light the whole dance floor before the music stops | Run over every tile | The deadline: an unfinished floor goes dark |
+| The Hedge Masque | Catch the guest who moves when the music stops | Watch, then touch the right one | The clue |
+| The Endless Table | Bring down three waiters. Their lids lift when the music stops | Fight, close by | The weak moment |
+| The Queen's Court | Play back the Queen's tune on her glowing keys | Remember | She plays again |
+
+- **All songs are 8 bars** in the realms. Last call is bars 6 and 7. The false stop of the Queen's Court is on bar 4. Boss songs are unchanged.
+- **Gone:** the lantern's second move, the hedge swap in the middle of a song, and the lantern two halls away.
+- **Places.** Each objective sits in a hall next to the hero, or the one after, where the fewest of its tiles, guests or keys would stand in rock, water or trees. Blocked tiles are left out.
+- **Lantern Market:** circle of 11 units, crowns 1, 1 and 2. The crown counts on the first beat after the hush.
+- **Silver Lawn:** tiles of 4.4 units in floors of 3 by 3, 4 by 4 and 5 by 4, one floor for each song. The first hush of the realm spares an unfinished floor.
+- **Hedge Masque:** 3, 4 and 5 guests on a ring of 6.5 units. The hero must be within 17 units in the hush to see who moves. The first impostor keeps its sparks until it is caught. After a wrong touch another guest is chosen in the next hush.
+- **Endless Table:** health is 0.32 of the realm's mini boss. Damage is 0.1 under the lid and 1, 1.5, then 3 on the first, second and third lifting. The third breaks the lid, so a weak build is never stuck.
+- **Queen's Court:** five keys on a ring of 7 units. Notes on beats 2 to 4, 1 to 4, and 1, 2, 3, 3 and a half and 4 of the hush. The calls are the war drums of the Caldera.
+- **Swift Boots:** at least three hushes must have passed without the eye catching the hero, counted until the third one even if the objective was finished before it.
+- **Tansy's wall** stays open for two songs after her dance, which is the same 16 bars as before.
+- **Gems are worth more** (1.9, 3.4, 4.8, 5.2 and 7), because there is less time to gather them and the bosses have not changed.
+
+**Length,** played by a script that never errs and is never slain: 19.9 minutes before, about 11.5 after. The same script with mistakes needs about 13. A realm takes 110 to 160 seconds with its boss, where it took 200 to 260. Measure it with `sketches/checks/revelObjectives.ts`.
+
 ## Story
 
 The fae Queen was promised she would live until her party ended, so she has never let it end. Her guests have danced for three hundred years and no longer remember their names. Nobody may leave before the last song, so you have to play it.

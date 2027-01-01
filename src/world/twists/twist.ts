@@ -48,6 +48,7 @@ export type Twist = {
   detour?: (battle: Battle, player: Point) => QuestTarget | null
   tally?: (battle: Battle) => string
   hint?: (battle: Battle) => string
+  keepsHintInView?: true
   whenSlain?: (battle: Battle, enemy: Enemy, events: BattleEvents) => void
   whenHurt?: (battle: Battle, player: Point, events: BattleEvents, damage: number) => void
   waitOut?: (battle: Battle, bars: number) => void

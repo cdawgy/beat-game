@@ -7,8 +7,8 @@ import { rulesOfRealm } from './realmRules'
 const phase = (name: string, bar: number, kind: ClockPhase['kind']): ClockPhase => ({ name, bar, kind })
 
 const realmSong = (battle: Battle): Cycle => {
-  const { songBars, lanternBar, lastCallBar } = rulesOfRealm(currentRealm(battle))
-  return { bars: songBars, phases: [phase('dance', 1, 'drop'), phase('crown', lanternBar, 'drop'), phase('lastCall', lastCallBar, 'quiet'), phase('hush', songBars, 'hush')] }
+  const { songBars, lastCallBar } = rulesOfRealm(currentRealm(battle))
+  return { bars: songBars, phases: [phase('dance', 1, 'drop'), phase('lastCall', lastCallBar, 'quiet'), phase('hush', songBars, 'hush')] }
 }
 
 const bossSong = (battle: Battle): Cycle => {
