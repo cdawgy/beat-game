@@ -4,6 +4,7 @@ import type { Battle } from '../world/state'
 import { createAnnouncement } from './announcement'
 import { createCompass } from './compass'
 import { elementById } from './elements'
+import { createFallenScreen } from './fallenScreen'
 import { createGameDisplay } from './gameDisplay'
 import { createLevelUpScreen } from './levelUpScreen'
 import { createPackScreen } from './packScreen'
@@ -13,12 +14,13 @@ import { createResultScreen } from './resultScreen'
 import { showSeed } from './seedLabels'
 import { createTreasureScreen } from './treasureScreen'
 
-export type Choice = ItemId | 'rest'
+export type Choice = ItemId | 'rest' | 'skip'
 
 export const createInterface = () => {
   const gameDisplay = createGameDisplay()
   const levelUpScreen = createLevelUpScreen()
   const treasureScreen = createTreasureScreen()
+  const fallenScreen = createFallenScreen()
   const resultScreen = createResultScreen()
   const packScreen = createPackScreen()
   const announcement = createAnnouncement()
@@ -54,6 +56,7 @@ export const createInterface = () => {
       elementById('curtain').animate([{ opacity: 1 }, { opacity: 0 }], { duration: milliseconds, easing: 'ease-in' })
     },
     offerChoices: levelUpScreen.offer,
+    offerRising: fallenScreen.offer,
     showEnhancement: treasureScreen.reveal,
     announce: announcement.announce,
     showResult(battle: Battle, unlocked: ItemId[]) {

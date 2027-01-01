@@ -49,14 +49,20 @@ const drawWeighted = <T>(items: T[], weightOf: (item: T) => number, count: numbe
     .slice(0, count)
     .map(({ item }) => item)
 
-export const drawUpgradeChoices = (loadout: Loadout, unlocked: ItemId[], leastCards = 3): ItemId[] => {
+type DrawLimits = { slots?: number; leftOut?: ItemId[] }
+
+export const availableUpgrades = (loadout: Loadout, unlocked: ItemId[], { slots = slotsPerKind, leftOut = [] }: DrawLimits = {}): ItemId[] => {
   const available = (ids: ItemId[]) => {
-    const hasFreeSlot = ids.filter((id) => loadout[id]).length < slotsPerKind
-    return ids.filter((id) => (loadout[id] ? canImprove(id, loadout) : hasFreeSlot && unlocked.includes(id)))
+    const hasFreeSlot = ids.filter((id) => loadout[id]).length < slots
+    return ids.filter((id) => !leftOut.includes(id) && (loadout[id] ? canImprove(id, loadout) : hasFreeSlot && unlocked.includes(id)))
   }
+  return [...available(weaponIds), ...available(passiveIds)]
+}
+
+export const drawUpgradeChoices = (loadout: Loadout, unlocked: ItemId[], leastCards = 3, limits?: DrawLimits): ItemId[] => {
   const weightOf = (id: ItemId) => (loadout[id] ? ownedWeight : loadout[partnerOf(id)] ? partnerWeight : 1)
   const count = Math.max(leastCards, Math.random() < luckOf(loadout) * 0.15 ? 4 : 3)
-  return drawWeighted([...available(weaponIds), ...available(passiveIds)], weightOf, count)
+  return drawWeighted(availableUpgrades(loadout, unlocked, limits), weightOf, count)
 }
 
 export const findEvolution = (loadout: Loadout, evolved: WeaponId[]) =>

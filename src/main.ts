@@ -10,18 +10,20 @@ import { changeProfile, currentProfile, currentSettings, onSettingsChange } from
 import { recordRun } from './profile/recordRun'
 import type { Settings } from './profile/settings'
 import { chosenHero, chosenLevel, freeHero, openHeroIds } from './profile/roster'
-import { boostsNow } from './profile/shop'
+import { aidsNow, boostsNow, resurrectionsHeld, spendResurrection } from './profile/shop'
 import { createStage } from './scene/stage'
-import { drawUpgradeChoices, ownedWeapons, passiveIds, passives, weaponIds, weapons, type ItemId, type Loadout } from './world/arsenal'
+import { ownedWeapons, passiveIds, passives, weaponIds, weapons, type ItemId, type Loadout } from './world/arsenal'
 import { bossHealthShare, createBattle, crowdPressure, hasChestWaiting, openEnhancement, takeUpgrade, updateBattle, waitOutPause } from './world/battle'
 import { followGroove } from './world/followGroove'
-import { heroes, heroOf } from './world/heroes'
+import { heroes } from './world/heroes'
 import { bossApproach, currentLevel, currentRealm, currentZone, realmProgress } from './world/journey'
 import { levels, type Level } from './world/levels'
 import { mapOf } from './world/mapOf'
 import { clamp, easeToward } from './world/maths'
 import { createPlayStyle, observePlayStyle } from './world/playStyle'
 import { createPlayer, movePlayer } from './world/player'
+import { callRising } from './world/resurrection'
+import { drawCards } from './world/runAids'
 import { twistOf } from './world/twists/twistList'
 import { inventSeed, tidySeed } from './world/seededRandom'
 import type { Battle, BattleEvents } from './world/state'
@@ -40,7 +42,7 @@ const isTrial = address.has('unlock') || address.has('with')
 const trialItems = (address.get('with') ?? '').split(',').filter((id): id is ItemId => id in weapons || id in passives)
 const unlockedNow = () => (isTrial ? [...weaponIds, ...passiveIds] : itemsUnlockedBy(currentProfile()))
 const trialLoadout = (): Loadout | undefined => (trialItems.length ? Object.fromEntries(trialItems.map((id) => [id, 1])) : undefined)
-const nextRun = (seed: string) => ({ ...startIn(levelToRun()), seed, hero: chosenHero().id, heroesFreed: openHeroIds(), unlocked: unlockedNow(), loadout: trialLoadout() })
+const nextRun = (seed: string) => ({ ...startIn(levelToRun()), seed, hero: chosenHero().id, heroesFreed: openHeroIds(), unlocked: unlockedNow(), loadout: trialLoadout(), aids: aidsNow() })
 
 const drawSeed = () => requestedSeed || inventSeed()
 
@@ -109,6 +111,19 @@ const revealResult = (ended: Battle, unlocked: Parameters<typeof screen.showResu
   }, seconds * 1000)
 }
 
+const riseAgain = () => {
+  spendResurrection()
+  callRising(battle)
+  resumeFight()
+}
+
+const meetTheEnd = () => {
+  const held = resurrectionsHeld()
+  if (battle.outcome !== 'defeated' || !held) return finishRun()
+  pauseFight()
+  screen.offerRising(held, riseAgain, finishRun)
+}
+
 const openMenu = () => {
   phase = 'waiting'
   screen.leaveGame()
@@ -139,7 +154,7 @@ const revealEnhancement = () => {
 }
 
 const offerUpgrade = () => {
-  const drawn = drawUpgradeChoices(battle.loadout, battle.unlocked, heroOf(battle).cards)
+  const drawn = drawCards(battle)
   if (!drawn.length) {
     takeUpgrade(battle, 'rest')
     resolveRewards()
@@ -204,7 +219,7 @@ const fight = (activeMusic: MusicPlayer, seconds: number) => {
   if (events.powersGained.length) screen.namePowers(events.powersGained)
   if (events.gemsCollected.length) screen.tintExperience(Math.max(...events.gemsCollected))
   stage.react(events)
-  if (battle.outcome !== 'undecided') finishRun()
+  if (battle.outcome !== 'undecided') meetTheEnd()
   else if (hasChestWaiting(battle) || battle.levelUpsWaiting > 0) resolveRewards()
 }
 

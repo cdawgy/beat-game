@@ -1,12 +1,16 @@
 import { showItem } from '../scene/items/itemShowcase'
 import { appearanceOf, describeNextLevel, isWeapon, partnerOf, type ItemId, type WeaponId } from '../world/arsenal'
+import { banishCard, canUseAid, rerollCards, type AidId } from '../world/runAids'
 import type { Battle } from '../world/state'
 import type { Choice } from './createInterface'
 import { hasDiscovered } from './discoveredPairs'
 import { fillBelongings } from './belongings'
 import { createElement, elementById } from './elements'
 import { createLevelPips, createStats } from './itemDetails'
+import { createRunAidButtons } from './runAidButtons'
 import { createSettlingGuard, isPressKey } from './settlingGuard'
+
+type Card = ItemId | 'rest'
 
 const restAppearance = { name: 'Rest', colour: '#f6ecd4' }
 const readingMilliseconds = 600
@@ -20,7 +24,7 @@ const describePartner = (id: ItemId, battle: Battle) => {
   return { name: appearanceOf(partner, battle.evolved).name, isOwned: Boolean(battle.loadout[partner]) }
 }
 
-const describeChoice = (choice: Choice, battle: Battle) => {
+const describeChoice = (choice: Card, battle: Battle) => {
   if (choice === 'rest') return { ...restAppearance, status: '', effect: 'Recover some health.', partner: null }
   const owned = battle.loadout[choice] ?? 0
   return {
@@ -31,7 +35,7 @@ const describeChoice = (choice: Choice, battle: Battle) => {
   }
 }
 
-const createWindow = (choice: Choice, battle: Battle, stopViews: (() => void)[]) => {
+const createWindow = (choice: Card, battle: Battle, stopViews: (() => void)[]) => {
   const pane = createElement('span', 'window')
   const view = createElement('canvas', 'model')
   if (choice !== 'rest') stopViews.push(showItem(view, choice, isWeapon(choice) && battle.evolved.includes(choice)))
@@ -45,7 +49,7 @@ const describeGrowth = (id: ItemId, { loadout, evolved }: Battle) => {
   return [createLevelPips(id, level, 1), ...(stats ? [stats] : [])]
 }
 
-const createCard = (choice: Choice, battle: Battle, position: number, stopViews: (() => void)[]) => {
+const createCard = (choice: Card, battle: Battle, position: number, stopViews: (() => void)[]) => {
   const { name, colour, status, effect, partner } = describeChoice(choice, battle)
   const card = createElement('button', 'card glass glass-arch glazed')
   card.type = 'button'
@@ -64,46 +68,90 @@ const createCard = (choice: Choice, battle: Battle, position: number, stopViews:
 
 export const createLevelUpScreen = () => {
   const screen = elementById('level-up')
+  const heading = elementById('level-up-heading')
   const choices = elementById('choices')
   const carried = elementById('level-up-carried')
   const guard = createSettlingGuard(readingMilliseconds)
   let stopViews: (() => void)[] = []
+  let offered: ItemId[] = []
+  let battle: Battle
+  let choose: (choice: Choice) => void
+  let isBanishing = false
   const cards = () => [...choices.children] as HTMLButtonElement[]
 
   const moveFocus = (step: number) => {
-    const all = cards()
+    const all = [...cards(), ...aids.usable()]
     const current = all.indexOf(document.activeElement as HTMLButtonElement)
     const next = current < 0 ? 0 : (current + step + all.length) % all.length
     all[next]?.focus()
   }
 
+  const canUse = (aid: AidId) => offered.length > 0 && canUseAid(battle, aid, offered)
+
+  const aimBanish = (isAiming: boolean) => {
+    isBanishing = isAiming
+    heading.textContent = isBanishing ? 'Banish which card?' : 'Choose one'
+    screen.classList.toggle('banishing', isBanishing)
+    aids.show(battle, canUse, isBanishing)
+  }
+
+  const finish = (choice: Choice) => {
+    screen.hidden = true
+    stopViews.forEach((stop) => stop())
+    choose(choice)
+  }
+
+  const pressCard = (card: Card) => {
+    if (screen.hidden || guard.isSettling()) return
+    if (isBanishing && card !== 'rest') deal(banishCard(battle, offered, card))
+    else finish(card)
+  }
+
+  const deal = (drawn: ItemId[]) => {
+    stopViews.forEach((stop) => stop())
+    stopViews = []
+    offered = drawn
+    const dealt: Card[] = drawn.length ? drawn : ['rest']
+    choices.replaceChildren(...dealt.map((choice, position) => {
+      const card = createCard(choice, battle, position, stopViews)
+      card.addEventListener('click', () => pressCard(choice))
+      return card
+    }))
+    aimBanish(false)
+    guard.restart()
+    cards()[0].focus({ preventScroll: true })
+  }
+
+  const useAid = (aid: AidId) => {
+    if (screen.hidden || guard.isSettling() || !canUse(aid)) return
+    if (aid === 'banish') aimBanish(!isBanishing)
+    else if (aid === 'reroll') deal(rerollCards(battle, offered))
+    else finish('skip')
+  }
+
+  const aids = createRunAidButtons(elementById('run-aids'), useAid)
+
   addEventListener('keydown', (event) => {
     if (screen.hidden) return
+    const aid = aids.aidOfKey(event)
     if (event.key in stepOfArrow) {
       event.preventDefault()
       if (!event.repeat) moveFocus(stepOfArrow[event.key])
     } else if (isPressKey(event)) {
       if (event.repeat || guard.isSettling()) event.preventDefault()
-    } else if (!event.repeat) cards()[Number(event.key) - 1]?.click()
+    } else if (event.repeat) return
+    else if (aid) useAid(aid)
+    else if (event.key === 'Escape' && isBanishing) aimBanish(false)
+    else cards()[Number(event.key) - 1]?.click()
   })
 
   return {
-    offer(offered: Choice[], battle: Battle, choose: (choice: Choice) => void) {
-      stopViews = []
-      choices.replaceChildren(...offered.map((choice, position) => {
-        const card = createCard(choice, battle, position, stopViews)
-        card.addEventListener('click', () => {
-          if (screen.hidden || guard.isSettling()) return
-          screen.hidden = true
-          stopViews.forEach((stop) => stop())
-          choose(choice)
-        })
-        return card
-      }))
+    offer(drawn: ItemId[], current: Battle, onChoose: (choice: Choice) => void) {
+      battle = current
+      choose = onChoose
       fillBelongings(carried, battle)
       screen.hidden = false
-      guard.restart()
-      cards()[0]?.focus({ preventScroll: true })
+      deal(drawn)
     },
   }
 }

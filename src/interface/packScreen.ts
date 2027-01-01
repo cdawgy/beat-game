@@ -1,5 +1,6 @@
 import { showItem } from '../scene/items/itemShowcase'
-import { appearanceOf, highestLevelOf, isWeapon, ownedItems, slotsPerKind, type ItemId } from '../world/arsenal'
+import { appearanceOf, highestLevelOf, isWeapon, ownedItems, type ItemId } from '../world/arsenal'
+import { slotsWith } from '../world/runAids'
 import type { Battle } from '../world/state'
 import { createElement, elementById } from './elements'
 import { createLevelPips, createStats } from './itemDetails'
@@ -35,7 +36,7 @@ export const createPackScreen = () => {
   }
 
   const fill = (list: HTMLElement, ids: ItemId[], battle: Battle) => {
-    const empty = Array.from({ length: Math.max(0, slotsPerKind - ids.length) }, () => createElement('li', 'pack-item empty glass glass-cut', 'Empty'))
+    const empty = Array.from({ length: Math.max(0, slotsWith(battle.aids) - ids.length) }, () => createElement('li', 'pack-item empty glass glass-cut', 'Empty'))
     list.replaceChildren(...ids.map((id) => createRow(id, battle)), ...empty)
   }
 
