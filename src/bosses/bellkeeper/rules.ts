@@ -18,6 +18,6 @@ export const bellkeeper: Boss = {
       const [hollow, reach] = waves[(boss.isBelowHalf ? notes - 1 - note : note) % waves.length]
       return [ring(boss.position, hollow, reach)]
     }),
-    move('lightning', (_, player) => [circle('slam', player, 3.9), circle('slam', nearby(player, 9), 3.9), circle('slam', nearby(player, 12), 3.9)]),
+    move('lightning', (_, player) => [circle('slam', player, 4.4), circle('slam', nearby(player, 9), 4.4), circle('slam', nearby(player, 12), 4.4)]),
   ],
 }

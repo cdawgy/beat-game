@@ -36,12 +36,18 @@ const momentOf = (boss: Enemy, attack: BossAttack, note: number): Moment => ({
   attack,
 })
 
+const attackPlaying = ({ attack }: Enemy, bar: number) => {
+  const unfinished = attack?.unfinished
+  const lastNote = unfinished?.notes.at(-1)
+  return lastNote && bar < lastNote.callBar + 1 + holdBars ? unfinished : attack
+}
+
 export type Played = { engaged: number; facing: number | null; hop: number }
 
 const idle: Played = { engaged: 0, facing: null, hop: 0 }
 
 export const playAttack = (blend: Blend, rig: Rig, boss: Enemy, bar: number, calm: number): Played => {
-  const { attack } = boss
+  const attack = attackPlaying(boss, bar)
   const motion: Motion | undefined = attack && rig.motions[attack.move]
   if (!attack || !motion || !attack.notes.length) return idle
   const { swing = usualSwing, hop = 0, recover = usualRecovery, faces = 'note', keys } = motion

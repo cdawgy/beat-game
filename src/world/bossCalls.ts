@@ -7,10 +7,11 @@ import { mapOf } from './mapOf'
 import type { Point } from './maths'
 import { threatMinutes } from './progress'
 import { planRide } from './riding'
-import type { Battle, BattleEvents, Enemy } from './state'
+import type { Battle, BattleEvents, BossAttack, Enemy } from './state'
 import { bearing, nearby, type Phrase, type PhraseStart, type Shape } from './strikeShapes'
 import { twistOf } from './twists/twistList'
 
+const barsUntilAnswer = 1
 const barsUntilBreak = 1
 const barsOfTurning = 2
 const beatsPerBar = 4
@@ -37,6 +38,8 @@ const startOf = (battle: Battle, calling: Enemy[], boss: Enemy, player: Point, b
   return { aim, target, roll, arena: mapOf(battle).arena }
 }
 
+const stillLanding = (attack: BossAttack | undefined, callBar: number) => (attack?.notes.length && attack.notes[attack.notes.length - 1].callBar + barsUntilAnswer > callBar ? { ...attack, unfinished: undefined } : undefined)
+
 const shapesOf = (battle: Battle, calling: Enemy[], boss: Enemy, phrase: Phrase, player: Point, note: number, bar: number, callBar: number): Shape[] => {
   const { length } = battle.rhythms.boss
   const { move } = phrase
@@ -45,7 +48,7 @@ const shapesOf = (battle: Battle, calling: Enemy[], boss: Enemy, phrase: Phrase,
   const isNew = boss.attack?.startBar !== bar
   if (isNew) rulesOf(boss).beforePhrase?.(boss, player, start)
   const { arena, ...kept } = isNew ? { ...start, aim: calling.length > 1 ? start.aim : bearing(boss.position, player) } : start
-  const attack = isNew || !boss.attack ? (boss.attack = { move, startBar: bar, ...kept, count: Math.ceil((length - note) / calling.length), notes: [] }) : boss.attack
+  const attack = isNew || !boss.attack ? (boss.attack = { move, startBar: bar, ...kept, count: Math.ceil((length - note) / calling.length), notes: [], unfinished: stillLanding(boss.attack, callBar) }) : boss.attack
   const shapes = phrase(boss, player, note, length, { arena, ...kept, before: attack.notes.at(-1)?.shapes ?? [] })
   attack.notes.push({ callBar, aim: bearing(boss.position, player), shapes })
   planRide(boss, shapes, callBar + 1)
@@ -88,7 +91,10 @@ export const waitOutBosses = (battle: Battle, waited: number) => {
     if (boss.turnedAtBar !== undefined) boss.turnedAtBar += waited
     boss.ride?.forEach((stop) => (stop.bar += waited))
     if (!boss.attack) continue
-    boss.attack.startBar += waited
-    boss.attack.notes.forEach((note) => (note.callBar += waited))
+    for (const attack of [boss.attack, boss.attack.unfinished]) {
+      if (!attack) continue
+      attack.startBar += waited
+      attack.notes.forEach((note) => (note.callBar += waited))
+    }
   }
 }

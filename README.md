@@ -40,11 +40,20 @@ The powers to choose from are in `RelicPower` in `src/world/arsenalTypes.ts`. A 
 ## Add a boss
 
 1. Copy a folder in `src/bosses/`, such as `lich`, and give it the new boss's name, which saves remember too.
-2. `rules.ts`: the bestiary text, health and size, and its attack `phrases`, which take turns. Each phrase says what to strike on every note of the rhythm. `guards` come to help at the start of a phrase.
-3. `look.ts`: its model, how it moves, and the colour it bursts into. A boss that changes shape below half its health also gives `risen`: its second model, and what it leaves behind where it stood up.
-4. Add it to the list in `src/bosses/bossList.ts`, then name it as the `boss` of a realm.
+2. `rules.ts`: the bestiary text, health and size, and its attack `phrases`, which take turns. Each phrase says what to strike on every note of the rhythm, and has a name: `move('cage', ...)`. `guards` come to help at the start of a phrase.
+3. `look.ts`: its model, how it moves, and the colour it bursts into. Put the parts that move together in a joint: `...joint('head', [...])`. Parts without one belong to the trunk.
+4. `motion.ts`: where each joint turns, and a motion for every named phrase.
+5. Add it to the list in `src/bosses/bossList.ts`, then name it as the `boss` of a realm.
 
-It sings with the boss sound of the realm's genre.
+It sings with the boss sound of the realm's genre. Give it one attack no other boss has, and one clear change at half its health: see "Bosses" in `DESIGN.md`.
+
+**Shapes.** `strikeShapes.ts` has `circle`, `line`, `starburst`, and for signatures `wedge` (a slice), `ring`, `arc` (a piece of a ring) and `allBut` (everything except one safe spot). `riding(shape, ...points)` takes the boss along with its attack and brings it to the last point on the beat. A phrase also gets what was true when it began: `aim` and `target` (where the hero was), `roll` (a random number from 0 to 1), `arena`, and `before` (the shapes of the note before).
+
+**Motions.** `keys` returns two poses for a note: `ready`, held through the call and between notes, and `strike`, reached exactly when the note lands. A pose says for each joint how far to `turn`, `shift` and `stretch` from rest, and how much to `glow`. `at` puts a joint at a place in the world, so skulls or eyes can leave the body. `root` is the whole boss. `swing` is how many bars the blow takes, `hop` how high it jumps on the way, and `impact` what bursts from the ground. `stride` moves it while it walks and `sway` always.
+
+**Half its health.** Write `turns: true` in the rules. The boss then spends one call and one answer on `turning` (`stagger`, then `snap` on the downbeat), and `boss.isBelowHalf` is true from there on. `belowHalf` adds phrases, `step` changes how it walks, `turned` is the pose it keeps, and the joints in `sheds` fall off and stay where they land. Leave `turns` out and only `belowHalf` counts.
+
+A boss without `motion.ts` still works: it crouches before every attack. One that changes its whole model gives `risen` in `look.ts` instead: its second model, and what it leaves behind where it stood up.
 
 ## Add an enemy type
 

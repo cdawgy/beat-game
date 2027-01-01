@@ -47,7 +47,7 @@ export type Enemy = {
   hasBroken?: boolean
 }
 
-export type BossAttack = { move: string; startBar: number; aim: number; target: Point; roll: number; count: number; notes: { callBar: number; aim: number; shapes: Shape[] }[] }
+export type BossAttack = { move: string; startBar: number; aim: number; target: Point; roll: number; count: number; notes: { callBar: number; aim: number; shapes: Shape[] }[]; unfinished?: BossAttack }
 export type RideStop = { bar: number; point: Point }
 
 export type Strike = {

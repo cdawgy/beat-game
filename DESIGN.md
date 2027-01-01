@@ -324,6 +324,36 @@ Every realm has its own creatures, one for each role. The weaker the role, the m
 
 **Golden elites are the mini bosses.** One at a time, about every minute in every realm, a crowned golden charger, crusher or shooter comes for you. It has the health of a small boss, is hard to push back and attacks bigger. It always drops a small chest, pale and floating so nobody mistakes it for a boss's heavy gold one. The three wardens of the Crypt are just as tough and drop one each.
 
+### Bosses
+
+Bosses felt alike because their marks on the ground were the same few circles, lines and shots, and because every one of them did the same thing with its body: squash a little, shake, and spring back. Rules for a boss:
+
+- **One signature attack nobody else has,** which comes from what the creature is and uses its arena.
+- **A motion for every attack.** Parts of the body wind up during the call, strike on each answer and recover after. The marks say where, the body says what.
+- **One clear change at half its health,** for good. The boss stops for one call and one answer, something breaks on the downbeat, and from then on it fights, moves or looks different. The fight does not get longer or harder for it.
+- **The next note is always the clearest.** When an attack marks several places, the ones that come later are drawn fainter.
+- **Anything in the air is hard to hurt.** The Dragon takes a tenth of the damage while it flies.
+
+So far the bosses of the first three levels work this way.
+
+| Boss | Signature attack | At half its health |
+|---|---|---|
+| The Goblin King | Swings his mace all the way round, one half and then the other | His crown falls off, and he stamps on both beats |
+| The Stone Giant | Pounds the summit until snow comes down in rows across the arena | His left arm breaks off, and the rows come from the far side |
+| The Lich | His three skulls and his staff build a cage: two bars, two across, then the inside | Lets go of his staff, stops walking and appears somewhere else for each phrase |
+| The Twin Wraiths | One twin's scythes cut a ring round you, the other's cut the middle | They circle you, always on opposite sides |
+| The Dragon | Flies the length of its throne and burns the lane one wingbeat at a time | Never lands again, and its breath sweeps |
+| The Living Stair | Lays itself out as a stair in which every other step gives way | Its tail breaks off, and the rest is quicker |
+| The Pale Widow | The widow steps off the bow, lands on you and hauls her ship in | The masts come down, and the hulk sails round the harbour |
+| The Bellkeeper | The bell rolls a wave outward in three rings | The bell cracks, the chains fall, and the wave comes inward |
+| The Moon Moth | Its wings cover the moon, and only one wandering spot of moonlight is safe | The eyes on its wings open, and it darts from side to side |
+| The Seraph | Its five eyes draw a star across the summit, then the heart burns | A ring breaks away, and the wheel of beams turns the other way |
+| The Barker | Spins a wheel of fortune: every other slice, then the rest | A stilt snaps, and he lands hard at the end of every hop |
+| The Glitter Swan | Skates once round you, then straight through the middle | Its mirrors fly around it, and it begins to glide |
+| The Thousand Masks | Looks both ways at once and turns like a lighthouse | The laughing face falls off, and it turns the other way |
+| The Head Cook | Lobs a dumpling that bounces after you, once on every note | The cauldron slides over his eyes, and he boils over |
+| The Mad Queen | Conducts one note from each of the other four, then her own | Her crown falls, her gown opens, and she begs for one more song |
+
 ## Breakables and power-ups
 
 About eight breakables stand near you, and new ones appear out of view. Any attack you make close to one smashes it. They hop on the beat, so you can tell them from the scenery.

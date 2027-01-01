@@ -17,12 +17,12 @@ export const glitterSwan: Boss = {
       const centre = wellInside(target, arena, trackOutside)
       const way = roll < 0.5 ? 1 : -1
       const outset = aim + Math.PI
-      if (note === notes - 1) return [riding(line('beam', onward(centre, outset, trackOutside), turned(aim), trackOutside * 2, 6.5), onward(centre, outset, track), onward(centre, aim, track))]
+      if (note === notes - 1) return [riding(line('beam', onward(centre, outset, trackOutside), turned(aim), trackOutside * 2, 7), onward(centre, outset, track), onward(centre, aim, track))]
       const sweep = (Math.PI * 2) / (notes - 1)
       const strokes = Array.from({ length: strokesPerArc }, (_, stroke) => onward(centre, outset + way * sweep * (note + (stroke + 1) / strokesPerArc), track))
       return [riding(arc(centre, outset + way * sweep * (note + 0.5), sweep / 2, trackInside, trackOutside), ...strokes)]
     }),
-    move('spotlight', (_, player, note, notes) => [circle('slam', player, 3.5), ...(note === notes - 1 ? compass.map((angle) => circle('slam', onward(player, angle, 8), 3.5)) : [])]),
+    move('spotlight', (_, player, note, notes) => [circle('slam', player, 3.8), ...(note === notes - 1 ? compass.map((angle) => circle('slam', onward(player, angle, 8), 3.5)) : [])]),
   ],
   belowHalf: [
     move('glide', (boss, player, note, notes) => (note === notes - 1 ? [aimed('dash', boss.position, player, 34, 5)] : [1.57, -1.57].map((aside) => aimed('beam', boss.position, player, 30, 1.6, aside)))),
