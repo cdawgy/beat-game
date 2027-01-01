@@ -1,6 +1,6 @@
 import { createEnemy } from '../../../creatures'
 import { mapOf } from '../../../mapOf'
-import { distanceBetween, type Point } from '../../../maths'
+import { distanceBetween, headingBetween, type Point } from '../../../maths'
 import { currentRealm } from '../../../progress'
 import type { Battle, Enemy } from '../../../state'
 import { chooseHall } from '../halls'
@@ -15,16 +15,26 @@ const openBarsAfterHush = 2
 const openingsThatBreakTheLid = 3
 const shareByOpening = [1, 1.5, 3]
 const nearWaiter = 14
+const roundOfTheTable = 7
+const walkingPace = 4.5
 const roomToFight = [{ x: 0, z: 0 }, { x: 6, z: 0 }, { x: -6, z: 0 }, { x: 0, z: 6 }, { x: 0, z: -6 }]
 
 export type WaitersState = { kind: 'waiters'; waiter: Enemy | null; openings: number; isOpen: boolean; isNear: boolean }
 
 export const waitersOf = (battle: Battle) => statuesOf(battle).objective as WaitersState
 
+const walkTheRound = ({ home, position }: Enemy): Point => {
+  const centre = home ?? position
+  const angle = Math.atan2(position.x - centre.x, position.z - centre.z) + 0.5
+  const next = { x: centre.x + Math.sin(angle) * roundOfTheTable, z: centre.z + Math.cos(angle) * roundOfTheTable }
+  const { x, z } = headingBetween(position, next)
+  return { x: x * walkingPace, z: z * walkingPace }
+}
+
 const sendWaiter = (battle: Battle, player: Point): WaitersState => {
   const place = chooseHall(mapOf(battle), player, roomToFight)
   const health = currentRealm(battle).miniBossHealth * shareOfMiniBossHealth
-  const waiter: Enemy = { ...createEnemy('crusher', place, 0), isWarden: true, title: names[battle.quest.stepsDone], home: { ...place }, health, fullHealth: health }
+  const waiter: Enemy = { ...createEnemy('footman', place, 0), isWarden: true, title: names[battle.quest.stepsDone], home: { ...place }, health, fullHealth: health }
   battle.enemies.push(waiter)
   return { kind: 'waiters', waiter, openings: 0, isOpen: false, isNear: false }
 }
@@ -53,6 +63,8 @@ export const waiters: Objective = {
     winStep(moment)
     statuesOf(battle).objective = battle.quest.isComplete ? { ...state, waiter: null, isOpen: false } : sendWaiter(battle, position)
   },
+  enemyPace: (battle, enemy) => (enemy === waitersOf(battle).waiter ? 0 : 1),
+  enemyPush: (battle, enemy) => (enemy === waitersOf(battle).waiter && !statuesOf(battle).isHushed ? walkTheRound(enemy) : null),
   damageShare(battle, enemy) {
     const { waiter, isOpen, openings } = waitersOf(battle)
     if (enemy !== waiter) return 1

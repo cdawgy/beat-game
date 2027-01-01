@@ -7,13 +7,13 @@ import { drape } from '../../terrain/drape'
 const capacity = 24
 const paints = ['#ff4fb4', '#36d6ff', '#ffd23c', '#8d6bff'].map((hex) => new Color(hex))
 const rimOfDarkTile = new Color('#cfd8ff')
-const darkTile = new Color('#1a2044')
+const darkTile = new Color('#0b1030')
 const white = new Color('#ffffff')
 
 export const createDanceTiles = () => {
   const plane = () => new PlaneGeometry(1, 1, 6, 6).rotateX(-Math.PI / 2)
-  const rims = createInstances(plane(), drape(new MeshBasicMaterial({ transparent: true, opacity: 0.95, depthWrite: false })), capacity, true)
-  const faces = createInstances(plane(), drape(new MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false })), capacity, true)
+  const rims = createInstances(plane(), drape(new MeshBasicMaterial({ transparent: true, opacity: 0.95, depthWrite: false, fog: false })), capacity, true)
+  const faces = createInstances(plane(), drape(new MeshBasicMaterial({ transparent: true, opacity: 0.9, depthWrite: false, fog: false })), capacity, true)
   rims.mesh.renderOrder = 1
   faces.mesh.renderOrder = 2
   const colour = new Color()

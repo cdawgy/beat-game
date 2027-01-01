@@ -73,7 +73,7 @@ export const danceFloor: Objective = {
   hint(battle, music) {
     const { isOnFloor, hasGoneDark, isLaidThisSong, isFinished } = danceFloorOf(battle)
     if (music === 'hush') return hasGoneDark ? 'Do not move. The floor went dark' : 'Do not move'
-    if (isFinished) return 'It shines. The next one comes after the silence'
+    if (isFinished) return 'It shines. Next one after the silence'
     if (hasGoneDark) return 'Light them all in one song'
     if (!isOnFloor) return 'Run to the dance floor'
     return music === 'lastCall' && !isLaidThisSong ? 'Hurry. It goes dark in the silence' : 'Step on every dark tile'

@@ -43,5 +43,5 @@ const describeStage = (battle: Battle): Pick<QuestEntry, 'objective' | 'tally' |
 
 export const describeQuest = (battle: Battle): QuestEntry => {
   const { name, quest } = currentRealm(battle)
-  return { realmName: name, story: quest.story, ...describeStage(battle) }
+  return { realmName: name, story: quest.story, ...describeStage(battle), ...(battle.stage === 'travelling' && twistOf(battle)?.keepsHintInView && { keepsHintInView: true as const }) }
 }

@@ -32,6 +32,7 @@ export const createQuestLog = () => {
   const showHint = writeText(elementById('quest-hint'))
   const showSteps = createStepBar(stepBar)
   const showStepsPresence = onChange((isPresent: boolean) => (stepBar.hidden = !isPresent))
+  const showHintAlways = onChange((isKept: boolean) => log.classList.toggle('keeps-hint', isKept))
   let rollsUpAt = Infinity
 
   const open = () => {
@@ -54,13 +55,14 @@ export const createQuestLog = () => {
       if (hasTouch) open()
     },
     show(battle: Battle) {
-      const { realmName, story, objective, tally, hint } = describeQuest(battle)
+      const { realmName, story, objective, tally, hint, keepsHintInView = false } = describeQuest(battle)
       const isTravelling = battle.stage === 'travelling'
       showRealm(realmName)
       showStory(story)
       showObjective(objective)
       showTally(tally)
       showHint(hint)
+      showHintAlways(keepsHintInView)
       showStepsPresence(isTravelling)
       showSteps(battle.quest.stepsDone, battle.quest.progressInStep)
       if (performance.now() < rollsUpAt) return

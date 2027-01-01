@@ -20,4 +20,4 @@ export type Quest = {
   drumCall: DrumCall | null
 }
 
-export type QuestEntry = { realmName: string; story: string; objective: string; tally: string; hint: string }
+export type QuestEntry = { realmName: string; story: string; objective: string; tally: string; hint: string; keepsHintInView?: true }

@@ -81,7 +81,11 @@ export const musicalStatues: Twist = {
     const { walls } = statuesOf(battle)
     return walls.length ? walledMap(map, walls) : map
   },
-  enemyPaceAt: (battle) => (statuesOf(battle).isHushed ? 0 : 1),
+  enemyPaceAt(battle, enemy) {
+    if (statuesOf(battle).isHushed) return 0
+    return isSearching(battle) ? (objectiveOf(battle).enemyPace?.(battle, enemy) ?? 1) : 1
+  },
+  enemyPush: (battle, enemy) => (isSearching(battle) ? (objectiveOf(battle).enemyPush?.(battle, enemy) ?? null) : null),
   mayCall: (battle, callBar) => !isHushNear(battle, statuesOf(battle).clock, callBar),
   mayTouch: (battle) => !statuesOf(battle).isHushed,
   toll: (battle) => statuesOf(battle).toll,
@@ -99,6 +103,7 @@ export const musicalStatues: Twist = {
     return isSearching(battle) ? (objectiveOf(battle).damageShare?.(battle, enemy) ?? 1) : 1
   },
   targets: (battle) => (isSearching(battle) ? objectiveOf(battle).targets(battle) : []),
+  keepsHintInView: true,
   tally: (battle) => (isSearching(battle) ? objectiveOf(battle).tally(battle) : ''),
   hint(battle) {
     const music = musicNow(battle)

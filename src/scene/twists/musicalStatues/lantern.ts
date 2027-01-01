@@ -12,12 +12,12 @@ import { groundHeight } from '../../terrain/ground'
 
 const hangsAt = 7
 const crownHangsAt = 4.6
-const headHeight = 2.5
+const headHeight = 2.7
 const crownPoints = 5
 
 const createCrown = () => {
-  const gold = new MeshBasicMaterial({ color: '#ffe08a' })
-  const shade = new MeshLambertMaterial({ color: '#c98a1c', flatShading: true })
+  const gold = new MeshBasicMaterial({ color: '#ffb81f' })
+  const shade = new MeshLambertMaterial({ color: '#e09a12', flatShading: true })
   const spikes = Array.from({ length: crownPoints }, (_, index) => {
     const angle = (index / crownPoints) * Math.PI * 2
     const spike = new Mesh(new OctahedronGeometry(0.24), gold)
@@ -25,7 +25,9 @@ const createCrown = () => {
     spike.position.set(Math.sin(angle) * 0.72, 0.5, Math.cos(angle) * 0.72)
     return spike
   })
-  return new Group().add(new Mesh(new CylinderGeometry(0.84, 0.72, 0.44, 10, 1, false), shade), new Mesh(new TorusGeometry(0.8, 0.1, 4, 10).rotateX(Math.PI / 2).translate(0, 0.22, 0), gold), ...spikes)
+  const crown = new Group().add(new Mesh(new CylinderGeometry(0.84, 0.72, 0.44, 10, 1, false), shade), new Mesh(new TorusGeometry(0.8, 0.1, 4, 10).rotateX(Math.PI / 2).translate(0, 0.22, 0), gold), ...spikes)
+  crown.scale.setScalar(1.5)
+  return crown
 }
 
 const createBody = () => {
@@ -78,7 +80,7 @@ export const createLantern = () => {
       body.scale.setScalar(1 + (isCalm ? 0 : beatPulse * 0.08))
       column.shine(0.45 + beatPulse * 0.15, glow.color)
       pool.uniforms.filled.value = songShare(frame, state)
-      pool.uniforms.brightness.value = (objective.isInLight ? 1.7 : 1.1) + beatPulse * 0.25
+      pool.uniforms.brightness.value = (objective.isInLight ? 0.75 : 0.5) + beatPulse * 0.15
       fall = state.isHushed && objective.isInLight ? Math.min(1, Math.max(0, barPosition - state.hushStartBar)) : 0
       const { x, z } = player.position
       crown.position.set(lantern.x + (x - lantern.x) * Math.min(1, fall * 2), floor + crownHangsAt + (groundHeight(x, z) - floor + headHeight - crownHangsAt) * fall * fall, lantern.z + (z - lantern.z) * Math.min(1, fall * 2))

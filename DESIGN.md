@@ -125,18 +125,24 @@ You climb out of the wreck of the volcano into the first daylight, and the groun
 
 ### The Endless Revel
 
-A party that has never ended, because the fae Queen was promised she would live until it did. It stays in one place, and the place changes with every song. Every realm has the same quest, "Win crowns under the lantern".
+A party that has never ended, because the fae Queen was promised she would live until it did. It stays in one place, and the place changes with every song. The music stops in every realm, and each realm asks you to use that stop in its own way.
 
-| Realm | Genre | Travel tracks | Boss track | Boss |
-|---|---|---|---|---|
-| The Lantern Market | Funk | Deep funk, synth funk, go-go | P-funk | The Barker |
-| The Silver Lawn | Disco | Philly soul, boogie, cosmic disco | Italo disco | The Glitter Swan |
-| The Hedge Masque | UK funky | Soulful, tribal, log-bass | Dark funky | The Thousand Masks |
-| The Endless Table | Club | Baltimore, Jersey club, Jersey drill | Philly club | The Head Cook |
-| The Queen's Court | New-wave garage | Rhythm and garage, dark swing, Latin garage | Breakstep | The Mad Queen |
+| Realm | Genre | Travel tracks | Boss track | Quest | Boss |
+|---|---|---|---|---|---|
+| The Lantern Market | Funk | Deep funk, synth funk, go-go | P-funk | Stand in the lantern light until the crown drops | The Barker |
+| The Silver Lawn | Disco | Philly soul, boogie, cosmic disco | Italo disco | Light the whole dance floor before the music stops | The Glitter Swan |
+| The Hedge Masque | UK funky | Soulful, tribal, log-bass | Dark funky | Catch the guest who moves when the music stops | The Thousand Masks |
+| The Endless Table | Club | Baltimore, Jersey club, Jersey drill | Philly club | Bring down three waiters whose lids lift when the music stops | The Head Cook |
+| The Queen's Court | New-wave garage | Rhythm and garage, dark swing, Latin garage | Breakstep | Play back the Queen's tune on her glowing keys | The Mad Queen |
 
-- **Musical statues.** A song is 16 bars (8 at the Endless Table). A crown lantern lights one hall on bar 9, lines on the grass show the next hedges from bar 13, and bar 16 is the hush: one held chord and no drums.
-- **In the hush, stand still.** No creature moves, hurts by touch or calls an attack, but your weapons go on. After one beat of grace the Queen's eye takes 8 health for each beat you move. Being inside the lantern's hall wins a crown.
+- **Musical statues.** A song is 8 bars. Lines on the grass show the next hedges from bar 6, and bar 8 is the hush: one held chord and no drums. Boss songs are 16 bars, and 8 for the Head Cook.
+- **In the hush, stand still.** No creature moves, hurts by touch or calls an attack, but your weapons go on. After one beat of grace the Queen's eye takes 8 health for each beat you move.
+- **The Lantern Market: stop in the right place.** The light on the ground fills up until the hush, then a crown comes down on whoever stands in it. Four crowns.
+- **The Silver Lawn: run.** Every tile you step on lights up. An unfinished floor goes dark in the hush, except in the first hush of the realm. Floors of 9, 16 and 20 tiles, one for each song.
+- **The Hedge Masque: watch.** Three, four, then five masked guests freeze in the hush, and one does not. Touch that one when the music returns. A wrong guess costs a song.
+- **The Endless Table: fight.** A waiter walks his round under a silver lid that lets a tenth of the damage through. It lifts in the hush and for two bars after. Each lifting hurts him more, and the third breaks the lid.
+- **The Queen's Court: remember.** The Queen plays three keys, then four, then five, always starting with the same ones. She plays once when you first arrive and again in every hush. A wrong key starts the tune over, with the next key shining.
+- **The quest pane says what to do now,** and changes as you do it or get it wrong. On a phone the other levels hide that line after a few seconds; this one keeps it.
 - **On the next song the hedges move.** Every hall always stays reachable.
 - **The Queen calls her own hush,** with a bar's warning. After her fall the music stops for one bar.
 - **Its prizes** are the Moonblade, for slaying the Mad Queen, and the Swift Boots, for finishing a realm of the Revel without the eye catching you once.
