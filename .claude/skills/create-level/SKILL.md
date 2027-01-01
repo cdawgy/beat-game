@@ -43,7 +43,7 @@ Work in a new git worktree and branch named after the level. Never edit the owne
 | 6 | **Bosses** | One for each realm, each with its own outline, a fight in the style of its genre, and a use of the twist against you. The story they tell together. | Each is kept or swapped. |
 | 7 | **Creatures** | A table of roles by realm. Use the roles that exist. At most one new type, and only if the twist needs it. | Each is kept or swapped. |
 | 8 | **Sounds** | A table of shooter, charger, crusher, any new type and boss by realm, from instruments we have. | They agree. |
-| 9 | **Unlocks and hero** | One weapon, one relic, one hidden hero. | They agree. |
+| 9 | **Unlocks and hero** | One weapon, one relic, one captive hero and the way to free them. | They agree. |
 | 10 | **The design** | The whole thing written down, with a short summary of anything new. | **They approve it. Nothing is built before this.** |
 
 Topics may be joined when the owner moves fast. Never skip 3 or 10.
@@ -55,8 +55,12 @@ Topics may be joined when the owner moves fast. Never skip 3 or 10.
 - Real recordings carry the tune. Synths are for bass. Brass is used rarely, where it belongs.
 - Faceted low-poly models. The owner has turned down smooth and realistic ones.
 - One hero, one weapon and one relic for each level. The weapon is the one the hero carries and the relic is its pair, both from those still waiting. Do not invent new ones while any wait.
-- The level card shows the weapon and the relic with what to do for each, ticked once earned. The hero is never hinted at anywhere.
-- The hidden hero is the opposite of the last one, with a bonus that is useful in every level and interesting in this one. Their hiding place rewards doing what the level teaches you not to do.
+- The level card shows the weapon and the relic with what to do for each, ticked once earned. It never mentions the hero.
+- The hidden hero is the opposite of the last one, with a bonus that is useful in every level and interesting in this one. 
+- Every captive hero has a true hint on "Choose your hero": where they are held and what must be done, in one or two plain sentences that fit them. Show the owner the exact words.
+- The way to free them fits their story and their realm, and is never the same as in the level before or after. Ways that exist are in `src/world/rescues/rescueList.ts`, and `README.md` says how to add one. Waiting beside a cracked wall is Vesper's: do not use it again.
+- About one hero in four needs a weapon. It must be open from the start or the prize of an earlier level, and finding the hero without it says what is missing.
+- In the realm the place only glows and shows a small sign when you come near. No marker on the compass.
 - A level opens when the one before it is beaten.
 - Names of ids are saved, so never change them after release.
 

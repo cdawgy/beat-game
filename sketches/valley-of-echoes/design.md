@@ -52,4 +52,4 @@ The valley records you like a loop pedal. What you did 8 bars ago, your echo doe
 
 - Weapon: Moon Glaive, by slaying Your Echo. Relic: Echo Stone, by reaching the Mirror Halls.
 - **Twain, the Unfinished** (`twain`): half a hero in polished silver, the other half only an outline of light. 90 health, usual speed, starts with the Moon Glaive. *Second Self:* every fourth attack of each weapon happens twice.
-- Hidden in the Bell Hollow. The level teaches you to keep away from your echo. The wall only cracks after your echo has burst on you there, within 12 units of it.
+- Held in the Bell Hollow by two stones that must be held at once. With the Shadow Twin, the prize of level 5, your shadow holds the stone you leave.

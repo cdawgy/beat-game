@@ -103,7 +103,7 @@ A gilded guard who refused to shut the night out, so the Seraph broke his wing a
 
 - 140 health, 10% slower, starts with the Thunder Spear
 - Stand Fast: stand still for one bar and he takes half damage until he moves
-- On the Storm Temple's second island one slab never cracks. Stay on it while everything else falls and it sinks into his cell. Stand by him for two bars to free him. No marker and no hint. Unlocked at once and for good, like Vesper.
+- On the Storm Temple's second island one slab never cracks. Stay on it while everything else falls and it sinks into his cell. Stand by him for two bars to free him. No marker on the compass. Unlocked at once and for good, like Vesper.
 
 ## Not in this level
 

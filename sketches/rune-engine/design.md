@@ -22,22 +22,18 @@ A line of light sweeps the land once in every bar, and runes sound when it cross
 
 ### As built (proposed)
 
-- Runes lie on a fixed world grid 9 units apart, shifted by the seed, on open ground only. None lie near the start, shrines, beacons, drums, dials, the way to the arena or the hidden wall (7 units). The arena holds a fixed 4 by 4 square.
+- Runes lie on a fixed world grid 9 units apart, shifted by the seed, on open ground only. None lie near the start, shrines, beacons, drums, dials, the way to the arena or the place where Brunna is held (7 units). The arena holds a fixed 4 by 4 square.
 - The line is fixed to the world, not to you: it repeats every 48 units, so a rune keeps its step for good. Its burst and its sound fall on the nearest of the 16 steps.
 - Bars count from the realm's first line. The road cycle is 32 bars with the drop from bar 25; the boss cycle is 16 bars with the drop from bar 13. The first bar is silent.
 - A red rune that will fire is called as the line passes it: the usual red circle for one bar, a red pointer dropping onto the stone, and a crusher call if it is within 16 units. Only runes within about 32 by 26 units fire.
 - Touch is 1.7 units from the middle. Turning a rune gold takes back its warning at once.
-- A gold rune turns red again 24 bars after you last touched it, and dims for the last 4. Without this you could never hold no gold rune for Brunna's wall.
+- A gold rune turns red again 24 bars after you last touched it, and dims for the last 4.
 - Gold bursts deal 22 damage plus 6 for each realm after the first, and 0.25% of a boss's full health.
 - The boss turns your four oldest gold runes red every 8 bars.
 
 ### Dials (proposed)
 
 Eight runes in a ring of radius 7.5 round each landmark. An untouched dial is red and fires like any other rune. Once one of its runes is gold the rest rest (pale blue) and do not burst. The dial is set when all eight are gold and each has burst once. Leave a started dial (16 units from its middle) for more than 8 bars and it turns red again. The hub shows eight pips; the compass leads to the dial, then round the ring.
-
-### Brunna's wall (proposed)
-
-Stand within 4.6 units of the wall, holding no gold rune, for the whole of one firing bar. The crack then shows and your weapons can break it.
 
 ## Realms
 
@@ -71,4 +67,4 @@ Stand within 4.6 units of the wall, holding no gold rune, for the whole of one f
 
 - Weapon: Rune Mines, by slaying the Engine. Relic: Thorned Mail, by reaching the Toy Vault.
 - **Brunna, the Runesmith** (`brunna`): as wide as she is tall, plaited beard-braids of copper, an anvil on her back. 135 health, 10% slower, starts with Rune Mines. *Well Made:* power-ups last half as long again.
-- Hidden in the Hammer Pits. The level teaches you to turn runes gold. Her wall only cracks if you hold no gold rune at all and stand beside it through one firing.
+- Held in the Hammer Pits behind iron plates. Only the Runic Hammer breaks them.

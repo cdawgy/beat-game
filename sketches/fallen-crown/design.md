@@ -60,4 +60,4 @@ As built:
 
 - Weapon: Starfall, by slaying the Star King. Relic: Cursed Crown, by reaching the Star Works.
 - **Pim, the Last Jester** (`pim`): small, bent, with a three-pointed cap and a mask that smiles on one side. 90 health, 5% faster, starts with Starfall. *Fool's Luck:* gold is worth half as much again, and critical hits come 8% more often.
-- Hidden in the Burning Palace. The level teaches you to step out from under a star. His wall only cracks when a star has hit you within 12 units of it.
+- Held in the Burning Palace, in a cage. His key is in one of three boxes: the one that jumps on every beat. Stand by it for a bar. A wrong box lets out a pack, and the key moves.
