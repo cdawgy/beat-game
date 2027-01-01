@@ -37,9 +37,12 @@ const momentOf = (boss: Enemy, attack: BossAttack, note: number): Moment => ({
 })
 
 const attackPlaying = ({ attack }: Enemy, bar: number) => {
-  const unfinished = attack?.unfinished
-  const lastNote = unfinished?.notes.at(-1)
-  return lastNote && bar < lastNote.callBar + 1 + holdBars ? unfinished : attack
+  let playing = attack
+  for (let earlier = attack?.unfinished; earlier; earlier = earlier.unfinished) {
+    const lastNote = earlier.notes.at(-1)
+    if (lastNote && bar < lastNote.callBar + 1 + holdBars) playing = earlier
+  }
+  return playing
 }
 
 export type Played = { engaged: number; facing: number | null; hop: number }

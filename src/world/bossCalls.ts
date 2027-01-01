@@ -12,6 +12,7 @@ import { bearing, nearby, type Phrase, type PhraseStart, type Shape } from './st
 import { twistOf } from './twists/twistList'
 
 const barsUntilAnswer = 1
+const barsOfImpact = 0.05
 const barsUntilBreak = 1
 const barsOfTurning = 2
 const beatsPerBar = 4
@@ -38,7 +39,12 @@ const startOf = (battle: Battle, calling: Enemy[], boss: Enemy, player: Point, b
   return { aim, target, roll, arena: mapOf(battle).arena }
 }
 
-const stillLanding = (attack: BossAttack | undefined, callBar: number) => (attack?.notes.length && attack.notes[attack.notes.length - 1].callBar + barsUntilAnswer > callBar ? { ...attack, unfinished: undefined } : undefined)
+const stillLanding = (attack: BossAttack | undefined, callBar: number): BossAttack | undefined => {
+  if (!attack) return undefined
+  const unfinished = stillLanding(attack.unfinished, callBar)
+  const lastNote = attack.notes.at(-1)
+  return lastNote && lastNote.callBar + barsUntilAnswer + barsOfImpact > callBar ? { ...attack, unfinished } : unfinished
+}
 
 const shapesOf = (battle: Battle, calling: Enemy[], boss: Enemy, phrase: Phrase, player: Point, note: number, bar: number, callBar: number): Shape[] => {
   const { length } = battle.rhythms.boss
@@ -90,9 +96,7 @@ export const waitOutBosses = (battle: Battle, waited: number) => {
   for (const boss of livingBosses(battle)) {
     if (boss.turnedAtBar !== undefined) boss.turnedAtBar += waited
     boss.ride?.forEach((stop) => (stop.bar += waited))
-    if (!boss.attack) continue
-    for (const attack of [boss.attack, boss.attack.unfinished]) {
-      if (!attack) continue
+    for (let attack = boss.attack; attack; attack = attack.unfinished) {
       attack.startBar += waited
       attack.notes.forEach((note) => (note.callBar += waited))
     }
