@@ -31,7 +31,7 @@ export const createHeroScreen = ({ onBack, onNext, onHeroChange }: HeroScreenOpt
     const canvas = createCanvas(isOpen ? hero.name : 'An unknown shape', isOpen ? '' : 'm-silhouette')
     stand.append(canvas)
     release = spin(canvas, heroSpecimen(hero.id, isOpen ? startingLoadoutOf(hero) : {}))
-    details.replaceChildren(...(isOpen ? writeHero(hero) : writeUnknownHero()))
+    details.replaceChildren(...(isOpen ? writeHero(hero) : writeUnknownHero(hero)))
     next.allow(isOpen)
   }
 

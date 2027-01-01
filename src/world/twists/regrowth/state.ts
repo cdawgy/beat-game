@@ -6,7 +6,6 @@ import { createClock, type PhraseClock } from '../phraseClock'
 import { planFields, type Field } from './fields'
 import { rulesOfRealm } from './realmRules'
 import { colours, countablePatches, patchCount, patchesWithin } from './sheet'
-import { thinGroundBy, type ThinGround } from './thinGround'
 
 const wildReach = 14
 
@@ -27,7 +26,6 @@ export type RegrowthState = {
   floodBar: number | null
   hasFlooded: boolean
   random: Random
-  thinGround: ThinGround | null
 }
 
 export const createState = (battle: Battle, map: RealmMap): RegrowthState => {
@@ -41,7 +39,6 @@ export const createState = (battle: Battle, map: RealmMap): RegrowthState => {
     kind: 'regrowth', clock: createClock(), patches, countable, heal: new Float32Array(patchCount), isField, dryBar: null, marked: [], fields,
     greenShare: 0, arena: [], player: { ...map.start }, isFighting: false, floodBar: null, hasFlooded: false,
     random: createRandom(`${battle.seed}:${battle.realmIndex}:creep`),
-    thinGround: battle.captive ? thinGroundBy(battle.captive.cell, countable, isField) : null,
   }
 }
 

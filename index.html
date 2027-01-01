@@ -44,6 +44,12 @@
       <div id="powers"></div>
       <div id="pack-hint"><kbd>Tab</kbd> Your pack</div>
       <div id="compass" aria-hidden="true"></div>
+      <div id="rescue-notice" class="glass glass-slant" role="status" hidden>
+        <img id="rescue-weapon" alt="" hidden />
+        <strong id="rescue-title"></strong>
+        <span id="rescue-text"></span>
+        <div class="rescue-track"><div id="rescue-fill"></div></div>
+      </div>
       <aside id="quest-log" class="glass glass-pointer" data-state="closed">
         <div class="fold tale"><div>
           <h2 id="quest-realm"></h2>
@@ -68,6 +74,7 @@
     <section id="level-up" class="screen" role="dialog" aria-labelledby="level-up-heading" hidden>
       <h2 id="level-up-heading">Choose one</h2>
       <div id="choices"></div>
+      <div id="run-aids"></div>
       <div class="carried"><span>You carry</span><div id="level-up-carried"></div></div>
       <p class="seed"></p>
     </section>
@@ -87,6 +94,18 @@
       <p id="treasure-description"></p>
       <button id="continue" class="action glass glass-long" type="button">Continue</button>
       <p class="seed"></p>
+    </section>
+
+    <section id="fallen" class="screen" role="dialog" aria-labelledby="fallen-heading" aria-describedby="fallen-text" hidden>
+      <div class="panel glass glass-cut">
+        <h2 id="fallen-heading">You have fallen</h2>
+        <p id="fallen-text">Rise with half your health. Enemies are thrown back, and nothing hurts you for 3 seconds.</p>
+        <div id="fallen-held" role="img"></div>
+        <div class="actions">
+          <button id="rise" class="action glass glass-long" type="button">Rise again</button>
+          <button id="end-run" class="action quiet glass glass-long" type="button">End the run</button>
+        </div>
+      </div>
     </section>
 
     <section id="result" class="screen" role="dialog" aria-labelledby="result-heading" hidden>

@@ -43,7 +43,7 @@ export const drawPower = (battle: Battle): PowerId => {
 
 export const secondsOfPower = (battle: Battle, power: PowerId) => powers[power].seconds * (heroOf(battle).powerShare ?? 1)
 
-const beatAfter = (bar: number) => Math.ceil(bar * beatsPerBar) / beatsPerBar
+export const beatAfter = (bar: number) => Math.ceil(bar * beatsPerBar) / beatsPerBar
 
 export const gainPower = (battle: Battle, power: PowerId, bar: number, events: BattleEvents) => {
   events.powersGained.push(power)

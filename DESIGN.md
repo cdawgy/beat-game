@@ -20,7 +20,8 @@ Explore the realm, collect XP, level up, choose a weapon or passive, finish the 
 - Enemies drop XP gems. Come within range and they fly after you, and your XP bar fills when they touch you. Colour shows value: pale blue, blue, green, gold, violet, pink.
 - Your health is shown over your head: 100 for the first hero. Stronger enemies hit harder.
 - Levelling up pauses the fight and offers three choices. The music keeps playing, muffled.
-- You carry four weapons and four passives.
+- You carry four weapons and four passives. The shop sells room for two more of each.
+- Rerolls, skips and banishes, once bought, sit under the cards with the uses left: **R**, **X** and **B**. Reroll deals other cards, as far as there are any. Skip takes none and gives 15% of the XP the next level needs. Banish takes one card away for the rest of the run and deals another in its place. Chests can still upgrade something banished that you already carry. If no card is left, Rest heals a little.
 - Weapons have 8 levels and passives have 5. Levelling a weapon can add notes to its part.
 - Each hero starts with their own weapon.
 - The game eases in: the first realm starts with few enemies, and a level comes about every 40 seconds, so each choice has time to matter.
@@ -55,7 +56,7 @@ Each one affects every weapon.
 
 ## Earned weapons and relics
 
-You start with the six weapons and six passives above. Fourteen more of each are the prizes of the levels: every level offers one weapon and one relic, and its card on the "Choose your level" screen shows both. Each is won by a deed, such as slaying a boss, surviving longer or finishing a climb without falling. The Codex says what to do for each one, and the results screen shows what a run unlocked. A weapon or relic whose level is not in the game yet waits, and the Codex says so. What you have already unlocked stays yours. You still carry four weapons and four passives, so a run is about what you leave out. Once you hold one half of a pair, the other half turns up more often.
+You start with the six weapons and six passives above. Fourteen more of each are the prizes of the levels: every level offers one weapon and one relic, and its card on the "Choose your level" screen shows both. Each is won by a deed, such as slaying a boss, surviving longer or finishing a climb without falling. The Codex says what to do for each one, and the results screen shows what a run unlocked. A weapon or relic whose level is not in the game yet waits, and the Codex says so. What you have already unlocked stays yours. You still carry four weapons and four passives, or up to six of each from the shop, so a run is about what you leave out. Once you hold one half of a pair, the other half turns up more often.
 
 | Weapon | Attack | Pair | Evolves into |
 |---|---|---|---|
@@ -125,18 +126,24 @@ You climb out of the wreck of the volcano into the first daylight, and the groun
 
 ### The Endless Revel
 
-A party that has never ended, because the fae Queen was promised she would live until it did. It stays in one place, and the place changes with every song. Every realm has the same quest, "Win crowns under the lantern".
+A party that has never ended, because the fae Queen was promised she would live until it did. It stays in one place, and the place changes with every song. The music stops in every realm, and each realm asks you to use that stop in its own way.
 
-| Realm | Genre | Travel tracks | Boss track | Boss |
-|---|---|---|---|---|
-| The Lantern Market | Funk | Deep funk, synth funk, go-go | P-funk | The Barker |
-| The Silver Lawn | Disco | Philly soul, boogie, cosmic disco | Italo disco | The Glitter Swan |
-| The Hedge Masque | UK funky | Soulful, tribal, log-bass | Dark funky | The Thousand Masks |
-| The Endless Table | Club | Baltimore, Jersey club, Jersey drill | Philly club | The Head Cook |
-| The Queen's Court | New-wave garage | Rhythm and garage, dark swing, Latin garage | Breakstep | The Mad Queen |
+| Realm | Genre | Travel tracks | Boss track | Quest | Boss |
+|---|---|---|---|---|---|
+| The Lantern Market | Funk | Deep funk, synth funk, go-go | P-funk | Stand in the lantern light until the crown drops | The Barker |
+| The Silver Lawn | Disco | Philly soul, boogie, cosmic disco | Italo disco | Light the whole dance floor before the music stops | The Glitter Swan |
+| The Hedge Masque | UK funky | Soulful, tribal, log-bass | Dark funky | Catch the guest who moves when the music stops | The Thousand Masks |
+| The Endless Table | Club | Baltimore, Jersey club, Jersey drill | Philly club | Bring down three waiters whose lids lift when the music stops | The Head Cook |
+| The Queen's Court | New-wave garage | Rhythm and garage, dark swing, Latin garage | Breakstep | Play back the Queen's tune on her glowing keys | The Mad Queen |
 
-- **Musical statues.** A song is 16 bars (8 at the Endless Table). A crown lantern lights one hall on bar 9, lines on the grass show the next hedges from bar 13, and bar 16 is the hush: one held chord and no drums.
-- **In the hush, stand still.** No creature moves, hurts by touch or calls an attack, but your weapons go on. After one beat of grace the Queen's eye takes 8 health for each beat you move. Being inside the lantern's hall wins a crown.
+- **Musical statues.** A song is 8 bars. Lines on the grass show the next hedges from bar 6, and bar 8 is the hush: one held chord and no drums. Boss songs are 16 bars, and 8 for the Head Cook.
+- **In the hush, stand still.** No creature moves, hurts by touch or calls an attack, but your weapons go on. After one beat of grace the Queen's eye takes 8 health for each beat you move.
+- **The Lantern Market: stop in the right place.** The light on the ground fills up until the hush, then a crown comes down on whoever stands in it. Four crowns.
+- **The Silver Lawn: run.** Every tile you step on lights up. An unfinished floor goes dark in the hush, except in the first hush of the realm. Floors of 9, 16 and 20 tiles, one for each song.
+- **The Hedge Masque: watch.** Three, four, then five masked guests freeze in the hush, and one does not. Touch that one when the music returns. A wrong guess costs a song.
+- **The Endless Table: fight.** A waiter walks his round under a silver lid that lets a tenth of the damage through. It lifts in the hush and for two bars after. Each lifting hurts him more, and the third breaks the lid.
+- **The Queen's Court: remember.** The Queen plays three keys, then four, then five, always starting with the same ones. She plays once when you first arrive and again in every hush. A wrong key starts the tune over, with the next key shining.
+- **The quest pane says what to do now,** and changes as you do it or get it wrong. On a phone the other levels hide that line after a few seconds; this one keeps it.
 - **On the next song the hedges move.** Every hall always stays reachable.
 - **The Queen calls her own hush,** with a bar's warning. After her fall the music stops for one bar.
 - **Its prizes** are the Moonblade, for slaying the Mad Queen, and the Swift Boots, for finishing a realm of the Revel without the eye catching you once.
@@ -434,11 +441,39 @@ You choose a hero before each run. The game remembers the last one, and Go again
 | Ixa, the Hawk of the Heights | 85 | 12% faster | Raven Flock | The first hit on an unhurt enemy does double damage |
 | Neve, the Quiet Winter | 105 | Usual | Frost Orb | When hurt, everything near freezes for a bar, once in 8 bars |
 | Ysolde, the Red Thirst | 75 | 10% faster | Serpent Whip | Every 14 kills heal 3, potions give half |
-| Twain, the Unfinished | 90 | Usual | Moon Glaive | Every fourth attack of each weapon happens twice. Hidden in the Bell Hollow of The Valley of Echoes, behind a wall that only cracks after your echo has burst on you within 12 units of it |
-| Pim, the Last Jester | 90 | 5% faster | Starfall | Gold worth half as much again, 8% more critical hits. Hidden in the Burning Palace (level 12, The Fallen Crown) |
-| Corrin, the Deep Diver | 125 | 8% slower | Tidal Horn | Water never slows him, and shallows heal him. Hidden in the Coral Cathedral |
+| Twain, the Unfinished | 90 | Usual | Moon Glaive | Every fourth attack of each weapon happens twice. |
+| Pim, the Last Jester | 90 | 5% faster | Starfall | Gold worth half as much again, 8% more critical hits. |
+| Corrin, the Deep Diver | 125 | 8% slower | Tidal Horn | Water never slows him, and shallows heal him. |
 | Brunna, the Runesmith | 135 | 10% slower | Rune Mines | Power-ups last half as long again |
 | Aurel, Child of Dawn | 65 | 8% faster | Sun Lance | Rises once in each run with half health |
+
+### Freeing a hero
+
+Every hero but the Wanderer is held captive in a level. "Choose your hero" shows them as a dark shape named "???", and says in a sentence or two where they are held and what must be done. If a weapon is needed it shows that weapon, and if their level is still closed it says which level to beat first.
+
+No two levels in a row free their hero in the same way.
+
+| Level | Hero | Realm | How |
+|---|---|---|---|
+| 1 | Vesper | The Sunken Crypt | Break the cracked wall and stand beside her |
+| 2 | Orin | The Storm Temple | Stay on the slab while the island falls |
+| 3 | Tansy | The Hedge Masque | Dance around her for four bars without standing still |
+| 4 | Osric | The Bass Caves | Find his three lost pages, 15 to 34 units away, and bring them back |
+| 5 | Remy | The Rooftop Club | Beat the golden Doorman, then take Remy the key |
+| 6 | Oda | The Termite City | Cut the dead roots: **Moonblade** |
+| 7 | Ixa | The Feather Avenue | Break three stone masks. A thread of light runs from her to each |
+| 8 | Neve | The Aurora Fields | Melt the ice: **Dragon Staff** |
+| 9 | Corrin | The Coral Cathedral | Stand in the water beside his diving bell for two bars of high tide |
+| 10 | Ysolde | The Serpent's Gut | Slay 20 enemies within 11 units of her coffin |
+| 11 | Twain | The Bell Hollow | Hold two stones at once: **Shadow Twin**. Your shadow holds the one you leave |
+| 12 | Pim | The Burning Palace | Of three boxes, stand by the one that jumps on every beat for a bar. A wrong one lets out a pack, and the key moves |
+| 13 | Brunna | The Hammer Pits | Break the iron: **Runic Hammer** |
+| 14 | Aurel | The Watchers' Wall | Let your flame go out and sit beside her for three bars |
+
+- **A weapon that is needed** is one you can already have: open from the start, or the prize of an earlier level. It only has to be carried, at any level, evolved or not. Eight of its blows within 6.5 units open the roots, the ice or the iron. Levels 1 and 2 never ask for one.
+- **Without it,** a message shows the weapon and where to get it whenever you come near. Pick it up later in the same run and the hero can still be freed.
+- **In the realm** the place glows, and brighter when you come within 14 units. A small sign then says what to do and how far you are. The compass never points there, and Vesper and Orin have no sign.
+- **The reward is the same for everyone:** the chains strain on the beat, they snap, the hero rises, the fanfare plays and the name appears. A hero is yours from that moment, even if the run is lost.
 
 ### Vesper, the Unbound
 
@@ -450,7 +485,7 @@ A wraith the Lich chained up. She is a slim hooded ghost with a cracked white ma
 
 ### Finding her
 
-She is hidden in the Sunken Crypt. One wall at the edge of the map has faint teal cracks. There is no marker, compass arrow or hint anywhere, and the hero screen only shows a dark shape named "???".
+She is held in the Sunken Crypt. One wall at the edge of the map has faint teal cracks.
 
 1. Attack beside the wall and it breaks. The rock behind it sinks into a small cell.
 2. Stand with her for two bars. The chains strain on every beat.
@@ -462,46 +497,47 @@ She is yours from that moment, even if the run is lost, and her cell never appea
 
 A gilded guard who would not shut the night out. The Seraph broke his wing and buried him for it. He is a broad bronze knight with a cracked mask and one wing. Stand still for one bar and a bronze ring closes around him: he takes half damage until he moves.
 
-He is buried in the Storm Temple, on the second island, and nothing points to him. One stone slab does not fall with the ground around it. Stay on it while the rest of the island falls, and it breaks open. Stand with him for two bars to free him, and he carries you to the path ahead. The fall costs you nothing. As with Vesper, he is yours even if the run is lost.
+He is buried in the Storm Temple, on the second island. One stone slab does not fall with the ground around it. Stay on it while the rest of the island falls, and it breaks open. Stand with him for two bars to free him, and he carries you to the path ahead. The fall costs you nothing. As with Vesper, he is yours even if the run is lost.
 
 ### Aurel, Child of Dawn
 
-A small child of faceted gold with ember hair and a feather cloak. She is hidden in the Watchers' Wall of The Last Night, and her wall only cracks while your flame is quite out. **First Light:** once in each run she rises again with half health, beside anything a Phoenix Feather does.
+A small child of faceted gold with ember hair and a feather cloak. She sleeps in the dark among four cold fires at the Watchers' Wall. **First Light:** once in each run she rises again with half health, beside anything a Phoenix Feather does.
+
 ### Tansy, the Last Dance
 
 The one guest who never stopped, because she feared what she would remember if she did. She is a slim faun with a copper ponytail, a ragged ribbon dress and bells on her ankles. Each bar she keeps moving adds 4% damage, up to 32%, and a copper ring shows how much. Standing still for a beat takes it all away, so the hush costs her the bonus: stop late and start early.
 
-She is hidden in the Hedge Masque, and nothing points to her. Keep moving through all four beats of one hush near her wall, and take the eye's 24 damage. The cracks then show and the wall can be broken until the end of the next song. Stand with her for two bars to free her.
+She is bound to the dance in the Hedge Masque. Her bars only fill while you move inside her ring, 6.5 units wide, and run back while you stand still. A hush in between costs you either the bar or the eye's damage.
 
 ### Osric, the Song Keeper
 
 He wrote down every song before the Collector came, and hid in the caves with the only copy. He is a small bent man of faceted parchment and brown wool, with a beard that is mostly ink and spectacles that glow. He is slow, and he thinks before he moves: every level gives him four cards to choose from, not three.
 
-He is hidden in the Bass Caves, and nothing points to him. Hold 20 songs and let a burning lamp go out while you are within 14 units of it and have not stepped into it. For as long as you still hold all 20, his wall shows its cracks and can be broken, so you carry the heaviest sack across the cave without one hit. Stand with him for two bars to free him.
+The Collector caught up with him in the Bass Caves, chained him there and threw the pages about. The pages you carry circle around you, and he takes one back on each beat.
 
 ### Remy, the Stand-In
 
 He was told to wait in the wings and never go on. He is a quick, thin figure in a coat too big for him, half his face painted white, with a shadow that is always a little ahead. When a called attack lands within 2 units of him and misses, he does half as much damage again for one bar, and a teal ring shows it draining.
 
-He is hidden in the Rooftop Club, and nothing points to him. Stay outside every light and kill nothing in them for 8 bars in a row, within 30 units of his wall. The crowd boos, and all three lights come to rest on the wall. While they rest there, 16 bars, the cracks show and it can be broken. Stand with him for two bars to free him.
+He is locked in a cage in the wings of the Rooftop Club. The Doorman is a golden crusher of the realm with the health of a mini boss. He stays near the cage and carries the key instead of a chest.
 
 ### Oda, the Seed Keeper
 
 She walked ahead of the hunger for forty years, and picked up one seed of everything it was about to eat. She is broad and calm, in a cloak of dry leaves, with a basket on her back. A gem that lies on the ground for 4 bars is ripe: it grows, and is worth half as much again to her. So she waits and lets things come to her.
 
-She is hidden in the Termite City, and nothing points to her. Turn 6 patches of ground green within 12 units of her wall (or all there are, if there are fewer), then let the ash take every one of them back while you stand within 24 units. The wall can be broken for the next 12 bars. It has to happen before the third field blooms, because the ash stops creeping then. Stand with her for two bars to free her.
+The dead roots under the Termite City have grown over her, and only the Moonblade, shaped like a sickle, can cut them.
 
 ### Ixa, the Hawk of the Heights
 
 She hunted the King's messengers until he caught her in mid-leap. She is lean and quick, in a cape of copper feathers with a bird's mask pushed up on her brow. Where Oda waits, Ixa goes to meet it: the first hit on an enemy that is still unhurt does double damage.
 
-She is hidden in the Feather Avenue, and nothing points to her. Lead 10 or more dancers and have the whole line turned to stone by one attack, from the first dancer on, within 25 units of her wall. All that silence at once cracks the rock: the wall shows its cracks and can be broken for 16 bars. Stand with her for two bars to free her.
+She stands turned to stone in the Feather Avenue, held by the King's three masks. Each takes six blows of any weapon.
 
 ### Neve, the Quiet Winter
 
 The Wind's lost daughter. She did not melt. She walked away, because his grief was colder than any winter, and hid in the one place he never looks: straight into his own face. She is small and still, in a coat of white facets with a tear of blue ice on a string. **Cold Comfort:** when an enemy hurts her, everything within 7 units freezes for one bar. Bosses are only chilled. A pale blue ring fills over the 8 bars it needs to come back.
 
-She is hidden in the Aurora Fields, and nothing points to her. In one gale gain 55 units against the wind. Her wall then shows its cracks and can be broken until the end of the next gale. Stand with her for two bars to free her.
+She is frozen in a block of ice in the Aurora Fields, and only fire melts it.
 
 ## Look
 
@@ -517,9 +553,22 @@ The interface is stained glass lit from behind, cut into the same hexagons and s
 - **Settings:** volumes for everything, music, weapons and effects, screen shake, flash strength, reduced motion, run timer.
 - **The Codex:** a window for every weapon, item and evolution. Locked ones show as a dark silhouette named "???".
 - **Bestiary:** every enemy and boss, with how many you have slain. Ones you have not met are silhouettes named "???".
-- **Shop:** spend gold from runs on small permanent boosts, such as 1% more damage or 3% more pickup range per level. You can refund everything for free.
+- **Shop:** spend gold from runs. You can refund everything for free, except a resurrection you have used.
 
-Deeds unlock weapons and items. Gold only buys the small boosts. You keep your gold when you die.
+| In the shop | Each level gives | Levels | Price |
+|---|---|---|---|
+| Boosts | A little more damage, health, reach, speed, XP or gold | 5 or 10 | 40 to 310 |
+| Reroll | One more use in every run | 5 | 90 to 185 |
+| Skip | One more use in every run | 5 | 50 to 105 |
+| Banish | One more use in every run | 5 | 80 to 165 |
+| Bigger pack | One more weapon and one more relic | 2 | 4,000, then 10,000 |
+| Resurrection | One held, used up when you rise | 3 held at most | 1,200 each |
+
+All prices are in `src/profile/prices.ts`. A run that wins a level brings about 350 to 600 gold, and one that ends in the second realm about 90.
+
+**Resurrections.** When you fall with one in hand, the game stops and asks: rise again, or end the run. You rise on the next beat with half your health, enemies near you are thrown back, and you have Aegis for about 3 seconds, until a beat. A Phoenix Feather and Aurel's First Light go first. If you fall with the ground on a climb, you rise on solid ground ahead.
+
+Deeds unlock weapons and items. Gold never buys those. You keep your gold when you die.
 
 ## Workshop
 
@@ -529,7 +578,7 @@ A developer-only page at `/workshop.html` while the dev server runs. It shows ev
 
 Design only. Build these once level one feels right.
 
-- **More ways to unlock:** items hidden in levels to be found, and captives held by a tough but beatable pack of enemies.
+- **More ways to unlock:** items hidden in levels to be found, and more kinds of guards for captives.
 - **More levels with different game loops, not reskins.** Ideas: The Siege (defend a gate and build between songs), The Endless Descent (small rooms, choose the next door), The Great Hunt (one giant boss roams the map from the start).
 - **More heroes**, each hidden in a level of their own.
 - **Items that change the land**, such as freezing water to walk on it.

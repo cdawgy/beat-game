@@ -45,7 +45,7 @@ export const carriedLight: Twist = {
     if (state) shakeFlame(state)
   },
   spawnPressure: (battle) => (lightOf(battle)?.pyres.some(({ kind, isLit, charge }) => kind === 'great' && !isLit && charge > 0) ? pressureAtGreatPyre : 1),
-  opensCell: (battle) => lightOf(battle)?.flame === 0,
+  isTimeToFree: (battle) => lightOf(battle)?.flame === 0,
   targets: targetsOfLight,
   detour: refugeFromDark,
   tally: tallyOfLight,

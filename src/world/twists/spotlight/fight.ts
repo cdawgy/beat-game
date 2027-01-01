@@ -9,7 +9,7 @@ const quartersOfHealth = 4
 
 export const enterFight = ({ battle }: TwistMoment, state: SpotlightState) => {
   const place = arenaPlace(battle, livingBosses(battle)[0]?.position)
-  Object.assign(state, { isFighting: true, place, from: place, next: null, movedAt: -1000, quarters: 0, darkFrom: 0, darkUntil: 0, encoreUntil: 0, searchUntil: 0 })
+  Object.assign(state, { isFighting: true, place, from: place, next: null, movedAt: -1000, quarters: 0, darkFrom: 0, darkUntil: 0, encoreUntil: 0 })
 }
 
 export const dimAtQuarters = ({ battle, events }: TwistMoment, state: SpotlightState) => {

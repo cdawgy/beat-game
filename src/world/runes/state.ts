@@ -32,9 +32,6 @@ export type RunesState = {
   calledStep: number | null
   soundedStep: number | null
   atDial: number | null
-  wallBar: number
-  isWatchingWall: boolean
-  isWallEarned: boolean
 }
 
 export const lineSpan = 48

@@ -12,6 +12,7 @@ import type { Climb } from './climb/climbClock'
 import type { ComingBlast, PowerId, PowersLeft } from './powers'
 import type { Quest } from './quest'
 import type { Rhythms } from './rhythm'
+import type { AidsLeft, RunAids } from './runAids'
 import type { Shape } from './strikeShapes'
 import type { TwistMood } from './twists/phraseClock'
 import type { TwistState } from './twists/twist'
@@ -23,6 +24,7 @@ export type Enemy = {
   kind: EnemyKind
   isElite: boolean
   isWarden: boolean
+  title?: string
   isBelowHalf?: boolean
   home: Point | null
   position: Point
@@ -183,6 +185,7 @@ export type Battle = {
   souls: number
   hasRisen: boolean
   hasSeenFirstLight: boolean
+  risesAtBar: number | null
   unlocked: ItemId[]
   holyGround: HolyGround[]
   pickups: Pickup[]
@@ -206,6 +209,9 @@ export type Battle = {
   level: number
   experience: number
   levelUpsWaiting: number
+  aids: RunAids
+  aidsLeft: AidsLeft
+  banished: ItemId[]
   enhancementsWaiting: number
   lightChestsWaiting: number
   nextEliteAt: number

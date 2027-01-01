@@ -37,6 +37,8 @@
   #quest-log[data-state='tracker'] #quest-steps { grid-column: 1 / -1; padding-top: 0.2rem; }
   #quest-log[data-state='tracker'] #quest-steps i { height: 0.35rem; }
   #quest-log[data-state='tracker'] #quest-hint, #quest-story { display: none; }
+  #quest-log[data-state='tracker'].keeps-hint #quest-hint { display: block; grid-column: 1 / -1; padding-top: 0.25rem; }
+  #boss:not([hidden]) ~ #quest-log[data-state='tracker'].keeps-hint { opacity: 1; top: 7.5rem; }
   #quest-realm { font-size: 1.5rem; padding-bottom: 0.25rem; }
   #quest-objective { font-size: 1.25rem; }
   #quest-tally, #quest-hint { font-size: 0.95rem; }

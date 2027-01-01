@@ -1,0 +1,6 @@
+#fallen .panel { width: min(40rem, 100%); }
+#fallen-text { max-width: 30rem; font-size: 1.35rem; line-height: 1.3; text-wrap: balance; }
+#fallen-held { display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+#fallen-held i { width: 1.9rem; height: 2.15rem; clip-path: var(--hex); background: var(--unlit); }
+#fallen-held .held { background: var(--lit-amber); }
+#fallen-held strong { margin-left: 0.5rem; font-size: 1.25rem; color: var(--amber-light); }

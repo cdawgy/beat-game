@@ -142,7 +142,7 @@ She hunted the King's messengers until he caught her in mid-leap. Lean, quick, i
 - 85 health, 12% faster, starts with the Raven Flock, cannot hover. Id `ixa`.
 - **Opening Note:** the first hit on an enemy that is still unhurt does double damage.
 
-**Hidden in the Feather Avenue.** The level teaches you to keep your line whole. Lead 10 or more dancers and have the whole line turned to stone by one attack, from the first dancer on, within 25 units of her wall. All that silence at once cracks the rock: the wall shows its cracks and can be broken for 16 bars. No marker and no hint.
+**Held in the Feather Avenue.** The King's three stone masks turned her to stone. A thread of light runs from her to each. Break all three and she wakes.
 
 ## Changed while building
 

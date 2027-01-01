@@ -6,7 +6,7 @@ import { keepEnemiesApart, moveEnemies, shove, spawnNewcomers } from './enemies'
 import { currentRealm, nextRealm, settleRealm, travel } from './journey'
 import { dropBossGold, dropEnemyGold, earnGold } from './gold'
 import { grooveOf } from './grooves'
-import { openSlab, tendCaptive } from './captive'
+import { isKeeper, openSlab, tellCaptiveOfDeath, tendCaptive } from './captive'
 import { countShave } from './closeShave'
 import { lastWaveBeforeSlab } from './climb/climbMap'
 import { crumbleSummit } from './climb/summitCrumble'
@@ -22,10 +22,12 @@ import { clamp, distanceBetween, smoothstep, type Point } from './maths'
 import { collectPickups, drawInTreasure, dropPickup } from './pickups'
 import { gemValue } from './ripening'
 import type { Player } from './player'
-import { gainPower, hasAegis, noPowers, spendPowers, waitForNextBeat } from './powers'
+import { beatAfter, gainPower, hasAegis, noPowers, spendPowers, waitForNextBeat } from './powers'
 import { replaceBreakables } from './breakables'
 import { completeQuest, createQuest } from './quests/questLine'
 import { damageTakenShare, dodgeChance, drainChance, healingPerSecond, learningGain, risingShare, safetyGain, thornDamage, worthGain } from './relics'
+import { healthShareAfterRising } from './resurrection'
+import { noAids, slotsWith, spendSkip, type RunAids } from './runAids'
 import { barsBetweenVariations, varyRhythms, writeRhythms } from './rhythm'
 import { countStillness, standFastShare } from './standFast'
 import { createEvents, type Battle, type BattleEvents, type Enemy } from './state'
@@ -34,7 +36,7 @@ import { callAttacks, landStrikes } from './strikes'
 import { twistOf } from './twists/twistList'
 import { advanceCrafts, announceAttacks, attackOnRhythm, fadeHolyGround, flyArrows, spreadShockwaves, swingAxes } from './weapons'
 
-export type StartingPoint = { levelId: LevelId; realmIndex: number; isAtBoss: boolean; seed: string; hero?: HeroId; heroesFreed?: HeroId[]; unlocked?: ItemId[]; loadout?: Loadout }
+export type StartingPoint = { levelId: LevelId; realmIndex: number; isAtBoss: boolean; seed: string; hero?: HeroId; heroesFreed?: HeroId[]; unlocked?: ItemId[]; loadout?: Loadout; aids?: RunAids }
 
 export type Enhancement = { isLight: boolean } & ({ evolution: WeaponId } | { upgrades: ItemId[] })
 
@@ -54,8 +56,9 @@ const spaceBeforeCorridor = 8
 const painOfFalling = 20
 const secondsSafeAfterFall = 1.5
 const levelsPerRealmHeadStart = 5
+const experienceShareOfSkipping = 0.15
 
-export const createBattle = (barPosition: number, player: Player, { levelId, realmIndex, isAtBoss, seed, hero = firstHero.id, heroesFreed = [], unlocked = firstItems, loadout = startingLoadoutOf(heroes[hero]) }: StartingPoint, boosts: Boosts = noBoosts): Battle => {
+export const createBattle = (barPosition: number, player: Player, { levelId, realmIndex, isAtBoss, seed, hero = firstHero.id, heroesFreed = [], unlocked = firstItems, loadout = startingLoadoutOf(heroes[hero]), aids = noAids }: StartingPoint, boosts: Boosts = noBoosts): Battle => {
   const { health, hoverSeconds } = heroes[hero]
   const map = mapOf({ seed, levelId, realmIndex })
   const realm = currentRealm({ levelId, realmIndex })
@@ -96,6 +99,10 @@ export const createBattle = (barPosition: number, player: Player, { levelId, rea
     level: 1,
     experience: 0,
     levelUpsWaiting: 0,
+    aids,
+    aidsLeft: { ...aids.uses },
+    banished: [],
+    risesAtBar: null,
     enhancementsWaiting: 0,
     lightChestsWaiting: 0,
     nextEliteAt: 0,
@@ -124,7 +131,7 @@ const gainItem = (battle: Battle, item: ItemId) => {
 
 const giveHeadStart = (battle: Battle, levels: number) => {
   for (let gained = 0; gained < levels; gained++) {
-    const [item] = drawUpgradeChoices(battle.loadout, battle.unlocked)
+    const [item] = drawUpgradeChoices(battle.loadout, battle.unlocked, undefined, { slots: slotsWith(battle.aids) })
     if (item) gainItem(battle, item)
     battle.level += 1
   }
@@ -197,6 +204,7 @@ const removeDefeated = (battle: Battle, events: BattleEvents) => {
   for (const enemy of defeated) {
     twist?.whenSlain?.(battle, enemy, events)
     recordKill(battle, enemy)
+    tellCaptiveOfDeath(battle, enemy)
     if (Math.random() < drainChance(battle.loadout)) heal(battle, drainedHealth)
     events.deaths.push({ position: enemy.position, kind: enemy.kind })
     if (isBoss(enemy)) {
@@ -204,7 +212,7 @@ const removeDefeated = (battle: Battle, events: BattleEvents) => {
     } else {
       dropPickup(battle, 'gem', enemy.position, Math.round(traits[enemy.kind].worth * currentRealm(battle).gemWorth * (isMiniBoss(enemy) ? miniBossWorth : 1)))
       dropEnemyGold(battle, enemy)
-      if (isMiniBoss(enemy)) dropPickup(battle, 'lightChest', enemy.position, 1)
+      if (isMiniBoss(enemy) && !isKeeper(battle, enemy)) dropPickup(battle, 'lightChest', enemy.position, 1)
       if (enemy.isElite) restBeforeNextElite(battle)
       if (enemy.isWarden || isPotionDue(battle)) dropPickup(battle, 'potion', enemy.position, 1)
     }
@@ -233,6 +241,12 @@ const riseAgain = (battle: Battle, player: Point, share: number, events: BattleE
   battle.health = battle.fullHealth * share
   battle.secondsProtected = risingSeconds
   enemiesInCircle(battle, player, risingReach).forEach((enemy) => shove(enemy, player, 40))
+}
+
+const riseWhenCalled = (battle: Battle, player: Point, bar: number, events: BattleEvents) => {
+  if (battle.risesAtBar === null || bar < battle.risesAtBar) return
+  battle.risesAtBar = null
+  riseAgain(battle, player, healthShareAfterRising, events)
 }
 
 const loseHealth = (battle: Battle, player: Point, damage: number, events: BattleEvents) => {
@@ -325,6 +339,7 @@ export const updateBattle = (battle: Battle, player: Player, barPosition: number
   battle.secondsSinceHurt += seconds
   battle.secondsProtected = Math.max(0, battle.secondsProtected - seconds)
 
+  riseWhenCalled(battle, player.position, to, events)
   countStillness(battle, player.velocity, to - from)
   countShave(battle, to - from)
   refreshRhythms(battle, from, to)
@@ -354,7 +369,7 @@ export const updateBattle = (battle: Battle, player: Player, barPosition: number
   sufferSting(battle, player.position, events)
   const toll = twistOf(battle)?.toll?.(battle) ?? 0
   if (toll > 0 && canBeTolled(battle, events)) sufferDeepWater(battle, player.position, toll, events)
-  tendCaptive(battle, player.position, from, to, events)
+  tendCaptive(battle, player, from, to, events)
   if (events.carriedOff && battle.climb) moveToGroundAhead(battle, player, battle.climb.wavesFallen)
   gatherPickups(battle, player, seconds, events)
   if (battle.outcome === 'undecided') travel(battle, player, from, to, seconds, events)
@@ -377,17 +392,21 @@ export const waitOutPause = (battle: Battle, barPosition: number) => {
   waitOutBosses(battle, waited)
   for (const pickup of battle.pickups) if (pickup.droppedAtBar !== undefined) pickup.droppedAtBar += waited
   battle.comfortReadyAtBar += waited
+  if (battle.risesAtBar !== null) battle.risesAtBar = beatAfter(barPosition)
   waitForNextBeat(battle, barPosition)
   twistOf(battle)?.waitOut?.(battle, waited)
   if (battle.quest.drumCall) battle.quest.drumCall.startsAtBeat += waited * beatsPerBar
   if (battle.climb && battle.climb.summitFallsAtBar !== null) battle.climb.summitFallsAtBar += waited
 }
 
-export const takeUpgrade = (battle: Battle, item: ItemId | 'rest') => {
+export const takeUpgrade = (battle: Battle, item: ItemId | 'rest' | 'skip') => {
   battle.levelUpsWaiting -= 1
   battle.secondsProtected = Math.max(battle.secondsProtected, 0.6)
   if (item === 'rest') battle.health = Math.min(battle.fullHealth, battle.health + 8)
-  else gainItem(battle, item)
+  else if (item === 'skip') {
+    spendSkip(battle)
+    gainExperience(battle, experienceNeeded(battle.level) * experienceShareOfSkipping)
+  } else gainItem(battle, item)
 }
 
 export const hasChestWaiting = ({ enhancementsWaiting, lightChestsWaiting }: Battle) => enhancementsWaiting + lightChestsWaiting > 0

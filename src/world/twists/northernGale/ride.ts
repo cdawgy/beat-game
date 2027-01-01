@@ -12,8 +12,6 @@ export const needs = [20, 30, 40]
 export const boostRide = 12
 export const boostBars = 1
 const longRide = 80
-const upwindToCrack = 55
-const galesCellStaysOpen = 2
 const halfPace = 6
 const quarterPace = 3
 const steeringThatMoves = 0.2
@@ -38,9 +36,6 @@ export const trackRide = ({ battle, player, from, to }: TwistMoment, state: Nort
   last.z = position.z
   state.inLee = isInLee(mapOf(battle), position, heading)
   if (state.strength <= 0) return void endRide(state)
-  const upwindBefore = state.upwind
-  state.upwind -= forward
-  if (upwindBefore < upwindToCrack && state.upwind >= upwindToCrack) state.openGales = galesCellStaysOpen
   const own = goingWith(player, heading)
   const isSteering = player.steering > steeringThatMoves
   if (!state.isRiding) {

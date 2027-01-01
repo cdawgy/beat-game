@@ -1,7 +1,7 @@
 import type { EarnedId, ItemId, Loadout, WeaponId } from '../world/arsenal'
 import { firstHero, startingLoadoutOf, type HeroId } from '../world/heroes'
 import { firstLevel, type LevelId } from '../world/levels'
-import type { BoostId } from './boosts'
+import type { UpgradeId } from './boosts'
 import { defaultSettings, letMusicLead, type Settings } from './settings'
 import { readStored, writeStored } from './storage'
 
@@ -12,7 +12,8 @@ export type Profile = {
   gold: number
   goldEarned: number
   unlocked: EarnedId[]
-  boostLevels: Record<BoostId, number>
+  boostLevels: Record<UpgradeId, number>
+  resurrections: number
   itemsSeen: ItemId[]
   evolutionsDiscovered: WeaponId[]
   slain: Record<string, number>
@@ -29,7 +30,7 @@ export type Profile = {
 
 const profileKey = 'beatwalker.profile'
 const earlierDiscoveriesKey = 'beatwalker.discoveredEvolutions'
-const noBoostLevels: Record<BoostId, number> = { damage: 0, health: 0, pickupRange: 0, moveSpeed: 0, experience: 0, gold: 0 }
+const noBoostLevels: Record<UpgradeId, number> = { damage: 0, health: 0, pickupRange: 0, moveSpeed: 0, experience: 0, gold: 0, reroll: 0, skip: 0, banish: 0, slots: 0 }
 
 const noRecord: LevelRecord = { furthestRealm: 0, longestRunSeconds: 0, wins: 0, fastestWinSeconds: null }
 
@@ -39,6 +40,7 @@ const createProfile = (): Profile => ({
   goldEarned: 0,
   unlocked: [],
   boostLevels: { ...noBoostLevels },
+  resurrections: 0,
   itemsSeen: ['runicHammer'],
   evolutionsDiscovered: readStored<WeaponId[]>(earlierDiscoveriesKey) ?? [],
   slain: {},

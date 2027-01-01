@@ -11,7 +11,6 @@ export type FallingStarsState = {
   craters: Crater[]
   thrones: Throne[]
   nearbyShellHits: number | null
-  hasStruckByWall: boolean
 }
 
 export const starRadius = 4.5

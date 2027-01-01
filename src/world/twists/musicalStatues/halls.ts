@@ -3,9 +3,9 @@ import { distanceBetween, type Point } from '../../maths'
 import type { RealmMap } from '../../realmMap'
 import { reachableFrom, cellUnder } from '../../routes'
 import { hallSize } from './hedgePlans'
-import { bodyRoom } from './walls'
+import { bodyRoom, canWalkHome, isAmongTrees } from './walls'
 
-const crownReach = 21
+const mostBlockedShare = 0.15
 const rim = 12
 const crossingStep = 2
 const crossingDepth = 3
@@ -16,8 +16,6 @@ const hallOf = ({ x, z }: Point): Hall => ({ column: Math.floor(x / hallSize), r
 const centreOfHall = ({ column, row }: Hall): Point => ({ x: (column + 0.5) * hallSize, z: (row + 0.5) * hallSize })
 const keyOf = ({ column, row }: Hall) => `${column},${row}`
 const beside = ({ column, row }: Hall): Hall[] => [{ column: column + 1, row }, { column: column - 1, row }, { column, row: row + 1 }, { column, row: row - 1 }]
-
-export const isInsideHall = (centre: Point, { x, z }: Point) => Math.abs(x - centre.x) <= crownReach && Math.abs(z - centre.z) <= crownReach
 
 const canCross = (map: RealmMap, from: Hall, to: Hall) => {
   const a = centreOfHall(from)
@@ -41,14 +39,7 @@ const openings = (map: RealmMap) => {
   }
 }
 
-const hallsAt = (map: RealmMap, from: Hall, steps: number) => {
-  const seen = new Set([keyOf(from)])
-  let edge = [from]
-  for (let step = 0; step < steps; step++) {
-    edge = edge.flatMap((hall) => beside(hall).filter((next) => !seen.has(keyOf(next)) && canCross(map, hall, next) && seen.add(keyOf(next))))
-  }
-  return edge
-}
+const nextDoor = (map: RealmMap, hall: Hall, seen: Set<string>) => beside(hall).filter((next) => !seen.has(keyOf(next)) && canCross(map, hall, next) && seen.add(keyOf(next)))
 
 const oneOf = <Item>(items: Item[]) => items[Math.floor(Math.random() * items.length)]
 
@@ -59,14 +50,21 @@ const nearestOtherHall = (map: RealmMap, player: Point) => {
   return around.filter((hall) => keyOf(hall) !== own && isOpen(hall)).map(centreOfHall).sort((a, b) => distanceBetween(a, player) - distanceBetween(b, player))[0] ?? null
 }
 
-export const chooseLanternHall = (map: RealmMap, player: Point, hallsAway: number): Point | null => {
-  const halls = hallsAt(map, hallOf(player), hallsAway).filter(openings(map))
-  return halls.length ? centreOfHall(oneOf(halls)) : nearestOtherHall(map, player)
-}
+export const isOpenAt = (map: RealmMap, point: Point) => roomAt(map, point) >= bodyRoom && canWalkHome(map, point) && !isAmongTrees(map, point)
 
-export const moveLanternNextDoor = (map: RealmMap, lantern: Point, player: Point): Point => {
-  const from = hallOf(lantern)
+const blockedAround = (map: RealmMap, centre: Point, spots: Point[]) => spots.filter(({ x, z }) => !isOpenAt(map, { x: centre.x + x, z: centre.z + z })).length
+
+export const chooseHall = (map: RealmMap, player: Point, spotsNeeded: Point[]): Point => {
+  const own = hallOf(player)
+  const seen = new Set([keyOf(own)])
   const isOpen = openings(map)
-  const next = beside(from).filter((hall) => keyOf(hall) !== keyOf(hallOf(player)) && isOpen(hall) && canCross(map, from, hall))
-  return next.length ? centreOfHall(oneOf(next)) : lantern
+  const near = nextDoor(map, own, seen)
+  const further = near.flatMap((hall) => nextDoor(map, hall, seen))
+  const halls = [near, further].flatMap((ring, steps) => ring.filter(isOpen).map((hall) => {
+    const centre = centreOfHall(hall)
+    return { centre, cost: blockedAround(map, centre, spotsNeeded) + steps * spotsNeeded.length * mostBlockedShare }
+  }))
+  if (!halls.length) return nearestOtherHall(map, player) ?? { ...map.start }
+  const least = Math.min(...halls.map(({ cost }) => cost))
+  return oneOf(halls.filter(({ cost }) => cost === least)).centre
 }

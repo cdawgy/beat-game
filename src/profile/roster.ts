@@ -2,11 +2,11 @@ import { everyHero, firstHero, type Hero, type HeroId } from '../world/heroes'
 import { everyLevel, firstLevel, type Level } from '../world/levels'
 import { changeProfile, currentProfile, recordOf } from './profile'
 
-const isHiddenSomewhere = (id: HeroId) => everyLevel.some(({ hiddenHero }) => hiddenHero?.hero === id)
+export const hidingLevelOf = (id: HeroId): Level | undefined => everyLevel.find(({ hiddenHero }) => hiddenHero?.hero === id)
 const address = new URLSearchParams(location.search)
 const isEverythingOpen = address.has('unlock')
 
-export const isHeroOpen = (id: HeroId) => isEverythingOpen || !isHiddenSomewhere(id) || currentProfile().heroesFreed.includes(id)
+export const isHeroOpen = (id: HeroId) => isEverythingOpen || !hidingLevelOf(id) || currentProfile().heroesFreed.includes(id)
 export const openHeroIds = () => everyHero.filter(({ id }) => isHeroOpen(id)).map(({ id }) => id)
 
 export const chosenHero = (): Hero => everyHero.find(({ id }) => id === currentProfile().chosenHero && isHeroOpen(id)) ?? firstHero

@@ -19,8 +19,6 @@ export type NorthernGaleState = {
   isRiding: boolean
   brokenBeats: number
   rideWasClean: boolean
-  upwind: number
-  openGales: number
   inLee: boolean
   last: Point | null
   message: { text: string; until: number } | null
@@ -41,7 +39,7 @@ export const createState = (_: Battle, map: RealmMap): NorthernGaleState => {
   const axis = gates[0]?.axis ?? { x: 0, z: 1 }
   return {
     kind: 'northernGale', clock: createClock(), base: { ...axis }, heading: { ...axis }, nextHeading: { ...axis },
-    turnsDone: 0, isTurning: false, strength: 0, gates, gate: 0, ride: 0, isRiding: false, brokenBeats: 0, rideWasClean: false, upwind: 0, openGales: 0,
+    turnsDone: 0, isTurning: false, strength: 0, gates, gate: 0, ride: 0, isRiding: false, brokenBeats: 0, rideWasClean: false,
     inLee: false, last: null, message: null, boostUntil: 0, isFighting: false, stones: 0, crackingUntil: 0,
     push: { x: 0, z: 0 }, enemyPush: { x: 0, z: 0 }, lees: new WeakMap(), perches: new WeakMap(), retuned: new WeakSet(), ground: null,
   }

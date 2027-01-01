@@ -34,7 +34,7 @@ const run = (seed: string, realmIndex: number, { hero = 'wanderer', isAtBoss = f
   const battle: any = createBattle(bar, player, { levelId: 'endlessRevel', realmIndex, isAtBoss, seed, hero } as any)
   const begin = performance.now() - made
   const barsPerSecond = tempos[realmIndex] / 240
-  const out: any = { begin, times: [], swapTimes: [], done: null, toll: 0, hurt: 0, spots: 0, hushes: 0, crowns: 0, movedSurvivors: 0, maxPerHush: 0, hushStarts: [], heals: 0, masks: new Set(), dashMoves: 0, fastHushes: 0, hints: new Set(), tallies: new Set(), elitesInHush: 0, elites: 0, stoppedBeams: 0, cues: [] as any[], spotStrikes: new Set<any>() }
+  const out: any = { begin, times: [], swapTimes: [], done: null, toll: 0, hurt: 0, spots: 0, hushes: 0, movedSurvivors: 0, maxPerHush: 0, hushStarts: [], heals: 0, masks: new Set(), dashMoves: 0, fastHushes: 0, hints: new Set(), tallies: new Set(), elitesInHush: 0, elites: 0, stoppedBeams: 0, cues: [] as any[], spotStrikes: new Set<any>() }
   let field: any, fieldFor = '', hushedFor = 0, wasHushed = false, tollThisHush = 0, walls: any, positions = new Map<any, { x: number; z: number }>(), paused = false, hasBossShare = false
   for (let t = 0; t < seconds; t += step) {
     const state = battle.twist
@@ -112,7 +112,7 @@ const run = (seed: string, realmIndex: number, { hero = 'wanderer', isAtBoss = f
       if (battle.stage === 'fightingBoss') out.masks.add(now.arenaPlan)
       else if (walls.length && !isJoined(reachableFrom(here.rooms, here.start, 0.7), player.position) && isJoined(reachableFrom(sealedMapOf(battle).rooms, here.start, 0.7), player.position)) flag('the hero is cut off from the start')
     }
-    if (battle.quest.isComplete && out.done === null) { out.done = t; out.hushes = now.hushes; out.crowns = now.crowns; if (!isAtBoss) break }
+    if (battle.quest.isComplete && out.done === null) { out.done = t; out.hushes = now.hushes; if (!isAtBoss) break }
     if (isAtBoss && battle.stage === 'bossDefeated') {
       const lists = new Set<any>()
       for (let frame = 0; frame < 40; frame++) {
@@ -135,7 +135,7 @@ const run = (seed: string, realmIndex: number, { hero = 'wanderer', isAtBoss = f
 
 const of = (values: number[], share: number) => [...values].sort((a, b) => a - b)[Math.floor((values.length - 1) * share)]
 const report = (label: string, out: any) =>
-  console.log(label, `quest ${out.done === null ? 'NOT FINISHED' : `${Math.round(out.done)} s`}, hushes ${out.final.hushes}, crowns ${out.final.crowns}, caught ${out.final.eyeStrikes} (worst hush ${out.maxPerHush}), update mean ${(out.times.reduce((a: number, b: number) => a + b, 0) / out.times.length).toFixed(2)} ms, 99% ${of(out.times, 0.99).toFixed(2)}, max ${of(out.times, 1).toFixed(0)}, begin ${Math.round(out.begin)} ms`)
+  console.log(label, `quest ${out.done === null ? 'NOT FINISHED' : `${Math.round(out.done)} s`}, hushes ${out.final.hushes}, caught ${out.final.eyeStrikes} (worst hush ${out.maxPerHush}), update mean ${(out.times.reduce((a: number, b: number) => a + b, 0) / out.times.length).toFixed(2)} ms, 99% ${of(out.times, 0.99).toFixed(2)}, max ${of(out.times, 1).toFixed(0)}, begin ${Math.round(out.begin)} ms`)
 
 const besideHedges = (walls: any[]) =>
   walls.flatMap((wall) => {

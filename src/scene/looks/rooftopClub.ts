@@ -39,7 +39,6 @@ export const rooftopClubLook: Look = {
     backdrop: { kind: 'clouds', level: -9, deep: '#222c5c', bright: '#5a6cb0' },
     motes: { hex: '#ffdf8a', size: 0.26, rise: 0.3, drift: 1.8, ceiling: 11, count: 240 },
     stone: { body: '#48548c', trim: '#ffdf8a' },
-    clearAtCrackedWall: 7,
   },
   atmosphere: {
     road: atmosphere('#232c58', 40, 100, '#c8e0ff', '#445088', 1.8, '#fff0d0', 2.1),

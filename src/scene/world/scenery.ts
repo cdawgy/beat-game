@@ -11,6 +11,7 @@ import { arenaReachOf, isWalkableLand, isWaterKind, type Tile } from './tiles'
 
 const obstacleGirth = { large: 1.7, small: 0.8 }
 const jitter = 0.8
+const clearAroundCaptive = 7
 
 const createObstacles = (map: RealmMap, obstacles: MapObstacle[], factories: (() => Prop)[], materials: PropMaterials) => {
   const group = new Group()
@@ -68,11 +69,11 @@ const placeScatter = (tiles: Tile[], random: Random, { chance, size, isAligned }
 
 const standsAnywhere = () => false
 
-export const createScenery = (map: RealmMap, quest: Quest, tiles: Tile[], theme: Theme, materials: PropMaterials, isOnCover: (point: Point) => boolean = standsAnywhere, crackedWall?: Point) => {
+export const createScenery = (map: RealmMap, quest: Quest, tiles: Tile[], theme: Theme, materials: PropMaterials, isOnCover: (point: Point) => boolean = standsAnywhere, captivePlace?: Point) => {
   const random = createRandom(977 + map.realmIndex)
   const places = sacredPlaces(map, quest)
   const free = tiles.filter((tile) => !isKeptClear(map, places, tile))
-  const hidesCracks = (tile: Tile) => Boolean(crackedWall && theme.clearAtCrackedWall && distanceBetween(tile, crackedWall) < theme.clearAtCrackedWall)
+  const hidesCaptive = (tile: Tile) => Boolean(captivePlace && distanceBetween(tile, captivePlace) < clearAroundCaptive)
   const byFooting = new Map<Footing, Tile[]>()
   const tilesOn = (footing: Footing) => {
     const known = byFooting.get(footing) ?? free.filter(footings[footing])
@@ -85,7 +86,7 @@ export const createScenery = (map: RealmMap, quest: Quest, tiles: Tile[], theme:
   const small = map.obstacles.filter((obstacle) => !obstacle.isLarge)
   group.add(createObstacles(map, large, theme.large, materials), createObstacles(map, small, theme.small, materials))
   for (const scatter of theme.scenery) {
-    const placements = placeScatter(tilesOn(scatter.on), random, scatter).filter(({ tile }) => !hidesCracks(tile))
+    const placements = placeScatter(tilesOn(scatter.on), random, scatter).filter(({ tile }) => !hidesCaptive(tile))
     const prop = scatter.create()
     group.add(scatterProp(prop, materials, placements.filter(({ tile }) => !isOnCover(tile))))
     onCover.add(scatterProp(prop, materials, placements.filter(({ tile }) => isOnCover(tile))))

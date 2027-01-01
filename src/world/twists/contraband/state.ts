@@ -4,7 +4,7 @@ import { createClock, type PhraseClock } from '../phraseClock'
 
 export type Song = { position: Point; from: Point; bornBar: number; readyBar: number; fadesBar: number }
 export type LampHours = { callBar: number; burnBar: number; outBar: number }
-export type Lamp = LampHours & { position: Point; radius: number; pays: number; isFull: boolean; landmark: number; path: Point[]; travelled: number; wasEntered: boolean }
+export type Lamp = LampHours & { position: Point; radius: number; pays: number; isFull: boolean; landmark: number; path: Point[]; travelled: number }
 export type Thief = { enemy: Enemy; untilBar: number; flight: Point }
 
 export type ContrabandState = {
@@ -15,7 +15,6 @@ export type ContrabandState = {
   delivered: number
   stepDelivered: number
   bestDelivery: number
-  isDared: boolean
   songs: Song[]
   lamps: Lamp[]
   lastLandmarks: number[]
@@ -29,7 +28,7 @@ export type ContrabandState = {
 }
 
 export const createState = (): ContrabandState => ({
-  kind: 'contraband', clock: createClock(), sack: 0, owed: 0, delivered: 0, stepDelivered: 0, bestDelivery: 0, isDared: false,
+  kind: 'contraband', clock: createClock(), sack: 0, owed: 0, delivered: 0, stepDelivered: 0, bestDelivery: 0,
   songs: [], lamps: [], lastLandmarks: [], lastBeside: -1, thieves: [], bitesReadyAt: new WeakMap(), searchers: [],
   droppedInBar: { bar: 0, count: 0 }, toll: 0, isFighting: false,
 })

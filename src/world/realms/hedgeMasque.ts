@@ -8,12 +8,12 @@ export const hedgeMasque: Realm = {
   quest: {
     kind: 'twist',
     story: 'Every guest wears a mask among the hedges. Some have forgotten there was a face under it.',
-    objective: 'Win crowns under the lantern',
+    objective: 'Catch the guest who moves when the music stops',
   },
   twist: 'musicalStatues',
   terrain: revelGrounds,
   enemyNames: { swarmling: 'Leaf Sprite', footman: 'Masked Guest', charger: 'Topiary Boar', shooter: 'Dart Poet', crusher: 'Hedge Giant' },
   rolesByZone: [['swarmling', 'footman', 'shooter'], ['swarmling', 'footman', 'shooter', 'charger'], usualEnemies],
   rhythm: { charger: { notes: 2, finestGrid: 2 }, shooter: { notes: 4, finestGrid: 2 }, crusher: { notes: 1, finestGrid: 4 }, boss: { notes: 5, finestGrid: 2 } },
-  miniBossHealth: 2970, gemWorth: 2.4, bossGold: 34,
+  miniBossHealth: 2970, gemWorth: 4.8, bossGold: 34,
 }

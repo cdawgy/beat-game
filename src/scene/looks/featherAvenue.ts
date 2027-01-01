@@ -38,7 +38,6 @@ export const featherAvenueLook: Look = {
     ],
     backdrop: { kind: 'earth', level: -3, deep: '#0e1425', bright: '#2c4268' },
     motes: { hex: '#ffd84a', size: 0.28, rise: 0.3, drift: 1.1, ceiling: 7, count: 230 },
-    clearAtCrackedWall: 6,
     stone: { body: '#485069', trim: '#4affc4' },
   },
   atmosphere: {

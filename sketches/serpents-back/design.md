@@ -31,7 +31,6 @@ Choices made while building, where the text above was silent or did not work.
 - The ground is still in the passage to the boss, after the boss has fallen, and in a hidden hero's cell. A hero who hovers is not pushed out over deep water.
 - A great scale is a circle 9 units in radius. All of it moves with the band under its middle. Its band runs a quarter faster while you hold it (on the drop, no faster than the drop). The 8 bars do not have to be in one go.
 - In the arena the wheel turns one way out to 13.5 units from the middle and the other way beyond, and slows near the middle.
-- Ysolde's wall: a stopped bar neither counts nor breaks the run of 4 bars. Walking breaks it. The 8 bars start again for as long as you are still being carried.
 
 ## Realms
 
@@ -65,4 +64,4 @@ Choices made while building, where the text above was silent or did not work.
 
 - Weapon: Serpent Whip, by slaying the World Serpent. Relic: Vampire Fang, by reaching the Venom Gardens.
 - **Ysolde, the Red Thirst** (`ysolde`): a slim vampire in a high red collar and half a cape. 75 health, 10% faster, starts with the Serpent Whip. *Thirst:* every 14 kills heal her 3 health, but potions give her half.
-- Hidden in the Serpent's Gut. The level teaches you to walk against the slide. Her wall only cracks if you have let the ground carry you, without walking, for 4 bars in a row and are then beside it, within 8 bars.
+- Held in the Serpent's Gut, in a coffin. Slay 20 enemies within 11 units of it and she wakes.

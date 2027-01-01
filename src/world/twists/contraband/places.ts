@@ -83,7 +83,7 @@ export const pointAlong = (path: Point[], travelled: number): Point => {
   return { x: path[index].x + (path[index + 1].x - path[index].x) * share, z: path[index].z + (path[index + 1].z - path[index].z) * share }
 }
 
-const lampAt = ({ index, position, radius }: Place, hours: LampHours, pays = 1): Lamp => ({ ...hours, position: { ...position }, radius, pays, isFull: false, landmark: index, path: [], travelled: 0, wasEntered: false })
+const lampAt = ({ index, position, radius }: Place, hours: LampHours, pays = 1): Lamp => ({ ...hours, position: { ...position }, radius, pays, isFull: false, landmark: index, path: [], travelled: 0 })
 
 export const chooseLamps = (battle: Battle, player: Point, rules: RealmRules, last: number[], showBar: number, burnBar: number): Lamp[] => {
   const map = mapOf(battle)

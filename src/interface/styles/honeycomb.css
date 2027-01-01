@@ -17,6 +17,8 @@
 body:has(.screen:not([hidden])) .token.changed::after { animation-play-state: paused; }
 
 .honeycomb { --cell: 5.5rem; }
+.honeycomb:has(.token:nth-child(5)) { --cell: 4.5rem; }
+.honeycomb:has(.token:nth-child(6)) { --cell: 3.8rem; }
 .honeycomb .token-row + .token-row { margin-top: calc(var(--cell) * -0.245); padding-left: calc(var(--cell) * 0.5225); }
 
 #belongings { position: absolute; left: 1.4rem; bottom: 2.6rem; cursor: pointer; }
@@ -28,6 +30,8 @@ body:has(.screen:not([hidden])) .token.changed::after { animation-play-state: pa
 
 @media (min-width: 641px) and (max-width: 1100px), (min-width: 641px) and (max-height: 640px) {
   .honeycomb { --cell: 4.6rem; }
+  .honeycomb:has(.token:nth-child(5)) { --cell: 3.9rem; }
+  .honeycomb:has(.token:nth-child(6)) { --cell: 3.4rem; }
 }
 @media (max-width: 640px), (max-height: 560px) {
   #belongings { left: auto; right: 0.5rem; top: 0.8rem; bottom: auto; }

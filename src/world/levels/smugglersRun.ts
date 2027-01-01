@@ -12,5 +12,9 @@ export const smugglersRun: Level = {
   victory: 'The songs are home',
   realms: [zincYard, fernTerraces, bassCaves, paintedFort, chequeredGate],
   prizes: { weapon: 'boneFlute', relic: 'scholarsQuill' },
-  hiddenHero: { hero: 'osric', realm: 'bassCaves' },
+  hiddenHero: {
+    hero: 'osric', realm: 'bassCaves', rescue: 'lostPages',
+    hint: 'Chained up in the Bass Caves, with the pages of his song book lost around him. Find all three pages and bring them back to him.',
+    nearby: 'Bring him his three lost pages.',
+  },
 }

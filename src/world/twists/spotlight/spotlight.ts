@@ -9,7 +9,6 @@ import { applaud, boo, neededClaps, playEncore, takeBow } from './applause'
 import { dimAtQuarters, enterFight } from './fight'
 import { isDark, isDimmed, isOver, isResting, lightsOf, litBy, moveShare, nearestLight } from './lights'
 import { arenaPlace, firstPlace, nextPlace, strollOn } from './marks'
-import { isOnWall, isSearching, keepWaiting } from './search'
 import { cycle, movesOf, rulesOfBoss, rulesOfRealm } from './rules'
 import { besideTheLight } from './spawn'
 import { createState, spotlightOf, type SpotlightState } from './state'
@@ -31,7 +30,6 @@ const callMove = ({ battle, player, events }: TwistMoment, state: SpotlightState
 const onBarLine = (moment: TwistMoment, state: SpotlightState, { at, bar }: ClockBeat) => {
   const { battle, events } = moment
   if (bar === 0 || isResting(battle)) return
-  if (isSearching(state)) return boo(battle, state, events)
   const time = Math.round(at - (state.clock.start ?? 0))
   const { every, at: moveAt, lead, glide } = movesOf(battle)
   if (stepOf(time, every) === moveAt && state.next) Object.assign(state, { from: state.place, place: state.next, next: null, movedAt: time, moveBars: glide })
@@ -41,7 +39,7 @@ const onBarLine = (moment: TwistMoment, state: SpotlightState, { at, bar }: Cloc
 
 const stroll = ({ battle, seconds }: TwistMoment, state: SpotlightState) => {
   const { stroll: pace } = rulesOfRealm(battle)
-  if (!pace || battle.stage !== 'travelling' || isSearching(state) || moveShare(state) < 1) return
+  if (!pace || battle.stage !== 'travelling' || moveShare(state) < 1) return
   strollOn(mapOf(battle), state.place, pace * seconds)
 }
 
@@ -66,10 +64,8 @@ const advance = (moment: TwistMoment) => {
   }
   state.isHeroInside = litBy(state.lights, player.position).length > 0
   state.isHeroOnStage = litBy(state.lights, player.position, edgeOfStage).length > 0
-  if (state.isHeroInside) state.outsideSinceBar = state.clock.time
   if (battle.stage !== 'travelling') return
   takeBow(moment, state)
-  keepWaiting(moment, state)
 }
 
 const isMoving = (state: SpotlightState) => state.next !== null || moveShare(state) < 1
@@ -100,7 +96,6 @@ export const spotlight: Twist = {
     return state
   },
   advance,
-  opensCell: (battle) => isOnWall(spotlightOf(battle)),
   damageShare: (battle, enemy) => {
     const state = spotlightOf(battle)
     if (isOver(battle, state)) return 1

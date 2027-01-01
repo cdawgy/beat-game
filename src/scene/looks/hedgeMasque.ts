@@ -47,7 +47,6 @@ export const hedgeMasqueLook: Look = {
     backdrop: { kind: 'earth', level: -3, deep: '#0c1819', bright: '#1e3c38' },
     motes: { hex: '#9affc8', size: 0.3, rise: 0.3, drift: 1.1, ceiling: 7, count: 250 },
     stone: { body: '#3c5c58', trim: '#c79bff' },
-    clearAtCrackedWall: 5,
   },
   atmosphere: {
     road: atmosphere('#102628', 38, 86, '#dbbeff', '#1f3a3a', 1.5, '#d8ffee', 1.9),

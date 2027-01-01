@@ -12,5 +12,9 @@ export const fallenCrown: Level = {
   victory: 'The sky is quiet at last',
   realms: [crateredMarch, gallowsFair, starWorks, burningPalace, craterThrone],
   prizes: { weapon: 'starfall', relic: 'cursedCrown' },
-  hiddenHero: { hero: 'pim', realm: 'burningPalace' },
+  hiddenHero: {
+    hero: 'pim', realm: 'burningPalace', rescue: 'threeBoxes',
+    hint: 'Caged in the Burning Palace for laughing at the king. His key is in one of three boxes: stand by the one that jumps on every beat.',
+    nearby: 'Stand by the box that jumps on every beat.',
+  },
 }

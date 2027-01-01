@@ -1,9 +1,9 @@
 import { currentProfile } from '../../profile/profile'
-import { goldSpent, refundEverything, shopEntries } from '../../profile/shop'
+import { biggerPack, goldSpent, refundEverything, shelves } from '../../profile/shop'
 import { create, createButton } from '../elements'
 import { createPage } from '../page'
 import type { MenuScreen } from '../screen'
-import { createWare } from './wares'
+import { createWare, resurrection, wareOfUpgrade } from './wares'
 
 const countingMilliseconds = 450
 
@@ -43,7 +43,11 @@ export const createShopScreen = (onBack: () => void): MenuScreen => {
     purse.countTo(currentProfile().gold)
     refreshRefund()
   }
-  const wares = shopEntries.map((entry) => createWare(entry, settle))
+  const stock = [
+    ...shelves.map(({ title, entries }) => ({ title, goods: entries.map(wareOfUpgrade) })),
+    { title: 'Big purchases', goods: [wareOfUpgrade(biggerPack), resurrection] },
+  ].map(({ title, goods }) => ({ title, wares: goods.map((ware) => createWare(ware, settle)) }))
+  const wares = stock.flatMap((shelf) => shelf.wares)
   const refund = createButton('m-button m-refund', () => {
     if (!goldSpent()) return
     refundEverything()
@@ -56,8 +60,8 @@ export const createShopScreen = (onBack: () => void): MenuScreen => {
   }
   page.aside.append(purse.element)
   page.body.append(
-    create('p', 'm-lede', 'Gold buys small, lasting boosts. You keep it when you fall, and you can take it all back for free.'),
-    create('div', 'm-wares glass glass-cut', ...wares.map((ware) => ware.element)),
+    create('p', 'm-lede', 'You keep your gold when you fall, and everything here lasts. Take the gold back whenever you like, but not for a resurrection you have used.'),
+    create('div', 'm-shelves', ...stock.map((shelf) => create('section', 'm-shelf', create('h3', '', shelf.title), create('div', 'm-wares glass glass-cut', ...shelf.wares.map((ware) => ware.element))))),
     refund,
   )
 

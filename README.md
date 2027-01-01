@@ -11,11 +11,11 @@ Add `?realm=3` to the address to start in the third realm of the level with a ma
 
 - `DESIGN.md` is the design.
 - `src/weapons/`, `src/relics/`, `src/bosses/` and `src/enemies/` hold one folder for each weapon, relic, boss and enemy type: its rules in `rules.ts`, its model in `look.ts`, and one list with all of them, such as `weaponList.ts`.
-- `src/world/` holds the rules they share: `arsenal.ts` for levels, choices and evolutions, `relics.ts` for what the relics' powers do, `enemies.ts` for spawning and walking, `strikes.ts` for calling and landing attacks, `strikeShapes.ts` for the shapes attacks are made of, `rhythm.ts` for the enemy rhythms taken from the tracks, `heroes/` for the heroes, `hiddenCell.ts` and `captive.ts` for the hero hidden in a level, `levels/` for the levels and `realms/` for the realms they lead through, `createMap.ts` for the generated maps, `quests/` for the quests, `twists/` for what a level changes about the rules, `journey.ts` for the corridor, bosses and doors. Nothing in it, and no `rules.ts`, may load Three.js or audio.
+- `src/world/` holds the rules they share: `arsenal.ts` for levels, choices and evolutions, `relics.ts` for what the relics' powers do, `runAids.ts` for rerolls, skips, banishes and extra slots, `resurrection.ts` for rising after a fall, `enemies.ts` for spawning and walking, `strikes.ts` for calling and landing attacks, `strikeShapes.ts` for the shapes attacks are made of, `rhythm.ts` for the enemy rhythms taken from the tracks, `heroes/` for the heroes, `hiddenCell.ts` and `captive.ts` for the hero held in a level, `rescues/` for the ways to free them, `levels/` for the levels and `realms/` for the realms they lead through, `createMap.ts` for the generated maps, `quests/` for the quests, `twists/` for what a level changes about the rules, `journey.ts` for the corridor, bosses and doors. Nothing in it, and no `rules.ts`, may load Three.js or audio.
 - `src/music/genres/` holds one folder for each genre: its key, tempo, swing, mix and attack steps in `set.ts`, its enemy sounds in `voices.ts`, and the scores of its three travel tracks and boss track. Each realm picks one genre. `src/music/instruments/` holds the instruments they share, and `director.ts` mixes between them.
 - `src/scene/` draws it with Three.js, and `src/scene/looks/` says how each realm looks. `src/titleScene/` is the scene behind the menus.
 - `src/look/` holds the glass that the whole interface is made of: fonts, colours, shapes and the brightening on the beat. Give an element the class `glass` and a shape such as `glass-hex` or `glass-cut`, and set `--pane` for its fill. `src/interface/` holds the play view and its dialogs.
-- `src/menus/` holds the menus and `src/profile/` the save file, settings and shop.
+- `src/menus/` holds the menus and `src/profile/` the save file, settings and shop, with every price in `prices.ts`.
 - `iac/` puts it online, see `iac/README.md`.
 - `/workshop.html` shows every model, sound and track while the dev server runs. Notes are saved to `workshop/notes.json`.
 
@@ -110,7 +110,22 @@ Write a file in `src/world/levels/` with an id, a name, a description, the headi
 
 `prizes: { weapon: 'thunderSpear', relic: 'ironSkin' }` names the weapon and the relic players win there. Both must have a `deed`, and it should be something this level asks for, such as `slayBoss('seraph', 'the Seraph')`. For something only this level can see, use `achieve('aFeat', 'What to do.')` from `src/profile/deedKinds.ts` and push `'aFeat'` to `battle.feats` in the rules when the player does it. A weapon or relic that no level names cannot be won yet.
 
-To hide a hero in a level, add `hiddenHero: { hero: 'vesper', realm: 'crypt' }`. The game picks a wall at the edge of that realm's map and builds the cell behind it. Each level can hide one hero. In a climb the cell is a slab on the second island, so that realm also needs `hidesSlab: true`.
+To hold a hero captive in a level, add `hiddenHero`. Each level can hold one.
+
+```ts
+hiddenHero: {
+  hero: 'neve', realm: 'auroraFields', rescue: 'iceBlock', needs: 'dragonStaff',
+  hint: 'Frozen in a block of ice in the Aurora Fields. Only the fire of the Dragon Staff can melt it.',
+  nearby: 'Melt the ice with the Dragon Staff.',
+},
+```
+
+- `rescue` is one of the ways to free a hero in `src/world/rescues/rescueList.ts`. Never use the same one as the level before or after.
+- `needs` is the weapon that must be carried, for the ways that ask for one. It must be open from the start or the prize of an earlier level. Never use it in level 1 or 2.
+- `hint` is what "Choose your hero" says: where they are held and what must be done, in one or two plain sentences that are true. The screen adds the weapon and which level to open first.
+- `nearby` is the sign in the realm when you come near. Leave it out and there is none.
+
+The game finds a place on each map by itself. With `fallingSlab`, which only works in a climb, the realm also needs `hidesSlab: true`.
 
 For a realm that is climbed while its ground falls, give it the quest `climbTheStair`, as in `src/world/realms/brokenStair.ts`. The rules are in `src/world/climb/`. Its look can set `falling` for how the ground goes, and `sky` and `underside` for the colours below and beneath it.
 
@@ -120,11 +135,20 @@ The level appears on the "Choose your level" screen by itself.
 
 1. Copy a file in `src/world/heroes/`, such as `vesper.ts`, and change it: names, bonus, health, pace (1 is the usual speed), starting weapon, and how many seconds it can hover over deep water (`null` for a hero who walks). `standFast` is optional: how many bars of standing still it takes, and what share of the damage is left. So is `neverStill`: the damage gained for each bar of moving, and the most bars that count. So is `closeShave`: how near a called attack must land and miss, for how many bars the hero then hits harder, and by how much. So is `cards`: the fewest cards a level up offers the hero, where others get three. And so is `ripening`: how many bars a gem must lie, and how much more it is then worth. And `coldComfort`: how far the freeze reaches when an enemy hurts the hero, how many bars it holds, and how many bars until it comes back. So is `openingNote`: what the hero's first hit on an unhurt enemy is multiplied by. Add it to the list in `src/world/heroes.ts`. The `id` is saved, so never change it later.
 2. Copy a file in `src/scene/hero/bodies/` for its model and how it moves, and add it to the list in `src/scene/hero/bodies.ts`. Keep the parts made by `createAnatomy` where they are, because every weapon and relic hangs on them. A hero without feet still needs its two empty leg groups. Keep it faceted and low-poly.
-3. Decide how players get it. A hero that no level hides is open from the start. Hide it in a level to make players find it.
+3. Decide how players get it. A hero that no level holds is open from the start. To make players free it, give it to a level as `hiddenHero`, see "Add a level", in a way that fits its story.
 
 `npm run build` names anything you left out. A hero can always level up and evolve its starting weapon, even before the player has unlocked that weapon or its pair for others. To see it in the workshop, add it to `src/workshop/catalogue/hero.ts`.
 
 The screens before a run are listed in `stepsBeforeRun` in `src/menus/createMenus.ts`.
+
+## Add a way to free a hero
+
+1. Write `src/world/rescues/<name>.ts` as a `Rescue`, see `rescue.ts`. `place` says where the hero stands: `openGround`, `behindWall` or `underSlab`. `advance` runs in every update, sets `captive.share` from 0 to 1, and returns true when the hero may go free, which then happens on the next beat. `whenAttacked` hears each blow of each weapon, `whenSlain` each death, and `tally` is the small line on the sign. If it has to remember something, add a kind to `RescueTask` and make it in `begin`. `spotsAround` in `openSpot.ts` finds places for things that lie about.
+2. Add it to `src/world/rescues/rescueList.ts`.
+3. Build what it looks like in `src/scene/effects/captive/prisons/` and add it to `prisonList.ts`. The posts, the chains, the glow and the moment of freedom come by themselves.
+4. If it waits for something only a twist knows, such as the tide, answer that in the twist's `isTimeToFree`.
+
+`/workshop.html` shows each of them under its realm as "Hidden hero and rescue".
 
 ## Credits
 

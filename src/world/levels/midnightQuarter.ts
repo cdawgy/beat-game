@@ -12,5 +12,9 @@ export const midnightQuarter: Level = {
   victory: 'The sun comes up',
   realms: [lamplitParade, velvetArcade, barrelYards, rooftopClub, blueCellar],
   prizes: { weapon: 'shadowTwin', relic: 'wanderersCloak' },
-  hiddenHero: { hero: 'remy', realm: 'rooftopClub' },
+  hiddenHero: {
+    hero: 'remy', realm: 'rooftopClub', rescue: 'keeper',
+    hint: 'Locked in the wings of the Rooftop Club. Beat the golden Doorman who guards him, then take him the key.',
+    nearby: 'The golden Doorman has the key.',
+  },
 }

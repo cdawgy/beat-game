@@ -12,5 +12,8 @@ export const dragonRoad: Level = {
   victory: 'The Dragon is slain',
   realms: [plains, mountain, crypt, wood, caldera],
   prizes: { weapon: 'soulLantern', relic: 'hourglass' },
-  hiddenHero: { hero: 'vesper', realm: 'crypt' },
+  hiddenHero: {
+    hero: 'vesper', realm: 'crypt', rescue: 'crackedWall',
+    hint: 'Held captive in the Sunken Crypt. Break the cracked wall at the edge of the map, then stand beside her until her chains snap.',
+  },
 }
