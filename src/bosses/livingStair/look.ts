@@ -1,6 +1,8 @@
 import type { BufferGeometry } from 'three'
 import type { Creature } from '../../scene/creatures/creature'
 import { bothSides, type Triple } from '../../scene/creatures/parts'
+import { joint } from '../../scene/creatures/rig/rig'
+import { rig } from './motion'
 import { block, mirror, rock, spike } from '../../scene/creatures/shapes'
 
 const stone = '#a494a0'
@@ -33,6 +35,9 @@ const spine: Triple[] = [
   [0, 7.1, 4.6],
 ]
 
+const lastOfTail = 7
+const firstOfNeck = 13
+
 const step = ([x, y, z]: Triple, next: Triple, index: number) => {
   const yaw = Math.atan2(next[0] - x, next[2] - z)
   const width = 1.6 + index * 0.085
@@ -62,13 +67,15 @@ const head = () => [
   ]),
 ]
 
+const jointOfStep = (index: number) => (index < lastOfTail ? 'tail' : index < firstOfNeck ? (index % 2 ? 'oddSteps' : 'evenSteps') : 'neck')
+
 const raise = (geometry: BufferGeometry) => geometry.translate(0, 1.7, 1.6)
 
 const livingStair = () => [
-  ...spine.slice(0, -1).flatMap((place, index) => step(place, spine[index + 1], index)),
-  spike([5.4, 0.45, -6.4], [5.6, 0.7, -4.2], 0.65, darkStone),
-  ...head().map(raise),
-  ...[[-4.2, -4], [5.4, -2.6], [4.2, 2.6], [-2.6, 2.8]].map(([x, z], index) => block([1, 0.34, 0.8], index % 2 ? stone : paleStone, [x, 0.3 + index * 0.45, z], [0.2, index, 0.15])),
+  ...spine.slice(0, -1).flatMap((place, index) => joint(jointOfStep(index), step(place, spine[index + 1], index))),
+  ...joint('tail', [spike([5.4, 0.45, -6.4], [5.6, 0.7, -4.2], 0.65, darkStone)]),
+  ...joint('head', head().map(raise)),
+  ...joint('rubble', [[-4.2, -4], [5.4, -2.6], [4.2, 2.6], [-2.6, 2.8]].map(([x, z], index) => block([1, 0.34, 0.8], index % 2 ? stone : paleStone, [x, 0.3 + index * 0.45, z], [0.2, index, 0.15]))),
 ]
 
-export const look: Creature = { build: livingStair, gait: { style: 'stomp', height: 0.35 }, burst: { colour: '#ffb060', glow: 1.7 } }
+export const look: Creature = { build: livingStair, gait: { style: 'stomp', height: 0.35 }, burst: { colour: '#ffb060', glow: 1.7 }, rig }

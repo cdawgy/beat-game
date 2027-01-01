@@ -1,4 +1,5 @@
 import { Color, DoubleSide, DynamicDrawUsage, InstancedBufferAttribute, PlaneGeometry, ShaderMaterial } from 'three'
+import { currentSettings } from '../../profile/profile'
 import type { Strike } from '../../world/state'
 import type { Frame } from '../frame'
 import type { EffectPart } from './effectPart'
@@ -21,7 +22,7 @@ export const createStrikeWarnings = (): EffectPart => {
   const material = new ShaderMaterial({
     vertexShader: strikeVertexShader,
     fragmentShader: strikeFragmentShader,
-    uniforms: { ...terrainUniforms, dangerColour: { value: new Color('#ff1206') }, goldColour: { value: new Color('#ffb000') }, beatPulse: { value: 0 }, paleRim: { value: 0 } },
+    uniforms: { ...terrainUniforms, dangerColour: { value: new Color('#ff1206') }, goldColour: { value: new Color('#ffb000') }, beatPulse: { value: 0 }, paleRim: { value: 0 }, flashStrength: { value: 1 } },
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
@@ -35,7 +36,7 @@ export const createStrikeWarnings = (): EffectPart => {
     arcs.setXYZW(index, hollow, spread, offsetX * heading.z - offsetZ * heading.x, offsetX * heading.x + offsetZ * heading.z)
   }
 
-  const addWarning = (strike: Strike, barPosition: number) => {
+  const addWarning = (strike: Strike, barPosition: number, isWaiting: boolean) => {
     const isArc = strike.shape === 'arc'
     const isCircle = isArc || strike.shape === 'circle'
     const width = isCircle ? strike.width * 2 : strike.width
@@ -53,7 +54,7 @@ export const createStrikeWarnings = (): EffectPart => {
     if (index < 0) return
     const progress = Math.min(1, Math.max(0, (barPosition - strike.callBar) / (strike.hitBar - strike.callBar)))
     const flash = strike.hasLanded ? Math.max(0, 1 - Math.max(0, barPosition - strike.hitBar) / flashBars) : -1
-    states.setXYZW(index, isArc ? 2 : isCircle ? 1 : 0, progress, flash, strike.mark === 'gold' ? 2 : strike.effect === 'shot' ? 1 : 0)
+    states.setXYZW(index, isArc ? 2 : isCircle ? 1 : 0, progress, flash, isWaiting ? 3 : strike.mark === 'gold' ? 2 : strike.effect === 'shot' ? 1 : 0)
     sizes.setXY(index, width, length)
     if (isArc) setArc(index, strike)
     else arcs.setX(index, strike.source?.attack && width * length > largestBrightFlash ? 1 : 0)
@@ -64,8 +65,10 @@ export const createStrikeWarnings = (): EffectPart => {
     update({ battle, barPosition, beatPulse }: Frame) {
       material.uniforms.beatPulse.value = beatPulse
       material.uniforms.paleRim.value = battle.twist?.kind === 'regrowth' ? 1 : 0
+      material.uniforms.flashStrength.value = currentSettings().flashStrength
       warnings.begin()
-      for (const strike of battle.strikes) addWarning(strike, barPosition)
+      const nextHaven = battle.strikes.find(({ haven, hasLanded }) => haven && !hasLanded)
+      for (const strike of battle.strikes) addWarning(strike, barPosition, Boolean(strike.haven && !strike.hasLanded && strike !== nextHaven))
       warnings.commit()
       states.needsUpdate = true
       sizes.needsUpdate = true

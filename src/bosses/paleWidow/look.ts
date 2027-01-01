@@ -1,5 +1,7 @@
 import type { Creature } from '../../scene/creatures/creature'
 import { bothSides, cone, part, tube } from '../../scene/creatures/parts'
+import { joint } from '../../scene/creatures/rig/rig'
+import { rig } from './motion'
 import { block, limb, mirror, orb, sheet, spike } from '../../scene/creatures/shapes'
 
 const hull = '#333c66'
@@ -38,7 +40,7 @@ const tornSail = (x: number, bottom: number, top: number, halfWidth: number, col
   )
 }
 
-const rig = (x: number, height: number, halfWidth: number) => [
+const mastWithSails = (x: number, height: number, halfWidth: number) => [
   limb([x, 2.2, 0], [x, height + 0.8, -0.2], 0.24, 0.13, mast),
   limb([x - halfWidth, height, 0], [x + halfWidth, height, 0], 0.11, 0.11, mast),
   tornSail(x, height - 2.3, height - 0.1, halfWidth * 0.95, sail),
@@ -78,11 +80,11 @@ const widow = () => [
 
 const paleWidow = () => [
   ...hullPieces(),
-  ...guns.flatMap(gun),
-  ...rig(-2.9, 7.4, 2.1),
-  ...rig(1.1, 8.8, 2.5),
-  ...rig(4.7, 6.7, 1.6),
-  ...widow(),
+  ...guns.flatMap((place, index) => joint(`gun${index}`, gun(place))),
+  ...joint('sternMast', mastWithSails(-2.9, 7.4, 2.1)),
+  ...joint('mainMast', mastWithSails(1.1, 8.8, 2.5)),
+  ...joint('bowMast', mastWithSails(4.7, 6.7, 1.6)),
+  ...joint('widow', widow()),
   ...bothSides((side) => [
     limb(mirror(side, [3.2, 2.7, 1.6]), mirror(side, [3.2, 3.7, 1.9]), 0.08, 0.06, mast),
     orb(0.28, lanternGold, mirror(side, [3.2, 3.85, 1.9]), [1, 1.2, 1], 2.4),
@@ -90,4 +92,4 @@ const paleWidow = () => [
   ...[-5, -3, -1, 1.5, 3.5, 5.5].map((x, index) => spike([x, 1, (index % 2 ? 1 : -1) * 0.6], [x - 0.9, -0.6 - (index % 3) * 0.2, (index % 2 ? 1 : -1) * 1.1], 0.45, ghostLight, 1.1)),
 ]
 
-export const look: Creature = { build: paleWidow, gait: { style: 'hover', height: 0.35, elevation: 0.9 }, isGhostly: true, burst: { colour: '#9ff0ff', glow: 1.8 } }
+export const look: Creature = { build: paleWidow, gait: { style: 'hover', height: 0.35, elevation: 0.9 }, isGhostly: true, burst: { colour: '#9ff0ff', glow: 1.8 }, rig }

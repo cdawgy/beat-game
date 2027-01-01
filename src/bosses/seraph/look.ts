@@ -1,6 +1,8 @@
 import { Euler, Vector3 } from 'three'
 import type { Creature } from '../../scene/creatures/creature'
 import { arc, bothSides, part, type Triple } from '../../scene/creatures/parts'
+import { joint, sided } from '../../scene/creatures/rig/rig'
+import { rig } from './motion'
 import { limb, mirror, orb, ringOf, sheet, spike } from '../../scene/creatures/shapes'
 
 const gold = '#ffbc18'
@@ -52,23 +54,23 @@ const inner: Triple = [-0.3, -0.7, 0]
 const seraph = () => [
   orb(0.95, paleGold, [0, centreHeight, 0], [1, 1, 1], 2.3),
   ...ringOf(8, (angle) => spike([Math.sin(angle) * 0.7, centreHeight + Math.cos(angle) * 0.7, 0], [Math.sin(angle) * 1.55, centreHeight + Math.cos(angle) * 1.55, 0], 0.22, gold, 1.5)),
-  ...ring(inner, 2, 0.24, 2, 0.44),
-  ...ring(middle, 3.3, 0.3, 4, 0.58),
-  ...ring(outer, 4.8, 0.38, 0, 0),
-  ...ringOf(5, (angle) => [
+  ...joint('inner', ring(inner, 2, 0.24, 2, 0.44)),
+  ...joint('middle', ring(middle, 3.3, 0.3, 4, 0.58)),
+  ...joint('outer', ring(outer, 4.8, 0.38, 0, 0)),
+  ...ringOf(5, (angle, index) => joint(`eye${index}`, [
     orb(0.8, indigo, onRing(outer, 4.8, angle - Math.PI / 2)),
     orb(0.55, white, onRing(outer, 4.8, angle - Math.PI / 2, 0.5), [1, 1, 1], 1.7),
     orb(0.28, pupil, onRing(outer, 4.8, angle - Math.PI / 2, 0.95)),
     spike(onRing(outer, 5, angle - Math.PI / 2), onRing(outer, 6.4, angle - Math.PI / 2), 0.32, gold, 1.3),
-  ]).flat(),
-  ...bothSides((side) => [
+  ])).flat(),
+  ...bothSides((side) => joint(sided('wings', side), [
     ...featherWing(side, [2.3, centreHeight + 1.2, -1.4], [6, 2.8, -0.6], royal),
     ...featherWing(side, [2.8, centreHeight, -1.6], [6.8, 0.2, -0.4], indigo),
     ...featherWing(side, [2.1, centreHeight - 1.6, -1.2], [4.8, -1.8, -0.2], violet),
     ...wingEye(side, [4.6, centreHeight + 2.3, -1.5]),
     ...wingEye(side, [5.4, centreHeight + 0.1, -1.6]),
-  ]),
+  ])),
   spike([0, centreHeight - 1.3, 0], [0, 0.6, 0], 0.55, gold, 1.3, 5),
 ]
 
-export const look: Creature = { build: seraph, gait: { style: 'hover', height: 0.4, elevation: 0.4 }, wings: { root: 5.2, floor: 1, strength: 0.25 }, burst: { colour: '#fff0a0', glow: 2 } }
+export const look: Creature = { build: seraph, gait: { style: 'hover', height: 0.4, elevation: 0.4 }, wings: { root: 5.2, floor: 1, strength: 0.25 }, burst: { colour: '#fff0a0', glow: 2 }, rig }

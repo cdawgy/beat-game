@@ -4,7 +4,7 @@ import type { BufferGeometry } from 'three'
 import type { Triple } from '../parts'
 
 export type Key = { turn?: Triple; shift?: Triple; stretch?: Triple; at?: Triple; glow?: number }
-export type Keys = Record<string, Key>
+export type Keys = Record<string, Key | undefined>
 
 export type Moment = { note: number; notes: number; side: 1 | -1; isFirst: boolean; isLast: boolean; isTurned: boolean; aside: number; shapes: Shape[]; attack: BossAttack }
 

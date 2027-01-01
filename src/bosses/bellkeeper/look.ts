@@ -1,5 +1,7 @@
 import type { Creature } from '../../scene/creatures/creature'
 import { arc, bothSides, cone, part, tube, type Triple } from '../../scene/creatures/parts'
+import { joint, sided } from '../../scene/creatures/rig/rig'
+import { rig } from './motion'
 import { block, limb, mirror, orb, ringOf, rock, spike } from '../../scene/creatures/shapes'
 
 const robe = '#4c3c8c'
@@ -35,7 +37,6 @@ const bell = () => [
   part(arc(0.65, 0.24, Math.PI * 2, 8), bronzeDark, { at: [0, 11.05, -2.3] }),
   ...crackLine.slice(1).map((to, index) => limb(crackLine[index], to, 0.17, 0.13, bolt, 2.2, 3)),
   limb([0.35, 8.8, -0.25], [1.25, 8.3, -0.55], 0.11, 0.05, bolt, 2.2, 3),
-  orb(0.6, bronzeDark, [0, 5.2, -2.3]),
 ]
 
 const arm = (side: number) => [
@@ -64,11 +65,11 @@ const bellkeeper = () => [
   block([1.1, 3.4, 0.16], robeLight, [0, 2.6, 2.45], [-0.4, 0, 0]),
   orb(0.55, bolt, [0, 4.25, 2.05], [1, 1.2, 0.6], 2.4),
   ...ringOf(8, (angle) => spike([Math.sin(angle) * 2.4, 1.5, Math.cos(angle) * 2.4], [Math.sin(angle) * 3.7, -0.1, Math.cos(angle) * 3.7], 0.75, robeShade)),
-  ...hood(),
-  ...bell(),
-  ...chain([-2.5, 6.6, 1.05], [1.8, 3.5, 2.35], 10),
-  ...chain([2.5, 6.6, 1.05], [-1.8, 3.5, 2.35], 10),
-  ...bothSides((side) => [...arm(side), ...chain(mirror(side, [2.3, 6.9, 0.4]), mirror(side, [2.7, 7.4, -1.5]), 4)]),
+  ...joint('hood', hood()),
+  ...joint('bell', bell()),
+  ...joint('clapper', [orb(0.6, bronzeDark, [0, 5.2, -2.3])]),
+  ...joint('chains', [...chain([-2.5, 6.6, 1.05], [1.8, 3.5, 2.35], 10), ...chain([2.5, 6.6, 1.05], [-1.8, 3.5, 2.35], 10)]),
+  ...bothSides((side) => [...joint(sided('arm', side), arm(side)), ...joint('chains', chain(mirror(side, [2.3, 6.9, 0.4]), mirror(side, [2.7, 7.4, -1.5]), 4))]),
 ]
 
-export const look: Creature = { build: bellkeeper, gait: { style: 'lumber', height: 0.3 }, burst: { colour: '#a8e0ff', glow: 1.8 } }
+export const look: Creature = { build: bellkeeper, gait: { style: 'lumber', height: 0.3 }, burst: { colour: '#a8e0ff', glow: 1.8 }, rig }

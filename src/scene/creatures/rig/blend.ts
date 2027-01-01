@@ -30,7 +30,8 @@ export const createBlend = (names: string[]) => {
       if (!keys || Math.abs(weight) < 0.0001) return
       for (const name in keys) {
         const joint = posed.get(name)
-        if (joint) layKey(joint, keys[name], weight, calm)
+        const key = keys[name]
+        if (joint && key) layKey(joint, key, weight, calm)
       }
     },
   }
