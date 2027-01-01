@@ -12,6 +12,7 @@ const warningHeight = 0.35
 const flashBars = 0.12
 const segments = 24
 const largestBrightFlash = 55
+const styles = { usual: 0, shot: 1, gold: 2, laterHaven: 3, later: 4 }
 
 export const createStrikeWarnings = (): EffectPart => {
   const geometry = new PlaneGeometry(1, 1, segments, segments).rotateX(-Math.PI / 2)
@@ -36,7 +37,15 @@ export const createStrikeWarnings = (): EffectPart => {
     arcs.setXYZW(index, hollow, spread, offsetX * heading.z - offsetZ * heading.x, offsetX * heading.x + offsetZ * heading.z)
   }
 
-  const addWarning = (strike: Strike, barPosition: number, isWaiting: boolean) => {
+  const styleOf = (strike: Strike, strikes: Strike[]) => {
+    if (strike.mark === 'gold') return styles.gold
+    if (strike.effect === 'shot') return styles.shot
+    if (!strike.source?.attack || strike.hasLanded) return styles.usual
+    const isNext = !strikes.some(({ source, hasLanded, hitBar }) => source === strike.source && !hasLanded && hitBar < strike.hitBar - 0.01)
+    return isNext ? styles.usual : strike.haven ? styles.laterHaven : styles.later
+  }
+
+  const addWarning = (strike: Strike, strikes: Strike[], barPosition: number) => {
     const isArc = strike.shape === 'arc'
     const isCircle = isArc || strike.shape === 'circle'
     const width = isCircle ? strike.width * 2 : strike.width
@@ -54,7 +63,7 @@ export const createStrikeWarnings = (): EffectPart => {
     if (index < 0) return
     const progress = Math.min(1, Math.max(0, (barPosition - strike.callBar) / (strike.hitBar - strike.callBar)))
     const flash = strike.hasLanded ? Math.max(0, 1 - Math.max(0, barPosition - strike.hitBar) / flashBars) : -1
-    states.setXYZW(index, isArc ? 2 : isCircle ? 1 : 0, progress, flash, isWaiting ? 3 : strike.mark === 'gold' ? 2 : strike.effect === 'shot' ? 1 : 0)
+    states.setXYZW(index, isArc ? 2 : isCircle ? 1 : 0, progress, flash, styleOf(strike, strikes))
     sizes.setXY(index, width, length)
     if (isArc) setArc(index, strike)
     else arcs.setX(index, strike.source?.attack && width * length > largestBrightFlash ? 1 : 0)
@@ -67,8 +76,7 @@ export const createStrikeWarnings = (): EffectPart => {
       material.uniforms.paleRim.value = battle.twist?.kind === 'regrowth' ? 1 : 0
       material.uniforms.flashStrength.value = currentSettings().flashStrength
       warnings.begin()
-      const nextHaven = battle.strikes.find(({ haven, hasLanded }) => haven && !hasLanded)
-      for (const strike of battle.strikes) addWarning(strike, barPosition, Boolean(strike.haven && !strike.hasLanded && strike !== nextHaven))
+      for (const strike of battle.strikes) addWarning(strike, battle.strikes, barPosition)
       warnings.commit()
       states.needsUpdate = true
       sizes.needsUpdate = true

@@ -1,15 +1,23 @@
-import { aimed, bearing, circle, line, onward, turned } from '../../world/strikeShapes'
+import { aimed, bearing, circle, line, move, onward, turned, wedge } from '../../world/strikeShapes'
 import type { Boss } from '../boss'
 
+const slices = 6
+const sliceTurn = (Math.PI * 2) / slices
+const wheelReach = 15
+
+const stamp = move('stamp', (boss, player, note, notes) => {
+  const angle = bearing(boss.position, player)
+  const stamp = line('dash', boss.position, turned(angle), 18, 2.4)
+  return note === notes - 1 || boss.isBelowHalf ? [stamp, circle('slam', onward(boss.position, angle, 18), note === notes - 1 ? 3 : 2.4)] : [stamp]
+})
+
 export const stiltFox: Boss = {
-  description: 'Stamps across you on his stilts, throws his hat and cane, and asks for one more dance.',
-  health: 1100, touchDamage: 15, strikeDamage: 22, radius: 1.6, hop: 0.7, shoveability: 0, worth: 0, comfortableDistance: 6, mostAtOnce: 1,
+  description: 'Stamps across you on his stilts, throws his hat and cane, and spins the wheel of fortune: every other slice loses, and on the next note the others do. At half his health a stilt snaps, and he comes down hard at the end of every hop.',
+  health: 1100, touchDamage: 15, strikeDamage: 22, radius: 1.6, hop: 0.7, shoveability: 0, worth: 0, comfortableDistance: 6, mostAtOnce: 1, turns: true,
   phrases: [
-    (boss, player, note, notes) => {
-      const angle = bearing(boss.position, player)
-      const stamp = line('dash', boss.position, turned(angle), 18, 2.4)
-      return note === notes - 1 ? [stamp, circle('slam', onward(boss.position, angle, 18), 3)] : [stamp]
-    },
-    (boss, player, note) => (note % 2 ? [-0.3, 0, 0.3].map((aside) => aimed('shot', boss.position, player, 24, 0.6, aside)) : [circle('slam', player, 4)]),
+    stamp,
+    move('wheel', (boss, _, note, __, { aim }) => [0, 2, 4].map((slice) => wedge(boss.position, aim + (slice + (note % 2)) * sliceTurn, sliceTurn / 2, wheelReach))),
+    stamp,
+    move('caneAndHat', (boss, player, note) => (note % 2 ? [-0.3, 0, 0.3].map((aside) => aimed('shot', boss.position, player, 24, 0.6, aside)) : [circle('slam', player, 4)])),
   ],
 }
