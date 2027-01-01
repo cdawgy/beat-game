@@ -47,3 +47,19 @@
 @media (max-width: 640px), (max-height: 560px) {
   #pack-close { position: sticky; bottom: 0; flex-shrink: 0; z-index: 1; }
 }
+@media (min-width: 1001px) {
+  .pack-columns:has(.pack-item:nth-child(5)) {
+    ul { gap: 0.3rem; }
+    .pack-item { grid-template-columns: 6rem 1fr; min-height: 0; }
+    .pack-item .model { --side: 5rem; left: 0.1rem; }
+    .pack-item .words { grid-template-columns: auto 1fr auto; align-items: center; gap: 0.15rem 1rem; padding-block: 0.3rem; }
+    .pack-item .heading { display: contents; }
+    .pack-item strong { font-size: 1.5rem; }
+    .pack-item em { grid-column: 3; }
+    .pack-item .facets { grid-area: 1 / 2; }
+    .pack-item :is(p, .stats) { grid-column: 1 / -1; }
+    .pack-item p { font-size: 1.0625rem; line-height: 1.2; }
+    .pack-item .stats { grid-template-columns: repeat(4, auto); gap: 0 0.9rem; font-size: 1rem; line-height: 1.15; }
+    .pack-item .stats div { gap: 0.35rem; justify-content: start; }
+  }
+}

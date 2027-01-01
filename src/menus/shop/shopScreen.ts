@@ -45,7 +45,7 @@ export const createShopScreen = (onBack: () => void): MenuScreen => {
   }
   const stock = [
     ...shelves.map(({ title, entries }) => ({ title, goods: entries.map(wareOfUpgrade) })),
-    { title: 'Rare and dear', goods: [wareOfUpgrade(biggerPack), resurrection] },
+    { title: 'Big purchases', goods: [wareOfUpgrade(biggerPack), resurrection] },
   ].map(({ title, goods }) => ({ title, wares: goods.map((ware) => createWare(ware, settle)) }))
   const wares = stock.flatMap((shelf) => shelf.wares)
   const refund = createButton('m-button m-refund', () => {
@@ -60,7 +60,7 @@ export const createShopScreen = (onBack: () => void): MenuScreen => {
   }
   page.aside.append(purse.element)
   page.body.append(
-    create('p', 'm-lede', 'You keep your gold when you fall. What you buy here lasts, and you can take the gold back for free, except for a resurrection you have used.'),
+    create('p', 'm-lede', 'You keep your gold when you fall, and everything here lasts. Take the gold back whenever you like, but not for a resurrection you have used.'),
     create('div', 'm-shelves', ...stock.map((shelf) => create('section', 'm-shelf', create('h3', '', shelf.title), create('div', 'm-wares glass glass-cut', ...shelf.wares.map((ware) => ware.element))))),
     refund,
   )

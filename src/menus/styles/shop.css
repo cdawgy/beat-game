@@ -3,6 +3,8 @@
 .m-purse .m-coin { align-self: center; font-size: 1.7rem; }
 .m-purse strong { font: 700 2.7rem/1 var(--lettering); color: #ffd76a; }
 .m-lede { max-width: 40rem; margin: 0 auto clamp(0.8rem, 2.4vh, 1.4rem); font-size: 1.125rem; text-align: center; text-wrap: balance; }
+.m-shelves { display: grid; gap: 0.9rem 1.4rem; }
+.m-shelf > h3 { margin: 0 0 0.3rem 0.4rem; font-size: 1.9rem; color: var(--amber-light); }
 .m-wares { --cut: 1.4rem; --lead-width: 6px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 29rem), 1fr)); gap: 0 2.5rem; padding: 1rem clamp(1rem, 2vw, 1.8rem); }
 .m-ware { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; padding: clamp(0.5rem, 1.6vh, 1rem) 0; }
 .m-altar { position: relative; display: grid; place-items: center; }
@@ -76,4 +78,17 @@
   .m-shop .m-price { font-size: 1.45rem; }
   .m-shop .m-refund { margin-top: 0.6rem; }
   .m-shop.m-page { padding-bottom: 0.8rem; }
+}
+@media (min-width: 1240px) and (min-height: 600px) {
+  .m-shop.m-page::before { background: linear-gradient(90deg, #140a26f5 0%, #140a26e0 62%, #140a2600 94%); }
+  .m-shop .m-page-body { width: clamp(70rem, 68vw, 76rem); }
+  .m-shelves { grid-template-columns: 1fr 1fr; grid-template-rows: auto 1fr; }
+  .m-shelf:first-child { grid-row: span 2; }
+  .m-shop .m-ware { padding-block: clamp(0.1rem, 0.3vh, 0.4rem); }
+  .m-shop.m-page { padding-bottom: 0.8rem; }
+}
+@media (min-width: 1240px) and (min-height: 600px) and (max-height: 860px) {
+  .m-shelf > h3 { font-size: 1.6rem; }
+  .m-shelves { row-gap: 0.5rem; }
+  .m-shop .m-ware-text { grid-template-columns: 7.6rem 1fr; column-gap: 0.8rem; }
 }

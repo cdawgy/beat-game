@@ -17,3 +17,28 @@
 .run-aid[aria-pressed='true'] small { color: var(--ruby-text); }
 .banishing .card { --lead-colour: #a8264a; }
 .banishing h2 { color: var(--ruby-text); }
+
+@media (pointer: coarse) { .run-aid kbd { display: none; } }
+@media (min-width: 641px) and (min-height: 861px) {
+  #level-up:has(#run-aids:not([hidden])) .card { --window-height: 13.5rem; }
+}
+@media (min-width: 641px) and (min-height: 561px) and (max-height: 860px) {
+  .run-aid { min-height: 3.2rem; padding-block: 0.25rem 0.35rem; }
+  #level-up:has(#run-aids:not([hidden])) .card { --window-height: 9.2rem; --rise: 3.9rem; }
+  #level-up:has(#run-aids:not([hidden])) .carried > span { display: none; }
+}
+@media (max-width: 640px), (max-height: 560px) {
+  #run-aids { gap: 0.4rem; flex-shrink: 0; }
+  .run-aid { --cut: 0.7rem; min-height: 2.75rem; padding: 0.2rem 1.1rem 0.3rem; }
+  .run-aid strong { font-size: 1.35rem; }
+  .run-aid small, .run-aid kbd { display: none; }
+  .run-aid .uses-left { grid-area: 1 / 2; font-size: 1rem; }
+}
+@media (max-width: 640px) {
+  #run-aids { position: sticky; bottom: -0.7rem; z-index: 1; width: 100%; padding-block: 0.3rem 0.6rem; background: linear-gradient(#0b061600, #0b0616f2 0.5rem); }
+  .run-aid { flex: 1 1 0; grid-template-columns: 1fr; justify-items: center; min-height: 3.3rem; padding-inline: 0.5rem; }
+  .run-aid .uses-left { grid-area: 2 / 1; line-height: 1.1; }
+}
+@media (min-width: 641px) and (max-height: 560px) {
+  #level-up:has(#run-aids:not([hidden])) .card { --window-height: 6rem; }
+}

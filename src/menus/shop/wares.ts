@@ -1,5 +1,5 @@
 import { mostResurrections } from '../../profile/prices'
-import { buyResurrection, buyUpgrade, highestLevelOf, levelOf, nextPrice, priceOfResurrection, resurrectionsHeld, type ShopEntry } from '../../profile/shop'
+import { biggerPack, buyResurrection, buyUpgrade, highestLevelOf, levelOf, nextPrice, priceOfResurrection, resurrectionsHeld, type ShopEntry } from '../../profile/shop'
 import { currentProfile } from '../../profile/profile'
 import { create, createButton, createRune } from '../elements'
 import { createWareIcon, type WareIcon } from './boostIcons'
@@ -20,7 +20,7 @@ type Ware = {
 }
 
 export const wareOfUpgrade = (entry: ShopEntry): Ware => ({
-  ...entry, icon: entry.id, whenFull: 'Mastered', highestLevel: highestLevelOf(entry), level: () => levelOf(entry.id), price: () => nextPrice(entry), buy: () => buyUpgrade(entry),
+  ...entry, icon: entry.id, whenFull: entry === biggerPack ? 'Largest' : 'Mastered', highestLevel: highestLevelOf(entry), level: () => levelOf(entry.id), price: () => nextPrice(entry), buy: () => buyUpgrade(entry),
 })
 
 export const resurrection: Ware = {

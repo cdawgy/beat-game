@@ -35,7 +35,7 @@ export const shelves: Shelf[] = [
   },
 ]
 
-export const biggerPack: ShopEntry = { id: 'slots', name: 'Bigger pack', description: 'Carry one more weapon and one more relic.', atFirst: `${describeSlots(0)} now`, describeLevel: describeSlots }
+export const biggerPack: ShopEntry = { id: 'slots', name: 'Bigger pack', description: 'One more weapon and one more relic.', atFirst: `${describeSlots(0)} now`, describeLevel: describeSlots }
 
 const everyEntry = [...shelves.flatMap(({ entries }) => entries), biggerPack]
 

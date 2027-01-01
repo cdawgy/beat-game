@@ -20,7 +20,8 @@ Explore the realm, collect XP, level up, choose a weapon or passive, finish the 
 - Enemies drop XP gems. Come within range and they fly after you, and your XP bar fills when they touch you. Colour shows value: pale blue, blue, green, gold, violet, pink.
 - Your health is shown over your head: 100 for the first hero. Stronger enemies hit harder.
 - Levelling up pauses the fight and offers three choices. The music keeps playing, muffled.
-- You carry four weapons and four passives.
+- You carry four weapons and four passives. The shop sells room for two more of each.
+- Rerolls, skips and banishes, once bought, sit under the cards with the uses left: **R**, **X** and **B**. Reroll deals other cards, as far as there are any. Skip takes none and gives 15% of the XP the next level needs. Banish takes one card away for the rest of the run and deals another in its place. Chests can still upgrade something banished that you already carry. If no card is left, Rest heals a little.
 - Weapons have 8 levels and passives have 5. Levelling a weapon can add notes to its part.
 - Each hero starts with their own weapon.
 - The game eases in: the first realm starts with few enemies, and a level comes about every 40 seconds, so each choice has time to matter.
@@ -55,7 +56,7 @@ Each one affects every weapon.
 
 ## Earned weapons and relics
 
-You start with the six weapons and six passives above. Fourteen more of each are the prizes of the levels: every level offers one weapon and one relic, and its card on the "Choose your level" screen shows both. Each is won by a deed, such as slaying a boss, surviving longer or finishing a climb without falling. The Codex says what to do for each one, and the results screen shows what a run unlocked. A weapon or relic whose level is not in the game yet waits, and the Codex says so. What you have already unlocked stays yours. You still carry four weapons and four passives, so a run is about what you leave out. Once you hold one half of a pair, the other half turns up more often.
+You start with the six weapons and six passives above. Fourteen more of each are the prizes of the levels: every level offers one weapon and one relic, and its card on the "Choose your level" screen shows both. Each is won by a deed, such as slaying a boss, surviving longer or finishing a climb without falling. The Codex says what to do for each one, and the results screen shows what a run unlocked. A weapon or relic whose level is not in the game yet waits, and the Codex says so. What you have already unlocked stays yours. You still carry four weapons and four passives, or up to six of each from the shop, so a run is about what you leave out. Once you hold one half of a pair, the other half turns up more often.
 
 | Weapon | Attack | Pair | Evolves into |
 |---|---|---|---|
@@ -487,9 +488,22 @@ The interface is stained glass lit from behind, cut into the same hexagons and s
 - **Settings:** volumes for everything, music, weapons and effects, screen shake, flash strength, reduced motion, run timer.
 - **The Codex:** a window for every weapon, item and evolution. Locked ones show as a dark silhouette named "???".
 - **Bestiary:** every enemy and boss, with how many you have slain. Ones you have not met are silhouettes named "???".
-- **Shop:** spend gold from runs on small permanent boosts, such as 1% more damage or 3% more pickup range per level. You can refund everything for free.
+- **Shop:** spend gold from runs. You can refund everything for free, except a resurrection you have used.
 
-Deeds unlock weapons and items. Gold only buys the small boosts. You keep your gold when you die.
+| In the shop | Each level gives | Levels | Price |
+|---|---|---|---|
+| Boosts | A little more damage, health, reach, speed, XP or gold | 5 or 10 | 40 to 310 |
+| Reroll | One more use in every run | 5 | 90 to 185 |
+| Skip | One more use in every run | 5 | 50 to 105 |
+| Banish | One more use in every run | 5 | 80 to 165 |
+| Bigger pack | One more weapon and one more relic | 2 | 4,000, then 10,000 |
+| Resurrection | One held, used up when you rise | 3 held at most | 1,200 each |
+
+All prices are in `src/profile/prices.ts`. A run that wins a level brings about 350 to 600 gold, and one that ends in the second realm about 90.
+
+**Resurrections.** When you fall with one in hand, the game stops and asks: rise again, or end the run. You rise on the next beat with half your health, enemies near you are thrown back, and you have Aegis for about 3 seconds, until a beat. A Phoenix Feather and Aurel's First Light go first. If you fall with the ground on a climb, you rise on solid ground ahead.
+
+Deeds unlock weapons and items. Gold never buys those. You keep your gold when you die.
 
 ## Workshop
 
