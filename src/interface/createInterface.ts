@@ -9,6 +9,7 @@ import { createLevelUpScreen } from './levelUpScreen'
 import { createPackScreen } from './packScreen'
 import { createPowerStrip } from './powerStrip'
 import { createQuestLog } from './questLog'
+import { createRescueNotice } from './rescueNotice'
 import { createResultScreen } from './resultScreen'
 import { showSeed } from './seedLabels'
 import { createTreasureScreen } from './treasureScreen'
@@ -25,6 +26,7 @@ export const createInterface = () => {
   const questLog = createQuestLog()
   const compass = createCompass()
   const powerStrip = createPowerStrip()
+  const rescueNotice = createRescueNotice()
 
   return {
     onAgain: resultScreen.onAgain,
@@ -42,6 +44,7 @@ export const createInterface = () => {
       questLog.show(battle)
       compass.show(battle, player)
       powerStrip.show(battle)
+      rescueNotice.show(battle)
     },
     pack: packScreen,
     showSeed,
