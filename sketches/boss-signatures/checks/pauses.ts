@@ -1,9 +1,9 @@
 import { createBattle, createBot, createPlayer, currentRealm, livingBosses, movePlayer, seedRandom, settle, step, updateBattle } from './common'
 import { waitOutPause } from 'SRC/world/battle'
 import { everyLevel } from 'SRC/world/levels'
-export const main = () => {
+export const main = ([only]: string[]) => {
   let landed = 0, wrong = 0, far = 0, turned = 0, rides = 0
-  for (const level of (everyLevel as any[]).slice(0, 3)) for (let realm = 0; realm < 5; realm++) for (let seed = 0; seed < 4; seed++) {
+  for (const level of (everyLevel as any[]).slice(0, 3).filter(({ id }) => !only || id === only)) for (let realm = 0; realm < 5; realm++) for (let seed = 0; seed < 4; seed++) {
     seedRandom(seed * 31 + realm)
     const player = createPlayer(); let bar = 0.3
     const battle: any = createBattle(bar, player, { levelId: level.id, realmIndex: realm, isAtBoss: true, seed: `PAUSE${seed}` } as any)

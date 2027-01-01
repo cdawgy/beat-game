@@ -23,8 +23,8 @@ const run = (levelId: string, realmIndex: number, isAtBoss: boolean) => {
   }
   return hash.digest('hex').slice(0, 16)
 }
-export const main = () => {
-  for (const level of everyLevel as any[]) level.realms.forEach((realm: any, index: number) => {
+export const main = (only: string[]) => {
+  for (const level of (everyLevel as any[]).filter(({ id }) => !only.length || only.includes(id))) level.realms.forEach((realm: any, index: number) => {
     for (const isAtBoss of [false, true]) if (!(isAtBoss && reworked.has(realm.boss))) console.log(`${level.id} ${index + 1} ${isAtBoss ? realm.boss : 'travel'} ${run(level.id, index, isAtBoss)}`)
   })
 }
