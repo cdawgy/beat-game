@@ -37,7 +37,7 @@ export const strikeFragmentShader = `
     float isLater = step(3.5, state.w);
     float isWaiting = step(2.5, state.w) * (1.0 - isLater);
     float isGold = step(1.5, state.w) * (1.0 - step(2.5, state.w));
-    float isShot = step(0.5, state.w) * (1.0 - step(1.5, state.w));
+    float isShot = step(0.5, state.w) * (1.0 - step(1.5, state.w)) + step(4.5, state.w);
     vec3 markColour = mix(dangerColour, goldColour, isGold);
 
     float edgeDistance;
@@ -77,7 +77,7 @@ export const strikeFragmentShader = `
     vec3 colour = markColour * (0.72 + outline * (0.35 + beatPulse * 0.25) + front * 0.3);
     colour = mix(colour, vec3(1.0, 0.9, 0.8), rim);
     float alpha = 0.42 + filled * 0.3 + front * 0.15 + beatPulse * 0.05;
-    alpha = max(alpha * mix(1.0, 0.42, isLater), outline * mix(0.98, 0.5, isLater)) * lightness;
+    alpha = max(alpha * mix(1.0, 0.32, isLater), outline * mix(0.98, 0.5, isLater)) * lightness;
 
     if (flash >= 0.0) {
       float isWide = isCircle > 1.5 ? 1.0 : arc.x;

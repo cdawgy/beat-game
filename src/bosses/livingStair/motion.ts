@@ -60,5 +60,5 @@ export const rig: Rig = {
     snap: { root: { shift: [0, 0, 2] }, neck: { turn: [-0.7, 0, 0], shift: [0, 2, 0] }, head: { turn: [-0.6, 0, 0] } },
   },
   turned: { evenSteps: { glow: 0.35 }, oddSteps: { glow: 0.35 } },
-  sheds: { tail: { throw: [4, 8, -8], spin: [0.6, 0.8, 0.3] } },
+  sheds: { tail: { throw: [11, 9, -7], spin: [0.6, 0.8, 0.3] } },
 }

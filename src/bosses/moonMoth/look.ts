@@ -37,17 +37,17 @@ const wing = (side: number) => {
     ...joint(sided('hindwing', side), [
     sheet(flip([[3, 3.4, -2.2], ...hindWing, hindWing[0]]), deepViolet),
     sheet(flip(inset([[3, 3.4, -2.2], ...hindWing, hindWing[0]], [2.9, 3.4, -2.3], 0.68, 0.12)), lilac, 1.1),
-    ...eyeSpot(side, [3.6, 3.85, -2.7], 0.75),
     orb(0.24, dust, mirror(side, [2.4, 3.1, -5.6]), [1, 1, 1], 2.4),
     ]),
+    ...joint(sided('hindeye', side), eyeSpot(side, [3.6, 3.85, -2.7], 0.75)),
     ...joint(sided('forewing', side), [
     limb(mirror(side, [0.6, 3.25, 0.6]), mirror(side, [2.6, 4, 3.4]), 0.24, 0.18, night),
     limb(mirror(side, [2.6, 4, 3.4]), mirror(side, [6, 4.7, 4]), 0.18, 0.13, night),
     limb(mirror(side, [6, 4.7, 4]), mirror(side, [9, 5.05, 2.4]), 0.13, 0.05, night),
     limb(mirror(side, [0.7, 3.3, 0.2]), mirror(side, [6.4, 4.75, 2.1]), 0.1, 0.03, violet),
-    ...eyeSpot(side, [5.6, 4.75, 1.8], 1.15),
     orb(0.3, dust, mirror(side, [8.9, 5, 2.4]), [1, 1, 1], 2.4),
     ]),
+    ...joint(sided('foreeye', side), eyeSpot(side, [5.6, 4.75, 1.8], 1.15)),
   ]
 }
 

@@ -64,8 +64,10 @@ export const landStrikes = (battle: Battle, player: Point, bar: number, seconds:
     strike.hasLanded = true
     events.landed.push(strike)
     if (strike.effect === 'shot') battle.enemyShots.push({ position: { ...strike.centre }, heading: strike.heading, damage: strike.damage, secondsLeft: shotSeconds })
-    else if (strike.effect === 'dash' && strike.source) strike.source.dash = { heading: strike.heading, distanceLeft: strike.length, speed: strike.length / 0.32, width: strike.width }
-    else if (isInside(strike, player)) damage = Math.max(damage, strike.damage)
+    else if (strike.effect === 'dash' && strike.source) {
+      if (strike.source.attack) strike.source.position = { ...strike.centre }
+      strike.source.dash = { heading: strike.heading, distanceLeft: strike.length, speed: strike.length / 0.32, width: strike.width }
+    } else if (isInside(strike, player)) damage = Math.max(damage, strike.damage)
     if (!isInside(strike, player)) isShaved ||= isCloseShave(battle, strike, player)
     if (strike.effect === 'leap' && strike.source) {
       strike.source.position = { ...strike.centre }

@@ -56,7 +56,8 @@ const shapesOf = (battle: Battle, calling: Enemy[], boss: Enemy, phrase: Phrase,
   const { arena, ...kept } = isNew ? { ...start, aim: calling.length > 1 ? start.aim : bearing(boss.position, player) } : start
   const attack = isNew || !boss.attack ? (boss.attack = { move, startBar: bar, ...kept, count: Math.ceil((length - note) / calling.length), notes: [], unfinished: stillLanding(boss.attack, callBar) }) : boss.attack
   const shapes = phrase(boss, player, note, length, { arena, ...kept, before: attack.notes.at(-1)?.shapes ?? [] })
-  attack.notes.push({ callBar, aim: bearing(boss.position, player), shapes })
+  const dash = shapes.find(({ effect }) => effect === 'dash')
+  attack.notes.push({ callBar, aim: dash ? Math.atan2(dash.heading.x, dash.heading.z) : bearing(boss.position, player), shapes })
   planRide(boss, shapes, callBar + 1)
   if (boss.ride && rulesOf(boss).soars) boss.isAloft = true
   return shapes

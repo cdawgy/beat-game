@@ -12,7 +12,7 @@ const warningHeight = 0.35
 const flashBars = 0.12
 const segments = 24
 const largestBrightFlash = 55
-const styles = { usual: 0, shot: 1, gold: 2, laterHaven: 3, later: 4 }
+const styles = { usual: 0, shot: 1, gold: 2, laterHaven: 3, later: 4, laterShot: 5 }
 
 export const createStrikeWarnings = (): EffectPart => {
   const geometry = new PlaneGeometry(1, 1, segments, segments).rotateX(-Math.PI / 2)
@@ -39,10 +39,19 @@ export const createStrikeWarnings = (): EffectPart => {
 
   const styleOf = (strike: Strike, strikes: Strike[]) => {
     if (strike.mark === 'gold') return styles.gold
-    if (strike.effect === 'shot') return styles.shot
-    if (!strike.source?.attack || strike.hasLanded) return styles.usual
-    const isNext = !strikes.some(({ source, hasLanded, hitBar }) => source === strike.source && !hasLanded && hitBar < strike.hitBar - 0.01)
-    return isNext ? styles.usual : strike.haven ? styles.laterHaven : styles.later
+    const isShot = strike.effect === 'shot'
+    const now = isShot ? styles.shot : styles.usual
+    if (!strike.source?.attack || strike.hasLanded) return now
+    const isNext = !strikes.some(({ source, hasLanded, hitBar }) => source?.kind === strike.source?.kind && !hasLanded && hitBar < strike.hitBar - 0.01)
+    if (isNext) return now
+    return isShot ? styles.laterShot : strike.haven ? styles.laterHaven : styles.later
+  }
+
+  const areaOf = ({ shape, width, length }: Strike) => (shape === 'line' ? width * length : (width * 2) ** 2)
+  const flashesWide = (strike: Strike, strikes: Strike[]) => {
+    if (!strike.source?.attack || !strike.hasLanded) return false
+    const together = strikes.filter(({ source, effect, hitBar }) => source?.kind === strike.source?.kind && effect !== 'shot' && Math.abs(hitBar - strike.hitBar) < 0.01)
+    return together.reduce((sum, each) => sum + areaOf(each), 0) > largestBrightFlash
   }
 
   const addWarning = (strike: Strike, strikes: Strike[], barPosition: number) => {
@@ -66,7 +75,7 @@ export const createStrikeWarnings = (): EffectPart => {
     states.setXYZW(index, isArc ? 2 : isCircle ? 1 : 0, progress, flash, styleOf(strike, strikes))
     sizes.setXY(index, width, length)
     if (isArc) setArc(index, strike)
-    else arcs.setX(index, strike.source?.attack && width * length > largestBrightFlash ? 1 : 0)
+    else arcs.setX(index, flashesWide(strike, strikes) ? 1 : 0)
   }
 
   return {
