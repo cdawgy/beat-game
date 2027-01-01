@@ -8,12 +8,12 @@ export const endlessTable: Realm = {
   quest: {
     kind: 'twist',
     story: 'The feast is never cleared and the cook never rests. Nobody may leave the table.',
-    objective: 'Win crowns under the lantern',
+    objective: 'Bring down three waiters. Their lids lift when the music stops',
   },
   twist: 'musicalStatues',
   terrain: revelGrounds,
   enemyNames: { swarmling: 'Sugar Mouse', footman: 'Gingerbread Guard', charger: 'Runaway Trolley', shooter: 'Cork Popper', crusher: 'Jelly Colossus' },
   rolesByZone: [['swarmling', 'footman', 'charger', 'shooter'], usualEnemies, usualEnemies],
   rhythm: { charger: { notes: 3, finestGrid: 2 }, shooter: { notes: 5, finestGrid: 2 }, crusher: { notes: 2, finestGrid: 4 }, boss: { notes: 5, finestGrid: 2 } },
-  miniBossHealth: 5940, gemWorth: 3.6, bossGold: 38,
+  miniBossHealth: 5940, gemWorth: 5.2, bossGold: 38,
 }

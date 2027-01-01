@@ -1,18 +1,34 @@
-import { AdditiveBlending, BoxGeometry, Color, CylinderGeometry, Group, Mesh, MeshBasicMaterial, TorusGeometry } from 'three'
+import { Color, CylinderGeometry, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, OctahedronGeometry, TorusGeometry } from 'three'
 import type { Point } from '../../../world/maths'
 import { currentRealm } from '../../../world/progress'
 import { currentSettings } from '../../../profile/profile'
+import { lanternLight, type CrownsState } from '../../../world/twists/musicalStatues/objectives/crowns'
+import { rulesOfRealm } from '../../../world/twists/musicalStatues/realmRules'
+import type { MusicalStatuesState } from '../../../world/twists/musicalStatues/state'
 import type { Frame } from '../../frame'
+import { createGroundRing } from '../../quest/groundRing'
 import { createLightColumn } from '../../quest/lightColumn'
 import { groundHeight } from '../../terrain/ground'
-import { createInstances } from '../../effects/instances'
 
-const hangsAt = 6
-const reach = 21
-const armSteps = 3
-const armStep = 2.6
+const hangsAt = 7
+const crownHangsAt = 4.6
+const headHeight = 2.5
+const crownPoints = 5
 
-export const createLantern = () => {
+const createCrown = () => {
+  const gold = new MeshBasicMaterial({ color: '#ffe08a' })
+  const shade = new MeshLambertMaterial({ color: '#c98a1c', flatShading: true })
+  const spikes = Array.from({ length: crownPoints }, (_, index) => {
+    const angle = (index / crownPoints) * Math.PI * 2
+    const spike = new Mesh(new OctahedronGeometry(0.24), gold)
+    spike.scale.y = 1.9
+    spike.position.set(Math.sin(angle) * 0.72, 0.5, Math.cos(angle) * 0.72)
+    return spike
+  })
+  return new Group().add(new Mesh(new CylinderGeometry(0.84, 0.72, 0.44, 10, 1, false), shade), new Mesh(new TorusGeometry(0.8, 0.1, 4, 10).rotateX(Math.PI / 2).translate(0, 0.22, 0), gold), ...spikes)
+}
+
+const createBody = () => {
   const glow = new MeshBasicMaterial({ color: '#ffd76a' })
   const frame = new MeshBasicMaterial({ color: '#8a6a2c' })
   const body = new Group().add(
@@ -22,40 +38,51 @@ export const createLantern = () => {
     new Mesh(new TorusGeometry(0.6, 0.14, 4, 6).translate(0, 2.4, 0), frame),
   )
   body.position.y = hangsAt
+  return { body, glow }
+}
+
+export const createLantern = () => {
+  const { body, glow } = createBody()
+  const crown = createCrown()
   const column = createLightColumn('#ffd76a', 1.6, 34)
   const post = new Group().add(body, column.mesh)
-  const marks = createInstances(new BoxGeometry(1, 0.1, 1), new MeshBasicMaterial({ transparent: true, opacity: 0.85, blending: AdditiveBlending, depthWrite: false }), armSteps * 8)
-  const group = new Group().add(post, marks.mesh)
+  const pool = createGroundRing('#ffd76a', 0, 0, lanternLight)
+  const group = new Group().add(post, crown, pool.mesh)
   let shown: Point | null = null
+  let fall = 0
 
-  const markCorners = ({ x, z }: Point, colour: Color) => {
-    marks.begin()
-    for (const [east, south] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-      for (let step = 0; step < armSteps; step++) {
-        marks.add({ x: x + east * (reach - step * armStep), y: 0.3, z: z + south * reach, scaleX: 2, scaleY: 1, scaleZ: 0.6, colour })
-        marks.add({ x: x + east * reach, y: 0.3, z: z + south * (reach - step * armStep), scaleX: 0.6, scaleY: 1, scaleZ: 2, colour })
-      }
-    }
+  const songShare = ({ battle, barPosition }: Frame, { clock, isHushed }: MusicalStatuesState) => {
+    const { songBars } = rulesOfRealm(currentRealm(battle))
+    if (isHushed) return 1
+    return clock.start === null || clock.time < 0 ? 0 : Math.min(1, (((barPosition - clock.start) % songBars) + songBars) % songBars / (songBars - 1))
   }
 
   return {
     group,
-    update({ battle, elapsed, beatPulse }: Frame, hall: Point | null) {
-      if (hall !== shown) {
-        shown = hall
-        if (hall) {
-          post.position.set(hall.x, groundHeight(hall.x, hall.z), hall.z)
-          glow.color.set(currentRealm(battle).palette[0])
-          markCorners(hall, glow.color)
-          marks.commit()
-        }
+    update(frame: Frame, state: MusicalStatuesState, objective: CrownsState | null) {
+      const lantern = objective?.lantern ?? null
+      group.visible = Boolean(lantern)
+      if (!lantern || !objective) return void (shown = null)
+      const { battle, player, elapsed, beatPulse, barPosition } = frame
+      const floor = groundHeight(lantern.x, lantern.z)
+      if (lantern !== shown) {
+        shown = lantern
+        fall = 0
+        post.position.set(lantern.x, floor, lantern.z)
+        pool.mesh.position.set(lantern.x, 0.3, lantern.z)
+        glow.color = new Color(currentRealm(battle).palette[0])
+        pool.uniforms.colour.value.copy(glow.color)
       }
-      group.visible = Boolean(hall)
-      marks.mesh.visible = true
       const isCalm = currentSettings().reducedMotion
       body.rotation.y = isCalm ? 0 : elapsed * 0.6
       body.scale.setScalar(1 + (isCalm ? 0 : beatPulse * 0.08))
       column.shine(0.45 + beatPulse * 0.15, glow.color)
+      pool.uniforms.filled.value = songShare(frame, state)
+      pool.uniforms.brightness.value = (objective.isInLight ? 1.7 : 1.1) + beatPulse * 0.25
+      fall = state.isHushed && objective.isInLight ? Math.min(1, Math.max(0, barPosition - state.hushStartBar)) : 0
+      const { x, z } = player.position
+      crown.position.set(lantern.x + (x - lantern.x) * Math.min(1, fall * 2), floor + crownHangsAt + (groundHeight(x, z) - floor + headHeight - crownHangsAt) * fall * fall, lantern.z + (z - lantern.z) * Math.min(1, fall * 2))
+      crown.rotation.y = isCalm ? 0 : elapsed * 1.4
     },
   }
 }

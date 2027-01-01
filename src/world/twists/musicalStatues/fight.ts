@@ -22,7 +22,7 @@ export const enterFight = ({ battle }: TwistMoment, state: MusicalStatuesState) 
   const { arena } = mapOf(battle)
   const { arenaWalls = [], callsHush } = rulesNow(battle)
   Object.assign(state, {
-    isFighting: true, walls: noWalls, coming: null, lanternHall: null, isHushed: false, arenaPlan: -1, spots: [],
+    isFighting: true, walls: noWalls, coming: null, isHushed: false, arenaPlan: -1, spots: [],
     nextCalledHush: callsHush?.everyBars ?? 0,
     arenaPlans: arenaWalls.map((walls) => walls.map((wall) => ({ ...wall, x: arena.position.x + wall.x, z: arena.position.z + wall.z }))),
   })

@@ -1,12 +1,15 @@
 import { sealedMapOf } from '../../mapOf'
 import { currentRealm } from '../../progress'
 import { isBoss } from '../../creatures'
+import type { Battle } from '../../state'
 import { tickClock, waitClock, type ClockBeat } from '../phraseClock'
 import type { Twist, TwistMoment } from '../twist'
 import { rulesOfBoss } from './bossRules'
 import { enterFight, fightBarLine, soundSpotCall, stopBeams } from './fight'
 import { planHedges } from './hedgePlans'
-import { crownsNeeded, endHush, hushBeat, startHush } from './hush'
+import { endHush, hushBeat, startHush } from './hush'
+import type { MusicPart } from './objectives/objective'
+import { objectiveOf } from './objectives/objectiveList'
 import { rulesOfRealm } from './realmRules'
 import { isBellAt, isHushNear, songOf } from './song'
 import { createState, noWalls, statuesOf, type MusicalStatuesState } from './state'
@@ -42,22 +45,34 @@ const playFalseStop = ({ battle }: TwistMoment, { clock }: MusicalStatuesState) 
   battle.mood = { kind: 'hush', progress: 0, barsLeft: 1 - through, next: 'drop', nextBars: 1 }
 }
 
-const rest = (state: MusicalStatuesState) => Object.assign(state, { isHushed: false, lanternHall: null, coming: null, walls: noWalls, spots: [] })
+const rest = (state: MusicalStatuesState) => Object.assign(state, { isHushed: false, coming: null, walls: noWalls, spots: [] })
 
 const advance = (moment: TwistMoment) => {
   const { battle } = moment
   const state = statuesOf(battle)
   state.toll = 0
   if (battle.stage === 'fightingBoss' && !state.isFighting) enterFight(moment, state)
+  if (battle.stage === 'travelling') state.objective ??= objectiveOf(battle).begin(battle, moment.player)
   const { beats } = tickClock(state.clock, songOf(battle), moment)
   if (battle.stage === 'bossDefeated') return void rest(state)
   beats.forEach((beat) => onBeat(moment, state, beat))
   if (state.isHushed) battle.spawnsOwed = 0
   if (state.isFighting) stopBeams(battle, state.walls)
-  else playFalseStop(moment, state)
+  else {
+    objectiveOf(battle).advance?.(moment)
+    playFalseStop(moment, state)
+  }
 }
 
-const hints: Record<string, string> = { dance: 'Dance', crown: 'Find the crown lantern', lastCall: 'Choose where to stop', hush: 'Do not move' }
+const hintsOfMusic: Record<MusicPart, string> = { dance: '', lastCall: 'Choose where to stop', hush: 'Do not move' }
+
+const musicNow = (battle: Battle): MusicPart => {
+  const { clock } = statuesOf(battle)
+  const isWarned = clock.phase?.kind !== 'hush' && battle.mood?.next === 'hush' && battle.mood.barsLeft <= 1
+  return isWarned ? 'lastCall' : ((clock.phase?.name ?? 'dance') as MusicPart)
+}
+
+const isSearching = (battle: Battle) => battle.stage === 'travelling' && !battle.quest.isComplete && Boolean(statuesOf(battle).objective)
 
 export const musicalStatues: Twist = {
   begin: (battle, map) => createState(planHedges(map, battle.captive?.cell)),
@@ -79,26 +94,20 @@ export const musicalStatues: Twist = {
     if (isHushed) return 0
     return clock.phase?.name === 'lastCall' ? 0.7 : 1.1
   },
-  damageShare: (battle, enemy) => (statuesOf(battle).isHushed && isBoss(enemy) ? (rulesOfBoss(enemy.kind).damageShareInHush ?? 1) : 1),
-  targets: (battle) => {
-    const { lanternHall } = statuesOf(battle)
-    return lanternHall ? [{ position: lanternHall, kind: 'landmark' }] : []
+  damageShare(battle, enemy) {
+    if (isBoss(enemy)) return statuesOf(battle).isHushed ? (rulesOfBoss(enemy.kind).damageShareInHush ?? 1) : 1
+    return isSearching(battle) ? (objectiveOf(battle).damageShare?.(battle, enemy) ?? 1) : 1
   },
-  tally: (battle) => {
-    const needed = crownsNeeded(battle)
-    return `${statuesOf(battle).stepCrowns} of ${needed} ${needed === 1 ? 'crown' : 'crowns'}`
-  },
-  hint: (battle) => {
-    const { clock } = statuesOf(battle)
-    const isWarned = clock.phase?.kind !== 'hush' && battle.mood?.next === 'hush' && battle.mood.barsLeft <= 1
-    if (isWarned) return hints.lastCall
-    const name = clock.phase?.name ?? 'dance'
-    const hasNoCrown = battle.stage === 'fightingBoss' || battle.quest.isComplete
-    return hasNoCrown && (name === 'dance' || name === 'crown') ? '' : hints[name]
+  targets: (battle) => (isSearching(battle) ? objectiveOf(battle).targets(battle) : []),
+  tally: (battle) => (isSearching(battle) ? objectiveOf(battle).tally(battle) : ''),
+  hint(battle) {
+    const music = musicNow(battle)
+    return isSearching(battle) ? objectiveOf(battle).hint(battle, music) : hintsOfMusic[music]
   },
   waitOut: (battle, bars) => {
     const state = statuesOf(battle)
     waitClock(state.clock, bars)
     state.hushStartBar += bars
+    if (state.objective) objectiveOf(battle).waitOut?.(battle, bars)
   },
 }

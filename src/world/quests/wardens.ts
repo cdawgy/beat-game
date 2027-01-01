@@ -11,7 +11,7 @@ const wardens: { kind: CallerRole; name: string }[] = [
 ]
 const noticingDistance = 32
 
-export const nameOfWarden = ({ kind }: Enemy) => wardens.find((warden) => warden.kind === kind)!.name
+export const nameOfWarden = ({ kind, title }: Enemy) => title ?? wardens.find((warden) => warden.kind === kind)!.name
 
 export const livingWardens = (battle: Battle) => battle.enemies.filter(({ isWarden }) => isWarden)
 
