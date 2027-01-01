@@ -59,7 +59,7 @@ const oneMoreSong: Motion = {
     effect === 'leap'
       ? {
           ready: together(arms(0.6, 0.5), { root: { turn: [0.15, 0, 0], stretch: [1.08, 0.85, 1.08] }, gown: { stretch: [1.15, 0.9, 1.15] } }),
-          strike: together(arms(-2.2, 0.7), { root: { at: [centre.x, 0, centre.z], stretch: [1.15, 0.8, 1.15] }, gown: { stretch: [1.8, 0.7, 1.8] }, head: { turn: [0.3, 0, 0] } }),
+          strike: together(arms(-2.2, 0.7), { root: { at: [centre.x, 0, centre.z], stretch: [1.15, 0.8, 1.15] }, gown: { stretch: [1.35, 0.8, 1.35] }, head: { turn: [0.3, 0, 0] } }),
         }
       : {
           ready: together(arms(-1, -0.5, -0.4), { root: { turn: [-0.05, -0.8, 0] }, head: { turn: [0.3, 0, 0] } }),
@@ -91,6 +91,6 @@ export const rig: Rig = {
     stagger: (beat) => together(arms(-2.2, -0.55, -0.9), { root: { turn: [0.3, wave(beat, 0.5) * 0.12, 0], shift: [0, -0.5, 0] }, head: { turn: [0.55, wave(beat, 0.5) * 0.25, 0] }, gown: { stretch: [0.8, 1.05, 0.8] } }),
     snap: together(arms(-2.6, 0.8, -0.3), { root: { turn: [-0.35, 0, 0], shift: [0, 1.6, 0] }, head: { turn: [-0.7, 0, 0] }, gown: { stretch: [1.5, 1, 1.5], glow: 1.2 } }),
   },
-  turned: { gown: { stretch: [1.4, 0.85, 1.4], glow: 0.45 }, thorns: { stretch: [1.25, 1.1, 1.25], glow: 0.35 }, head: { glow: 0.15 } },
+  turned: { gown: { stretch: [1.22, 0.9, 1.22], glow: 0.45 }, thorns: { stretch: [1.25, 1.1, 1.25], glow: 0.35 }, head: { glow: 0.15 } },
   sheds: { crown: { throw: [3, 8, 6], spin: [4, 1, 2] } },
 }

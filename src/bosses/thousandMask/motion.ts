@@ -38,10 +38,11 @@ const weeping: Motion = {
 const blank: Motion = {
   swing: 0.12,
   faces: 'nothing',
-  keys: ({ side, isLast }) => ({
-    ready: together(tiers(side, side * -1, side), eachSide('hand', (way) => ({ shift: [way * -2, 0, 0] })), { head: { turn: [0, Math.PI / 2, 0], shift: [0, isLast ? 2.4 : 0.4, 0] }, root: { stretch: [0.85, 1.12, 0.85], shift: [0, isLast ? 1.6 : 0.3, 0] } }),
-    strike: together(tiers(side * -1.4, side * 1.4, side * -1.4), eachSide('hand', (way) => ({ shift: [way * 1.8, isLast ? -3 : 0.4, 0] })), { head: { turn: [0, Math.PI / 2, 0], shift: [0, isLast ? -1.4 : 0, 0] }, skirt: { stretch: [1.6, 0.8, 1.6], turn: [0, side * 1.2, 0] }, root: { stretch: [1.2, isLast ? 0.7 : 0.9, 1.2] } }),
-  }),
+  keys: ({ side, isLast, shapes }) => {
+    const ready = together(tiers(side, side * -1, side), eachSide('hand', (way) => ({ shift: [way * -2, 0, 0] })), { head: { turn: [0, Math.PI / 2, 0], shift: [0, isLast ? 2.4 : 0.4, 0] }, root: { stretch: [0.85, 1.12, 0.85], shift: [0, isLast ? 1.6 : 0.3, 0] } })
+    const strike = together(tiers(side * -1.4, side * 1.4, side * -1.4), eachSide('hand', (way) => ({ shift: [way * 1.8, isLast ? -3 : 0.4, 0] })), { head: { turn: [0, Math.PI / 2, 0], shift: [0, isLast ? -1.4 : 0, 0] }, skirt: { stretch: [1.6, 0.8, 1.6], turn: [0, side * 1.2, 0] }, root: { stretch: [1.2, isLast ? 0.7 : 0.9, 1.2] } })
+    return { ready, strike: shapes.length ? strike : ready }
+  },
 }
 
 export const rig: Rig = {
