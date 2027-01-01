@@ -7,4 +7,4 @@ const run = (levelId: string, realmIndex: number, seed: number) => {
   for (let t = 0; t < 300; t += step) { bar += step * perSecond; movePlayer(player, battle, bot(battle, player, bar, perSecond, t), step); updateBattle(battle, player, bar, step); if (battle.stage === 'bossDefeated' || battle.outcome === 'victorious') return 1; if (battle.outcome === 'defeated') return 0; settle(battle) }
   return 0
 }
-export const main = ([level, realm]: string[]) => { let won = 0; for (let s = 0; s < 40; s++) won += run(level, Number(realm) - 1, s); console.log(level, realm, won, 'of 40') }
+export const main = ([level, realm, from = '0']: string[]) => { let won = 0; for (let s = Number(from); s < Number(from) + 40; s++) won += run(level, Number(realm) - 1, s); console.log(level, realm, won, 'of 40') }
