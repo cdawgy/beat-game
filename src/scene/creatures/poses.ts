@@ -84,6 +84,22 @@ const recoil = (pose: Pose, enemy: Enemy, share: number) => {
   pose.roll -= (awayX * cosine - awayZ * sine) * share * 0.35
 }
 
+export const sizeOf = (enemy: Enemy) => Math.min(1, enemy.age / growSeconds)
+
+export const poseStriding = (pose: Pose, enemy: Enemy, gait: Gait, barPosition: number, striding: number, facing: number) => {
+  const size = sizeOf(enemy)
+  const beat = barPosition * 4
+  Object.assign(pose, { x: enemy.position.x, y: 0, z: enemy.position.z, facing: 0, lean: 0, roll: 0, width: 1, height: 1, length: 1 })
+  strides[gait.style](pose, gait.height, beat, beat - Math.floor(beat))
+  pose.y = ((gait.elevation ?? 0) + pose.y * striding) * size
+  pose.facing = facing + pose.facing * striding
+  pose.lean *= striding
+  pose.roll *= striding
+  pose.width = size * (1 + (pose.width - 1) * striding)
+  pose.height = size * (1 + (pose.height - 1) * striding)
+  pose.length = size * (1 + (pose.length - 1) * striding)
+}
+
 export const poseEnemy = (pose: Pose, enemy: Enemy, gait: Gait, isMighty: boolean, barPosition: number, elapsed: number) => {
   const size = Math.min(1, enemy.age / growSeconds) * (enemy.isElite ? eliteScale : 1) * (enemy.isWarden ? wardenScaleOf(enemy) : 1)
   const beat = barPosition * 4

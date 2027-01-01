@@ -5,10 +5,13 @@ export type Species = { creature: Creature; geometry: BufferGeometry; height: nu
 
 const plain = new Color(1, 1, 1)
 
-export const breed = (creature: Creature, capacity: number): Species => {
-  const geometry = sculpt(creature)
+export const prepareForHerd = (geometry: BufferGeometry, capacity: number) => {
   const flashes = new InstancedBufferAttribute(new Float32Array(capacity), 1)
-  geometry.setAttribute('instanceFlash', flashes.setUsage(DynamicDrawUsage))
+  return geometry.setAttribute('instanceFlash', flashes.setUsage(DynamicDrawUsage))
+}
+
+export const breed = (creature: Creature, capacity: number): Species => {
+  const geometry = prepareForHerd(sculpt(creature), capacity)
   return { creature, geometry, height: geometry.boundingBox?.max.y ?? 0 }
 }
 

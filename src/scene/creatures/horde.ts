@@ -18,6 +18,7 @@ import { createWardenCrowns } from './wardenCrowns'
 import { createHealthBars } from './healthBars'
 import { breed, createHerd, type Herd, type Species } from './herd'
 import { createPose, eliteScale, flashSeconds, poseEnemy, wardenScaleOf } from './poses'
+import { createRiggedBosses } from './rig/riggedBosses'
 import { createSkins } from './skins'
 
 const capacityFor = (kind: EnemyKind) => Math.ceil(traits[kind].mostAtOnce * 1.2) + 10
@@ -49,6 +50,7 @@ export const createHorde = () => {
   const group = new Group()
   const skins = createSkins()
   const skinOf = (creature: Creature) => (creature.isGhostly ? skins.ghostly : skins.solid)
+  const riggedBosses = createRiggedBosses(skinOf)
   const healthBars = createHealthBars()
   const halos = createEliteHalos()
   const crowns = createWardenCrowns()
@@ -64,7 +66,7 @@ export const createHorde = () => {
   let tumblers: Tumbler[] = []
   let heldAt: Pick<Frame, 'barPosition' | 'elapsed'> | null = null
   let seat: Seat | null = null
-  group.add(halos.mesh, crowns.group, healthBars.group)
+  group.add(halos.mesh, crowns.group, healthBars.group, riggedBosses.group)
 
   const speciesFor = (key: string, creature: Creature, capacity: number) => {
     const known = bred.get(key)
@@ -152,12 +154,16 @@ export const createHorde = () => {
   const enterRealm = (realm: Realm) => {
     if (realm.id === shownRealm) return
     bossKinds.forEach(freeRisen)
+    riggedBosses.free()
     shownRealm = realm.id
     enemiesOf(realm).forEach((role) => settle(role, realm.id))
-    if (!herds.has(realm.boss)) settle(realm.boss, realm.id)
+    if (riggedBosses.isRigged(realm.boss)) riggedBosses.prepare(realm.boss)
+    else if (!herds.has(realm.boss)) settle(realm.boss, realm.id)
   }
 
-  const place = (enemy: Enemy, { battle, barPosition, elapsed, beatPulse }: Frame) => {
+  const place = (enemy: Enemy, frame: Frame) => {
+    if (isBoss(enemy) && riggedBosses.isRigged(enemy.kind)) return riggedBosses.place(enemy, frame, tintOf(enemy), flashOf(enemy))
+    const { battle, barPosition, elapsed, beatPulse } = frame
     if (!herds.has(enemy.kind)) settle(enemy.kind, currentRealm(battle).id)
     const herd = herdOf(enemy)
     if (!herd) return
@@ -223,6 +229,7 @@ export const createHorde = () => {
       skins.uniforms.wingLift.value = Math.cos(barPosition * 4 * Math.PI * 2) * 0.3
       skins.uniforms.shine.value = 0.45 + beatPulse * 0.45
       herds.forEach((herd) => herd.clear())
+      riggedBosses.begin()
       healthBars.clear()
       halos.clear()
       crowns.clear()
@@ -231,6 +238,7 @@ export const createHorde = () => {
       tumblers = tumblers.filter(({ age }) => age < secondsToFall)
       for (const tumbler of tumblers) tumble(tumbler, frame.seconds)
       herds.forEach((herd) => herd.commit())
+      riggedBosses.commit()
       healthBars.commit()
       halos.commit()
       crowns.commit()

@@ -1,8 +1,12 @@
-import type { Point } from './maths'
+import { clamp, type Point } from './maths'
+import type { Landmark } from './realmMap'
 import type { Enemy, Strike } from './state'
 
-export type Shape = Pick<Strike, 'shape' | 'effect' | 'centre' | 'heading' | 'length' | 'width' | 'mark'>
-export type Phrase = (boss: Enemy, player: Point, note: number, notes: number) => Shape[]
+export type Shape = Pick<Strike, 'shape' | 'effect' | 'centre' | 'heading' | 'length' | 'width' | 'mark' | 'hollow' | 'spread' | 'haven' | 'ride'>
+export type PhraseStart = { aim: number; target: Point; roll: number; arena: Landmark; before: Shape[] }
+export type Phrase = ((boss: Enemy, player: Point, note: number, notes: number, start: PhraseStart) => Shape[]) & { move?: string }
+
+export const move = (name: string, phrase: Phrase): Phrase => Object.assign(phrase, { move: name })
 
 const nowhere: Point = { x: 0, z: 1 }
 
@@ -27,3 +31,29 @@ export const aimed = (effect: 'dash' | 'beam' | 'shot', from: Point, at: Point, 
 
 export const starburst = (from: Point, points: number, twist: number) =>
   Array.from({ length: points }, (_, index) => line('shot', from, turned((index / points) * Math.PI * 2 + twist), 8, 0.5))
+
+export const arc = (centre: Point, angle: number, spread: number, hollow: number, reach: number): Shape => ({ shape: 'arc', effect: 'slam', centre: { ...centre }, heading: turned(angle), length: reach, width: reach, hollow, spread })
+export const wedge = (from: Point, angle: number, spread: number, reach: number) => arc(from, angle, spread, 0, reach)
+export const ring = (centre: Point, hollow: number, reach: number) => arc(centre, 0, Math.PI, hollow, reach)
+export const allBut = (haven: Point, room: number, centre: Point, reach: number): Shape => ({ ...ring(centre, room, reach), haven: { ...haven } })
+export const riding = (shape: Shape, ...ride: Point[]): Shape => ({ ...shape, ride })
+
+const outsideArc = ({ centre, heading, width, hollow = 0, spread = Math.PI, haven = centre }: Shape, point: Point) => {
+  const away = Math.hypot(point.x - centre.x, point.z - centre.z)
+  const fromEdges = Math.max(away - width, hollow - Math.hypot(point.x - haven.x, point.z - haven.z))
+  if (spread >= Math.PI) return fromEdges
+  const turn = bearing(centre, point) - Math.atan2(heading.x, heading.z)
+  const aside = Math.abs(Math.atan2(Math.sin(turn), Math.cos(turn))) - spread
+  return Math.max(fromEdges, away * (aside > Math.PI / 2 ? 1 : Math.sin(aside)))
+}
+
+export const distanceOutside = (strike: Shape, { x, z }: Point) => {
+  const { shape, centre, heading, length, width } = strike
+  const offsetX = x - centre.x
+  const offsetZ = z - centre.z
+  if (shape === 'circle') return Math.hypot(offsetX, offsetZ) - width
+  if (shape === 'arc') return outsideArc(strike, { x, z })
+  const along = offsetX * heading.x + offsetZ * heading.z
+  const across = Math.abs(offsetX * heading.z - offsetZ * heading.x)
+  return Math.hypot(along - clamp(along, 0, length), Math.max(0, across - width / 2))
+}

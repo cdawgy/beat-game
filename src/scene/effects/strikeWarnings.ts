@@ -10,12 +10,14 @@ const capacity = 160
 const warningHeight = 0.35
 const flashBars = 0.12
 const segments = 24
+const largestBrightFlash = 55
 
 export const createStrikeWarnings = (): EffectPart => {
   const geometry = new PlaneGeometry(1, 1, segments, segments).rotateX(-Math.PI / 2)
   const states = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(DynamicDrawUsage)
   const sizes = new InstancedBufferAttribute(new Float32Array(capacity * 2), 2).setUsage(DynamicDrawUsage)
-  geometry.setAttribute('strikeState', states).setAttribute('strikeSize', sizes)
+  const arcs = new InstancedBufferAttribute(new Float32Array(capacity * 4), 4).setUsage(DynamicDrawUsage)
+  geometry.setAttribute('strikeState', states).setAttribute('strikeSize', sizes).setAttribute('strikeArc', arcs)
   const material = new ShaderMaterial({
     vertexShader: strikeVertexShader,
     fragmentShader: strikeFragmentShader,
@@ -27,8 +29,15 @@ export const createStrikeWarnings = (): EffectPart => {
   const warnings = createInstances(geometry, material, capacity, true)
   warnings.mesh.renderOrder = 10
 
+  const setArc = (index: number, { centre, heading, hollow = 0, spread = Math.PI, haven = centre }: Strike) => {
+    const offsetX = haven.x - centre.x
+    const offsetZ = haven.z - centre.z
+    arcs.setXYZW(index, hollow, spread, offsetX * heading.z - offsetZ * heading.x, offsetX * heading.x + offsetZ * heading.z)
+  }
+
   const addWarning = (strike: Strike, barPosition: number) => {
-    const isCircle = strike.shape === 'circle'
+    const isArc = strike.shape === 'arc'
+    const isCircle = isArc || strike.shape === 'circle'
     const width = isCircle ? strike.width * 2 : strike.width
     const length = isCircle ? strike.width * 2 : strike.length
     const forward = isCircle ? 0 : length / 2
@@ -36,7 +45,7 @@ export const createStrikeWarnings = (): EffectPart => {
       x: strike.centre.x + strike.heading.x * forward,
       y: warningHeight,
       z: strike.centre.z + strike.heading.z * forward,
-      yaw: isCircle ? 0 : yawTowards(strike.heading),
+      yaw: isCircle && !isArc ? 0 : yawTowards(strike.heading),
       scaleX: width,
       scaleY: 1,
       scaleZ: length,
@@ -44,8 +53,10 @@ export const createStrikeWarnings = (): EffectPart => {
     if (index < 0) return
     const progress = Math.min(1, Math.max(0, (barPosition - strike.callBar) / (strike.hitBar - strike.callBar)))
     const flash = strike.hasLanded ? Math.max(0, 1 - Math.max(0, barPosition - strike.hitBar) / flashBars) : -1
-    states.setXYZW(index, isCircle ? 1 : 0, progress, flash, strike.mark === 'gold' ? 2 : strike.effect === 'shot' ? 1 : 0)
+    states.setXYZW(index, isArc ? 2 : isCircle ? 1 : 0, progress, flash, strike.mark === 'gold' ? 2 : strike.effect === 'shot' ? 1 : 0)
     sizes.setXY(index, width, length)
+    if (isArc) setArc(index, strike)
+    else arcs.setX(index, strike.source?.attack && width * length > largestBrightFlash ? 1 : 0)
   }
 
   return {
@@ -58,6 +69,7 @@ export const createStrikeWarnings = (): EffectPart => {
       warnings.commit()
       states.needsUpdate = true
       sizes.needsUpdate = true
+      arcs.needsUpdate = true
     },
   }
 }

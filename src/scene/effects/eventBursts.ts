@@ -1,6 +1,7 @@
 import { isBossKind } from '../../world/creatures'
 import type { Point } from '../../world/maths'
 import type { BattleEvents, Strike } from '../../world/state'
+import { onward } from '../../world/strikeShapes'
 import { usualLooks } from '../creatures/catalogue'
 import type { Burst } from '../creatures/creature'
 import type { Frame } from '../frame'
@@ -30,6 +31,10 @@ const landingDust = glowing('#b9a68c', 0.9)
 const dustPuffs = 26
 
 const pointOnStrike = (strike: Strike, share: number): Point => {
+  if (strike.shape === 'arc') {
+    const { centre, heading, hollow = 0, spread = Math.PI, width } = strike
+    return onward(centre, Math.atan2(heading.x, heading.z) + (share * 2 - 1) * spread, Math.max(hollow + 1, width * 0.75))
+  }
   if (strike.shape === 'line') {
     const along = share * strike.length
     return { x: strike.centre.x + strike.heading.x * along, z: strike.centre.z + strike.heading.z * along }
@@ -59,7 +64,7 @@ export const createEventBursts = (): EffectPart => {
     const places = 7
     for (let place = 0; place < places; place++) {
       const { x, z } = pointOnStrike(strike, (place + 0.5) / places)
-      burst(pool, { x, y: 0.4, z, count: 3, speed: 4, lift: 4, life: 0.55, size: 0.8, from: dust, to: dustFading, gravity: 6, spread: strike.width / 3 })
+      burst(pool, { x, y: 0.4, z, count: 3, speed: 4, lift: 4, life: 0.55, size: 0.8, from: dust, to: dustFading, gravity: 6, spread: strike.shape === 'arc' ? 1.5 : strike.width / 3 })
       burst(pool, { x, y: 0.4, z, count: 2, speed: 8, lift: 10, life: 0.35, size: 0.22, from: sparks })
     }
   }

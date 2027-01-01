@@ -5,6 +5,7 @@ import { createArrows } from './arrows'
 import { createArsenal } from './arsenal/createArsenal'
 import { createBlastWave } from './blastWave'
 import { createBolts } from './bolts'
+import { createBossImpacts } from './bossImpacts'
 import { createBreakables } from './breakables'
 import { createCaptivePart } from './captive/createCaptivePart'
 import { createCoins } from './coins'
@@ -45,6 +46,7 @@ export const createEffects = (): ReactiveLayer => {
     createPowerRings(),
     createBlastWave(flashLight),
     createEventBursts(),
+    createBossImpacts(flashLight),
     createBossArrivalRing(),
     createCaptivePart(flashLight),
     flashLight,

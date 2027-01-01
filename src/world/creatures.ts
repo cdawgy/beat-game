@@ -2,10 +2,11 @@ import { bosses } from '../bosses/bossList'
 import { enemies, enemyRoles } from '../enemies/enemyList'
 import type { EnemyType } from '../enemies/enemyType'
 import { headingBetween, type Point } from './maths'
+import type { Landmark } from './realmMap'
 import type { Realm } from './realms/realm'
 import type { Battle, BossKind, CallerRole, Enemy, EnemyKind, EnemyRole } from './state'
 
-export type Traits = { health: number; touchDamage: number; strikeDamage: number; radius: number; hop: number; shoveability: number; worth: number; comfortableDistance: number; mostAtOnce: number; flies?: boolean; isLarge?: boolean; opposes?: boolean }
+export type Traits = { health: number; touchDamage: number; strikeDamage: number; radius: number; hop: number; shoveability: number; worth: number; comfortableDistance: number; mostAtOnce: number; flies?: boolean; isLarge?: boolean; opposes?: boolean; step?: (enemy: Enemy, player: Point, stride: number, surroundings: { arena: Landmark; others: Enemy[] }) => Point | null }
 
 export const enemyTypes: Record<EnemyRole, EnemyType> = enemies
 export const traits: Record<EnemyKind, Traits> = { ...enemies, ...bosses }

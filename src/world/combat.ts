@@ -17,6 +17,7 @@ export type Craft = { attack: (attack: Attack) => void; advance?: (moment: Craft
 const burnSeconds = 1.5
 const bossResistance = 0.4
 const deepestChill = 0.85
+const damageShareAloft = 0.1
 
 export const heal = (battle: Battle, amount: number) => {
   if (battle.outcome === 'undecided') battle.health = Math.min(battle.fullHealth, battle.health + amount)
@@ -40,7 +41,7 @@ export const burn = (enemy: Enemy, damagePerSecond: number, seconds: number, isV
   enemy.burnSecondsLeft = Math.max(enemy.burnSecondsLeft, seconds)
 }
 
-export const damageShared = (battle: Battle, enemy: Enemy, damage: number) => damage * (twistOf(battle)?.damageShare?.(battle, enemy) ?? 1)
+export const damageShared = (battle: Battle, enemy: Enemy, damage: number) => damage * (enemy.isAloft ? damageShareAloft : 1) * (twistOf(battle)?.damageShare?.(battle, enemy) ?? 1)
 
 export const strike = (battle: Battle, enemy: Enemy, from: Point, damage: number, shoveStrength: number, events: BattleEvents) => {
   const isCritical = Math.random() < criticalChance(battle.loadout) + (heroOf(battle).criticalChance ?? 0)

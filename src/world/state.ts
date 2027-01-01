@@ -12,6 +12,7 @@ import type { Climb } from './climb/climbClock'
 import type { ComingBlast, PowerId, PowersLeft } from './powers'
 import type { Quest } from './quest'
 import type { Rhythms } from './rhythm'
+import type { Shape } from './strikeShapes'
 import type { TwistMood } from './twists/phraseClock'
 import type { TwistState } from './twists/twist'
 
@@ -39,11 +40,19 @@ export type Enemy = {
   axeReadyAtBar: number
   slowedShare: number
   slowedSecondsLeft: number
+  attack?: BossAttack
+  ride?: RideStop[]
+  isAloft?: boolean
+  turnedAtBar?: number
+  hasBroken?: boolean
 }
+
+export type BossAttack = { move: string; startBar: number; aim: number; target: Point; roll: number; count: number; notes: { callBar: number; aim: number; shapes: Shape[] }[] }
+export type RideStop = { bar: number; point: Point }
 
 export type Strike = {
   kind: EnemyKind | null
-  shape: 'line' | 'circle'
+  shape: 'line' | 'circle' | 'arc'
   effect: 'dash' | 'beam' | 'slam' | 'leap' | 'shot'
   source: Enemy | null
   centre: Point
@@ -55,6 +64,10 @@ export type Strike = {
   hitBar: number
   hasLanded: boolean
   mark?: 'gold'
+  hollow?: number
+  spread?: number
+  haven?: Point
+  ride?: Point[]
 }
 
 export type EnemyShot = { position: Point; heading: Point; damage: number; secondsLeft: number }
@@ -118,6 +131,7 @@ export type BattleEvents = {
   drumBeats: DrumBeat[]
   bossArrived: BossKind | null
   bossFell: Point | null
+  bossTurned: { kind: BossKind; position: Point } | null
   eliteArrived: CallerRole | null
   smashed: Point[]
   powersGained: PowerId[]
@@ -208,5 +222,5 @@ export type Battle = {
 }
 
 export const createEvents = (): BattleEvents => ({
-  deaths: [], hits: [], landed: [], flames: [], bolts: [], sweeps: [], blasts: [], hasDodged: false, hasRisen: false, cues: [], damageTaken: 0, gemsCollected: [], goldCollected: 0, hasDrunkPotion: false, gateOpened: null, questStepDone: null, questFinished: false, drumBeats: [], bossArrived: null, bossFell: null, eliteArrived: null, smashed: [], powersGained: [], blastCalledAtBar: null, blastAt: null, wallBroken: null, captiveStirred: null, heroFreed: null, heroNamed: null, hasEnteredRealm: false, groundCracked: null, groundFell: null, playerFell: null, summitCracked: null, carriedOff: null, twist: [],
+  deaths: [], hits: [], landed: [], flames: [], bolts: [], sweeps: [], blasts: [], hasDodged: false, hasRisen: false, cues: [], damageTaken: 0, gemsCollected: [], goldCollected: 0, hasDrunkPotion: false, gateOpened: null, questStepDone: null, questFinished: false, drumBeats: [], bossArrived: null, bossFell: null, bossTurned: null, eliteArrived: null, smashed: [], powersGained: [], blastCalledAtBar: null, blastAt: null, wallBroken: null, captiveStirred: null, heroFreed: null, heroNamed: null, hasEnteredRealm: false, groundCracked: null, groundFell: null, playerFell: null, summitCracked: null, carriedOff: null, twist: [],
 })

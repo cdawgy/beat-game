@@ -7,6 +7,7 @@ import { currentRealm, currentZone, threatMinutes } from './progress'
 import { pursuitField } from './pursuit'
 import { hasSpawning, spawnPressure } from './quests/questPressure'
 import { hordeGain } from './relics'
+import { rideAlong } from './riding'
 import { holdEnemy } from './seals'
 import { findSpawnPoint } from './spawning'
 import type { Battle, CallerRole, Enemy, EnemyKind, EnemyRole } from './state'
@@ -124,7 +125,13 @@ const oppositeStep = (enemy: Enemy, partner: Enemy, player: Point, stride: numbe
 const hopStep = (battle: Battle, enemy: Enemy, player: Point, stride: number): Point => {
   const partner = traits[enemy.kind].opposes ? battle.enemies.find(({ kind }) => kind === enemy.kind) : undefined
   if (partner && partner !== enemy) return oppositeStep(enemy, partner, player, stride)
+  const own = traits[enemy.kind].step?.(enemy, player, stride, { arena: mapOf(battle).arena, others: battle.enemies })
   const distance = distanceBetween(enemy.position, player)
+  if (own) {
+    const towardPlayer = headingBetween(enemy.position, player)
+    enemy.facing = Math.atan2(towardPlayer.x, towardPlayer.z)
+    return own
+  }
   if (enemy.home && distance > wardenSight) return roamStep(enemy, enemy.home, stride)
   const { hop, comfortableDistance, flies } = traits[enemy.kind]
   const field = pursuitField(battle, player)
@@ -157,6 +164,7 @@ export const moveEnemies = (battle: Battle, player: Point, from: number, to: num
     const drift = driftStep(enemy, seconds)
     const push = twist?.enemyPush?.(battle, enemy)
     if (push) Object.assign(drift, { x: drift.x + push.x * seconds, z: drift.z + push.z * seconds })
+    if (rideAlong(battle, enemy, to)) continue
     const step = enemy.dash ? dashStep(enemy, enemy.dash, seconds) : enemy.rootedUntilBar <= to ? hopStep(battle, enemy, player, stride * pace) : nowhere
     takeStep(battle, enemy, drift, step)
   }

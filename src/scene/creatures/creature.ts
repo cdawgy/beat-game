@@ -1,5 +1,6 @@
 import { BufferAttribute, type BufferGeometry } from 'three'
 import { combine } from './parts'
+import type { Rig } from './rig/rig'
 
 export type GaitStyle = 'hop' | 'stomp' | 'lumber' | 'scuttle' | 'gallop' | 'hover' | 'flutter'
 
@@ -11,9 +12,9 @@ export type Burst = { colour: string; glow: number }
 
 export type Risen = { look: Creature; leftBehind: Creature }
 
-export type Creature = { build: () => BufferGeometry[]; gait: Gait; scale?: number; wings?: Wings; isGhostly?: boolean; burst?: Burst; risen?: Risen; twin?: Creature }
+export type Creature = { build: () => BufferGeometry[]; gait: Gait; scale?: number; wings?: Wings; isGhostly?: boolean; burst?: Burst; risen?: Risen; twin?: Creature; rig?: Rig }
 
-const addFlapWeights = (geometry: BufferGeometry, wings?: Wings) => {
+export const addFlapWeights = (geometry: BufferGeometry, wings?: Wings) => {
   const places = geometry.getAttribute('position')
   const weightOf = (vertex: number) =>
     wings && places.getY(vertex) > wings.floor ? Math.max(Math.abs(places.getX(vertex)) - wings.root, 0) * wings.strength : 0

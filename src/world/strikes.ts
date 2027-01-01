@@ -1,29 +1,21 @@
-import { bosses } from '../bosses/bossList'
-import type { Boss } from '../bosses/boss'
 import { enemies } from '../enemies/enemyList'
+import { callBoss } from './bossCalls'
+import { callStrikes, eliteStrength } from './callStrikes'
 import { isCloseShave, rewardShave } from './closeShave'
-import { createEnemy, damageGrowth, isMiniBoss, livingBosses, traits } from './creatures'
-import { callersNow, raisePack } from './enemies'
+import { damageGrowth, isMiniBoss, livingBosses, traits } from './creatures'
+import { callersNow } from './enemies'
 import { distanceBetween, type Point } from './maths'
 import { callerInBar, stepsPerBar } from './rhythm'
-import { threatMinutes } from './progress'
 import { kindAt, mapOf } from './mapOf'
-import type { Battle, BattleEvents, Enemy, Strike } from './state'
+import type { Battle, BattleEvents, Strike } from './state'
 import { keepOnLand } from './walking'
 import { twistOf } from './twists/twistList'
-import { nearby, type Shape } from './strikeShapes'
+import { distanceOutside } from './strikeShapes'
 
 const bodyRadius = 0.55
 const shotSpeed = 21
 const shotSeconds = 2
 const lingerBars = 0.12
-const eliteStrength = 1.3
-
-const callStrikes = (battle: Battle, source: Enemy, shapes: Shape[], callBar: number) => {
-  source.rootedUntilBar = callBar + 1
-  const damage = traits[source.kind].strikeDamage * damageGrowth(battle) * (source.isElite ? eliteStrength : 1)
-  shapes.forEach((shape) => battle.strikes.push({ ...shape, damage, kind: source.kind, source, callBar, hitBar: callBar + 1, hasLanded: false }))
-}
 
 export const callAttacks = (battle: Battle, player: Point, from: number, to: number, events: BattleEvents) => {
   for (let step = Math.floor(from * stepsPerBar) + 1; step <= to * stepsPerBar; step++) {
@@ -36,18 +28,7 @@ export const callAttacks = (battle: Battle, player: Point, from: number, to: num
     const callBar = step / stepsPerBar
     if (twistOf(battle)?.mayCall?.(battle, callBar) === false) continue
     if (kind === 'boss') {
-      const boss = calling[note % calling.length]
-      const { phrases, belowHalf = [], guards, summons }: Boss = bosses[boss.kind]
-      if (note === 0) boss.isBelowHalf = boss.health <= boss.fullHealth / 2
-      const round = boss.isBelowHalf ? [...phrases, ...belowHalf] : phrases
-      const phrase = round[Math.floor(bar / 2) % round.length]
-      const shapes = phrase(boss, player, note, battle.rhythms.boss.length)
-      callStrikes(battle, boss, shapes, callBar)
-      const summoned = shapes.length ? summons?.find((summon) => summon.phrase === phrase) : undefined
-      if (summoned) raisePack(battle, summoned.kind, twistOf(battle)?.summonPoint?.(battle, boss.position) ?? summoned.at(boss.position, player))
-      if (guards && note === 0) {
-        for (let guard = 0; guard < guards.count; guard++) battle.enemies.push(createEnemy(guards.kind, nearby(boss.position, 4), threatMinutes(battle)))
-      }
+      if (!callBoss(battle, calling, player, note, bar, callBar, events)) continue
     } else {
       const { reach, strike, strikeAsMiniBoss = strike } = enemies[kind].call
       const ready = battle.enemies
@@ -65,6 +46,7 @@ export const callAttacks = (battle: Battle, player: Point, from: number, to: num
 
 export const isInside = (strike: Strike, player: Point) => {
   if (strike.shape === 'circle') return distanceBetween(strike.centre, player) < strike.width + bodyRadius * 0.4
+  if (strike.shape === 'arc') return distanceOutside(strike, player) < bodyRadius * 0.4
   const offsetX = player.x - strike.centre.x
   const offsetZ = player.z - strike.centre.z
   const along = offsetX * strike.heading.x + offsetZ * strike.heading.z
@@ -103,7 +85,7 @@ export const landStrikes = (battle: Battle, player: Point, bar: number, seconds:
   battle.enemyShots = battle.enemyShots.filter((shot) => shot.secondsLeft > 0)
   const twist = twistOf(battle)
   for (const enemy of battle.enemies) {
-    if (twist?.mayTouch?.(battle, enemy) === false) continue
+    if (enemy.ride || twist?.mayTouch?.(battle, enemy) === false) continue
     const reach = traits[enemy.kind].radius * (isMiniBoss(enemy) ? 1.4 : 1) + (enemy.dash ? enemy.dash.width / 4 : 0) + bodyRadius
     if (distanceBetween(enemy.position, player) > reach) continue
     damage = Math.max(damage, traits[enemy.kind][enemy.dash ? 'strikeDamage' : 'touchDamage'] * damageGrowth(battle) * (enemy.isElite ? eliteStrength : 1))

@@ -29,6 +29,7 @@ import { damageTakenShare, dodgeChance, drainChance, healingPerSecond, learningG
 import { barsBetweenVariations, varyRhythms, writeRhythms } from './rhythm'
 import { countStillness, standFastShare } from './standFast'
 import { createEvents, type Battle, type BattleEvents, type Enemy } from './state'
+import { breakBosses, waitOutBosses } from './bossCalls'
 import { callAttacks, landStrikes } from './strikes'
 import { twistOf } from './twists/twistList'
 import { advanceCrafts, announceAttacks, attackOnRhythm, fadeHolyGround, flyArrows, spreadShockwaves, swingAxes } from './weapons'
@@ -345,6 +346,7 @@ export const updateBattle = (battle: Battle, player: Player, barPosition: number
   heal(battle, healingPerSecond(battle.loadout) * seconds)
   restInShallows(battle, player.position, seconds)
   twistOf(battle)?.advance({ battle, map: mapOf(battle), player, from, to, seconds, events })
+  breakBosses(battle, to, events)
   const damage = landStrikes(battle, player.position, to, seconds, events)
   if (damage > 0 && canBeHurt(battle)) sufferHit(battle, player.position, damage, events)
   const pain = painOfDeepWater(battle, player.position, from, to, seconds)
@@ -372,6 +374,7 @@ export const waitOutPause = (battle: Battle, barPosition: number) => {
   battle.placed.forEach((each) => (each.startsAtBar += waited))
   battle.echoes.forEach((echo) => (echo.bar += waited))
   battle.enemies.forEach((enemy) => (enemy.rootedUntilBar += waited))
+  waitOutBosses(battle, waited)
   for (const pickup of battle.pickups) if (pickup.droppedAtBar !== undefined) pickup.droppedAtBar += waited
   battle.comfortReadyAtBar += waited
   waitForNextBeat(battle, barPosition)

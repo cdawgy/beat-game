@@ -1,5 +1,7 @@
 import type { Creature } from '../../scene/creatures/creature'
 import { bothSides, cone, part } from '../../scene/creatures/parts'
+import { joint, sided } from '../../scene/creatures/rig/rig'
+import { rig } from './motion'
 import { block, limb, mirror, orb, ringOf, sheet, spike } from '../../scene/creatures/shapes'
 
 const ghost = '#b9d8f5'
@@ -16,20 +18,17 @@ const scythe = (side: number) => [
 
 const wraith = () => [
   part(cone(1.4, 3.2, 8), ghost, { at: [0, 2.4, 0] }),
-  orb(1.05, ghost, [0, 3.9, 0], [1, 1, 1.05]),
-  part(cone(0.75, 1.8, 5), violet, { at: [0, 4.65, -0.85], turn: [-0.95, 0, 0] }),
-  orb(0.72, hollow, [0, 3.85, 0.62]),
+  ...joint('head', [orb(1.05, ghost, [0, 3.9, 0], [1, 1, 1.05]), part(cone(0.75, 1.8, 5), violet, { at: [0, 4.65, -0.85], turn: [-0.95, 0, 0] }), orb(0.72, hollow, [0, 3.85, 0.62])]),
   orb(0.34, violet, [0, 2.7, 1], [1, 1.3, 0.6], 2.8),
-  ...ringOf(5, (angle) => spike([Math.sin(angle) * 0.6, 4.7, Math.cos(angle) * 0.5], [Math.sin(angle) * 1.4, 6, Math.cos(angle) * 1.1], 0.16, moonGlow, 2)),
+  ...joint('head', ringOf(5, (angle) => spike([Math.sin(angle) * 0.6, 4.7, Math.cos(angle) * 0.5], [Math.sin(angle) * 1.4, 6, Math.cos(angle) * 1.1], 0.16, moonGlow, 2))),
   ...bothSides((side) => [
-    block([0.3, 0.2, 0.12], moonGlow, mirror(side, [0.27, 4, 1.32]), [0, 0, side * 0.4], 3.8),
+    ...joint('head', [block([0.3, 0.2, 0.12], moonGlow, mirror(side, [0.27, 4, 1.32]), [0, 0, side * 0.4], 3.8)]),
     spike(mirror(side, [0.7, 4.2, -0.2]), mirror(side, [2.3, 5.1, -1]), 0.45, ghostShade),
-    limb(mirror(side, [0.9, 3.4, 0.2]), mirror(side, [2.2, 2.9, 0.65]), 0.36, 0.16, ghostShade),
-    ...[-0.2, 0.15].map((spread) => spike(mirror(side, [2.2, 2.9, 0.65]), mirror(side, [2.3 + spread, 2.3, 1.45]), 0.1, ghost, 1.3)),
-    ...scythe(side),
+    ...joint(sided('arm', side), [limb(mirror(side, [0.9, 3.4, 0.2]), mirror(side, [2.2, 2.9, 0.65]), 0.36, 0.16, ghostShade), ...[-0.2, 0.15].map((spread) => spike(mirror(side, [2.2, 2.9, 0.65]), mirror(side, [2.3 + spread, 2.3, 1.45]), 0.1, ghost, 1.3))]),
+    ...joint(sided('scythe', side), scythe(side)),
   ]),
-  ...ringOf(7, (angle) => spike([Math.sin(angle) * 0.85, 1.3, Math.cos(angle) * 0.85], [Math.sin(angle) * 1.5, -0.2, Math.cos(angle) * 1.5 - 0.5], 0.36, ghostShade)),
-  ...ringOf(6, (angle) => orb(0.14, moonGlow, [Math.sin(angle) * 2, 0.9, Math.cos(angle) * 2], [1, 1, 1], 2.8)),
+  ...joint('hem', ringOf(7, (angle) => spike([Math.sin(angle) * 0.85, 1.3, Math.cos(angle) * 0.85], [Math.sin(angle) * 1.5, -0.2, Math.cos(angle) * 1.5 - 0.5], 0.36, ghostShade))),
+  ...joint('lights', ringOf(6, (angle) => orb(0.14, moonGlow, [Math.sin(angle) * 2, 0.9, Math.cos(angle) * 2], [1, 1, 1], 2.8))),
 ]
 
-export const look: Creature = { build: wraith, gait: { style: 'hover', height: 0.5, elevation: 0.4 }, isGhostly: true, scale: 1.2, burst: { colour: '#a98bff', glow: 1.8 } }
+export const look: Creature = { build: wraith, gait: { style: 'hover', height: 0.5, elevation: 0.4 }, isGhostly: true, scale: 1.2, burst: { colour: '#a98bff', glow: 1.8 }, rig }

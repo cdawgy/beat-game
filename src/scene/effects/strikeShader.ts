@@ -4,12 +4,15 @@ export const strikeVertexShader = `
   ${terrainShader}
   attribute vec4 strikeState;
   attribute vec2 strikeSize;
+  attribute vec4 strikeArc;
   varying vec4 state;
   varying vec2 size;
   varying vec2 spot;
+  varying vec4 arc;
 
   void main() {
     state = strikeState;
+    arc = strikeArc;
     size = strikeSize;
     spot = position.xz + 0.5;
     gl_Position = drapedPosition(position);
@@ -24,6 +27,7 @@ export const strikeFragmentShader = `
   varying vec4 state;
   varying vec2 size;
   varying vec2 spot;
+  varying vec4 arc;
 
   void main() {
     float isCircle = state.x;
@@ -35,7 +39,19 @@ export const strikeFragmentShader = `
 
     float edgeDistance;
     float reached;
-    if (isCircle > 0.5) {
+    float havenRim = 0.0;
+    if (isCircle > 1.5) {
+      vec2 offset = (spot - 0.5) * size;
+      float away = length(offset);
+      float fromHaven = length(offset - arc.zw) - arc.x;
+      float sideways = arc.y < 3.14 ? away * sin(clamp(arc.y - abs(atan(offset.x, offset.y)), -1.57, 1.57)) : 1000.0;
+      float fromHollow = arc.x > 0.0 ? fromHaven : 1000.0;
+      edgeDistance = min(min(size.x * 0.5 - away, fromHollow), sideways);
+      if (edgeDistance < 0.0) discard;
+      bool isHaven = length(arc.zw) > 0.01;
+      reached = isHaven || arc.x <= 0.0 ? away / (size.x * 0.5) : (away - arc.x) / (size.x * 0.5 - arc.x);
+      havenRim = isHaven ? 1.0 - smoothstep(0.3, 0.55, fromHollow) : 0.0;
+    } else if (isCircle > 0.5) {
       float fromCentre = length(spot - 0.5) * 2.0;
       if (fromCentre > 1.0) discard;
       edgeDistance = (1.0 - fromCentre) * size.x * 0.5;
@@ -51,6 +67,7 @@ export const strikeFragmentShader = `
     float filled = 1.0 - step(progress, reached);
     float front = filled * (1.0 - smoothstep(0.0, 0.5, (progress - reached) * (isCircle > 0.5 ? size.x * 0.5 : size.y)));
     float rim = paleRim * (1.0 - isGold) * (1.0 - smoothstep(outlineWidth * 0.5, outlineWidth * 0.5 + 0.04, edgeDistance));
+    rim = max(rim, havenRim);
     float lightness = mix(1.0, 0.6, isShot);
 
     vec3 colour = markColour * (0.72 + outline * (0.35 + beatPulse * 0.25) + front * 0.3);
@@ -59,8 +76,9 @@ export const strikeFragmentShader = `
     alpha = max(alpha, outline * 0.98) * lightness;
 
     if (flash >= 0.0) {
-      colour = mix(markColour * 1.6, vec3(3.0, 1.2, 1.0), flash * flash);
-      alpha = sqrt(flash) * mix(0.85, 0.6, isShot);
+      float isWide = isCircle > 1.5 ? 1.0 : arc.x;
+      colour = mix(markColour * mix(1.6, 1.2, isWide), mix(vec3(3.0, 1.2, 1.0), vec3(1.25, 0.5, 0.36), isWide), flash * flash);
+      alpha = sqrt(flash) * mix(mix(0.85, 0.6, isShot), 0.62, isWide);
     }
 
     gl_FragColor = vec4(colour, alpha);
