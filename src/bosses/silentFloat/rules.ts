@@ -31,7 +31,7 @@ const isOffStreet = (parade: Parade, point: Point) =>
   Math.min(distanceToLeg(point, parade.from, parade.ahead, beforeCorner), distanceToLeg(point, cornerOf(parade), parade.ahead + (parade.way * Math.PI) / 2, Infinity)) > fromMiddle - 0.1
 
 export const silentFloat: Boss = {
-  description: 'Marches two rows of blows down a street that turns a corner, throws streamers and runs away with itself. At half its health its nails fly out and its mouth falls open.',
+  description: 'Marches two rows of blows down a street that turns a corner, and throws streamers. At half its health its nails fly out, its mouth falls open and it runs away with itself.',
   health: 7000, touchDamage: 20, strikeDamage: 28, radius: 2.6, hop: 0.2, shoveability: 0, worth: 0, comfortableDistance: 11, mostAtOnce: 1, turns: true,
   phrases: [
     move('procession', (boss, _, note, __, { target, roll, arena, before }) => {

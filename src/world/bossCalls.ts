@@ -33,10 +33,12 @@ const startTurning = (calling: Enemy[], bar: number, events: BattleEvents) => {
 
 const isTurning = ({ turnedAtBar }: Enemy, callBar: number) => turnedAtBar !== undefined && callBar < turnedAtBar + barsOfTurning - 0.001
 
+const groundOf = (battle: Battle) => ({ arena: mapOf(battle).arena, gateZ: mapOf(battle).arenaEntrance.z })
+
 const startOf = (battle: Battle, calling: Enemy[], boss: Enemy, player: Point, bar: number): Omit<PhraseStart, 'before' | 'callBar'> => {
   const shared = calling.find(({ attack }) => attack?.startBar === bar)?.attack
   const { aim, target, roll } = shared ?? { aim: bearing(boss.position, player), target: { ...player }, roll: Math.random() }
-  return { aim, target, roll, arena: mapOf(battle).arena }
+  return { aim, target, roll, ...groundOf(battle) }
 }
 
 const stillLanding = (attack: BossAttack | undefined, callBar: number): BossAttack | undefined => {
@@ -49,13 +51,13 @@ const stillLanding = (attack: BossAttack | undefined, callBar: number): BossAtta
 const shapesOf = (battle: Battle, calling: Enemy[], boss: Enemy, phrase: Phrase, player: Point, note: number, bar: number, callBar: number): Shape[] => {
   const { length } = battle.rhythms.boss
   const { move } = phrase
-  if (!move) return phrase(boss, player, note, length, { aim: 0, target: player, roll: 0, arena: mapOf(battle).arena, before: [], callBar })
+  if (!move) return phrase(boss, player, note, length, { aim: 0, target: player, roll: 0, ...groundOf(battle), before: [], callBar })
   const start = startOf(battle, calling, boss, player, bar)
   const isNew = boss.attack?.startBar !== bar
   if (isNew) rulesOf(boss).beforePhrase?.(boss, player, { ...start, callBar })
-  const { arena, ...kept } = isNew ? { ...start, aim: calling.length > 1 ? start.aim : bearing(boss.position, player) } : start
+  const { arena, gateZ, ...kept } = isNew ? { ...start, aim: calling.length > 1 ? start.aim : bearing(boss.position, player) } : start
   const attack = isNew || !boss.attack ? (boss.attack = { move, startBar: bar, ...kept, count: Math.ceil((length - note) / calling.length), notes: [], unfinished: stillLanding(boss.attack, callBar) }) : boss.attack
-  const shapes = phrase(boss, player, note, length, { arena, ...kept, before: attack.notes.at(-1)?.shapes ?? [], callBar })
+  const shapes = phrase(boss, player, note, length, { arena, gateZ, ...kept, before: attack.notes.at(-1)?.shapes ?? [], callBar })
   const dash = shapes.find(({ effect }) => effect === 'dash')
   attack.notes.push({ callBar, aim: dash ? Math.atan2(dash.heading.x, dash.heading.z) : bearing(boss.position, player), shapes })
   planRide(boss, shapes, callBar + 1)

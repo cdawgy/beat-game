@@ -1,5 +1,6 @@
 import type { Point } from '../../world/maths'
 import type { Landmark } from '../../world/realmMap'
+import type { Enemy } from '../../world/state'
 import { circle, line, move, onward, turned } from '../../world/strikeShapes'
 import { through } from '../aim'
 import type { Boss } from '../boss'
@@ -10,6 +11,7 @@ const marchWidth = 3
 const sideLengths = [8, 8, 14, 14, 20, 20, 26]
 const roomAtWall = 2
 const shortestSide = 3
+const litters = new WeakMap<Enemy, Point>()
 
 const reachInside = ({ position, radius }: Landmark, from: Point, heading: Point) => {
   const x = from.x - position.x
@@ -34,7 +36,12 @@ export const termiteMother: Boss = {
     }),
   ],
   belowHalf: [brood],
-  step: ({ isBelowHalf }) => (isBelowHalf ? { x: 0, z: 0 } : null),
+  step: (boss) => {
+    if (!boss.isBelowHalf) return null
+    const litter = litters.get(boss) ?? { ...boss.position }
+    litters.set(boss, litter)
+    return { x: litter.x - boss.position.x, z: litter.z - boss.position.z }
+  },
   guards: { kind: 'footman', count: 3 },
   summons: [{ phrase: brood, kind: 'swarmling', at: (boss) => boss }],
 }

@@ -13,7 +13,7 @@ const huntingPace = 1.6
 
 export const deepBat: Boss = {
   description: 'Sends out calls, strikes where it heard you and where you are now, and claps its wings shut on you, the outside first. At half its health its ears fold flat, it drops low and swoops.',
-  health: 12500, touchDamage: 16, strikeDamage: 22, radius: 2, hop: 0.7, shoveability: 0, worth: 0, comfortableDistance: 9, mostAtOnce: 1, flies: true, turns: true,
+  health: 8500, touchDamage: 16, strikeDamage: 22, radius: 2, hop: 0.7, shoveability: 0, worth: 0, comfortableDistance: 9, mostAtOnce: 1, flies: true, turns: true,
   phrases: [
     move('call', (boss, _, note) => starburst(boss.position, 10, note * 0.31)),
     move('answer', (_, player, __, ___, { before }) => {

@@ -13,7 +13,9 @@ export const main = ([only, oneRealm]: string[]) => {
         bar += step * perSecond
         movePlayer(player, battle, bot(battle, player, bar, perSecond, t), step)
         const was = battle.enemies.find((e: any) => e.attack)?.dash?.distanceLeft ?? 0, { arena } = mapOf(battle)
-        for (const s of updateBattle(battle, player, bar, step).landed as any[]) if (s.effect === 'dash' && s.source?.attack) (process.env.SHOW && Math.hypot(s.source.position.x - s.centre.x, s.source.position.z - s.centre.z) > 3 && console.log(bar.toFixed(2), 'gap', Math.hypot(s.source.position.x - s.centre.x, s.source.position.z - s.centre.z).toFixed(1), 'still dashing', was.toFixed(1), 'from centre', Math.hypot(s.source.position.x - arena.position.x, s.source.position.z - arena.position.z).toFixed(1), 'lane from centre', Math.hypot(s.centre.x - arena.position.x, s.centre.z - arena.position.z).toFixed(1), 'radius', arena.radius, JSON.stringify(battle.rhythms.boss))), gaps.push(Math.hypot(s.source.position.x - s.centre.x, s.source.position.z - s.centre.z))
+        const stood = new Map(battle.enemies.map((e: any) => [e, { ...e.position }]))
+        const gapOf = (s: any) => { const at: any = stood.get(s.source) ?? s.source.position; return Math.hypot(at.x - s.centre.x, at.z - s.centre.z) }
+        for (const s of updateBattle(battle, player, bar, step).landed as any[]) if (s.effect === 'dash' && s.source?.attack) (process.env.SHOW && gapOf(s) > 3 && console.log(bar.toFixed(2), 'gap', gapOf(s).toFixed(1), 'still dashing', was.toFixed(1), 'from centre', Math.hypot(s.source.position.x - arena.position.x, s.source.position.z - arena.position.z).toFixed(1), 'lane from centre', Math.hypot(s.centre.x - arena.position.x, s.centre.z - arena.position.z).toFixed(1), 'radius', arena.radius, JSON.stringify(battle.rhythms.boss))), gaps.push(gapOf(s))
         battle.health = battle.fullHealth; if (battle.outcome === 'defeated') battle.outcome = 'undecided'
         settle(battle)
         if (battle.stage === 'bossDefeated' || battle.outcome === 'victorious') break

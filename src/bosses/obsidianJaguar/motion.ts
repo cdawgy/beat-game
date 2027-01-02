@@ -60,7 +60,7 @@ const shatter: Motion = {
     const posted = (distance: number, height: number, spin: number): Keys =>
       Object.fromEntries(
         pieces.map(([name, ray, back]) => {
-          const { x, z } = onward(target, rayAngle(aim, ray), distance)
+          const { x, z } = onward(notes[0].shapes[0]?.centre ?? target, rayAngle(aim, ray), distance)
           const at: Triple = [x, name.startsWith('leg') ? height + 1.6 : height, z]
           return [name, { at, turn: [0, (ray * Math.PI * 2) / 5 + back + spin, 0], stretch: [1.35, 1.35, 1.35], glow: 0.6 } satisfies Key]
         }),
