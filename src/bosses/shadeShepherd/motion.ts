@@ -47,7 +47,7 @@ const crook: Motion = {
   recover: 0.6,
   faces: 'start',
   impact: { colour: '#d8c8ff', glow: 1.4, height: 2, width: 0.6 },
-  keys: ({ note, isLast, isTurned, attack: { roll } }) => {
+  keys: ({ note, isLast, isTurned, aside, attack: { roll } }) => {
     const side = hookSide(roll)
     const yaw = side * 0.34
     const level = (length: number, reach: number, lean = 1.4, glow = 0.6) => staff([lean, yaw, 0], [-1.8 + side * 0.5, -0.8, reach], length, glow)
@@ -58,8 +58,8 @@ const crook: Motion = {
       }
     if (isTurned)
       return {
-        ready: together(staff([1.5, 0, 0], [-1.9, -0.4, -0.6], 1.2, 0.6), arms(-0.6, 0.35), { root: { turn: [-0.2, side * 0.2, 0], shift: [0, 0.3, -0.8] } }),
-        strike: together(staff([1.52, 0, 0], [-2.1, -0.8, 5], 2.6, 1.2), arms(-1.45, 0, 0.4), { root: { turn: [0.35, 0, 0], shift: [0, -0.2, 1.2] } }),
+        ready: together(staff([1.5, 0, 0], [-1.9, -0.4, -0.6], 1.2, 0.6), arms(-0.6, 0.35), { root: { turn: [-0.2, aside + side * 0.2, 0], shift: [0, 0.3, -0.8] } }),
+        strike: together(staff([1.52, 0, 0], [-2.1, -0.8, 5], 2.6, 1.2), arms(-1.45, 0, 0.4), { root: { turn: [0.35, aside, 0], shift: [0, -0.2, 1.2] } }),
       }
     if (!isLast)
       return {
