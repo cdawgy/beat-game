@@ -1,6 +1,8 @@
 import type { Creature } from '../../scene/creatures/creature'
 import { arc, bothSides, part, tube, type Triple } from '../../scene/creatures/parts'
 import { block, limb, mirror, orb, rock, spike } from '../../scene/creatures/shapes'
+import { joint, sided } from '../../scene/creatures/rig/rig'
+import { rig } from './motion'
 
 const glass = '#342c58'
 const glassDark = '#18122c'
@@ -43,26 +45,35 @@ const headParts = () => [
 
 const head = () => headParts().map((each) => each.translate(0, 0.7, 0))
 
+const spine = (indices: number[]) =>
+  indices.map((index) => {
+    const z = [2, 0.9, -0.3, -1.5, -2.7][index]
+    return spike([0, 4.1 - (index === 2 ? 0.35 : 0), z], [0, 5.3 - index * 0.14, z - 0.75], 0.42, index % 2 ? sheen : glassDark)
+  })
+
 const jaguar = () => [
   ...bothSides((side) => [
-    ...leg(side, 2.1, 0.4),
-    ...leg(side, -2.4, 1.1),
-    ...crack([mirror(side, [0.2, 4.25, 1.6]), mirror(side, [1.1, 3.9, 0.8]), mirror(side, [1.35, 3, 0.2]), mirror(side, [1.5, 3.2, -0.8]), mirror(side, [1.1, 3.95, -1.6])]),
-    ...crack([mirror(side, [1.4, 3, 0.2]), mirror(side, [1.5, 2.3, 0.4])]),
-    rock(0.85, sheen, mirror(side, [1.05, 3.7, 1.75]), [0.9, 0.8, 1]),
+    ...joint(sided('legFront', side), leg(side, 2.1, 0.4)),
+    ...joint(sided('legBack', side), leg(side, -2.4, 1.1)),
+    ...joint('cracks', [
+      ...crack([mirror(side, [0.2, 4.25, 1.6]), mirror(side, [1.1, 3.9, 0.8]), mirror(side, [1.35, 3, 0.2]), mirror(side, [1.5, 3.2, -0.8]), mirror(side, [1.1, 3.95, -1.6])]),
+      ...crack([mirror(side, [1.4, 3, 0.2]), mirror(side, [1.5, 2.3, 0.4])]),
+    ]),
+    ...joint('chest', [rock(0.85, sheen, mirror(side, [1.05, 3.7, 1.75]), [0.9, 0.8, 1])]),
   ]),
-  rock(1.65, glass, [0, 3.05, 1.2], [1.05, 0.9, 1.25]),
+  ...joint('chest', [rock(1.65, glass, [0, 3.05, 1.2], [1.05, 0.9, 1.25]), ...spine([0, 1]), limb([0, 3.4, 2.2], [0, 4.55, 3.4], 1.15, 0.9, glass, 1, 7)]),
   rock(1.3, glassDark, [0, 2.8, -0.6], [1, 0.85, 1.4]),
-  rock(1.5, glass, [0, 2.95, -2.35], [1.02, 0.92, 1.1]),
-  ...[2, 0.9, -0.3, -1.5, -2.7].map((z, index) => spike([0, 4.1 - (index === 2 ? 0.35 : 0), z], [0, 5.3 - index * 0.14, z - 0.75], 0.42, index % 2 ? sheen : glassDark)),
-  limb([0, 3.4, 2.2], [0, 4.55, 3.4], 1.15, 0.9, glass, 1, 7),
-  ...head(),
-  limb([0, 3.2, -3.5], [0, 3.1, -4.9], 0.55, 0.45, glass),
-  limb([0, 3.1, -4.9], [0, 4.3, -5.85], 0.45, 0.38, sheen),
-  limb([0, 4.3, -5.85], [0, 5.9, -5.5], 0.38, 0.3, glass),
-  limb([0, 5.9, -5.5], [0, 6.45, -4.5], 0.3, 0.18, sheen),
-  ...[[-4.9, 3.1], [-5.85, 4.3], [-5.5, 5.9]].map(([z, y]) => part(tube(0.5, 0.5, 0.2, 7), gold, { at: [0, y, z], turn: [(y - 3) * 0.45, 0, 0], glow: 1.7 })),
-  rock(0.35, gold, [0, 6.5, -4.35], [1, 1, 1], 2),
+  ...joint('haunch', [rock(1.5, glass, [0, 2.95, -2.35], [1.02, 0.92, 1.1]), ...spine([3, 4])]),
+  ...spine([2]),
+  ...joint('head', head()),
+  ...joint('tail', [
+    limb([0, 3.2, -3.5], [0, 3.1, -4.9], 0.55, 0.45, glass),
+    limb([0, 3.1, -4.9], [0, 4.3, -5.85], 0.45, 0.38, sheen),
+    limb([0, 4.3, -5.85], [0, 5.9, -5.5], 0.38, 0.3, glass),
+    limb([0, 5.9, -5.5], [0, 6.45, -4.5], 0.3, 0.18, sheen),
+    ...[[-4.9, 3.1], [-5.85, 4.3], [-5.5, 5.9]].map(([z, y]) => part(tube(0.5, 0.5, 0.2, 7), gold, { at: [0, y, z], turn: [(y - 3) * 0.45, 0, 0], glow: 1.7 })),
+    rock(0.35, gold, [0, 6.5, -4.35], [1, 1, 1], 2),
+  ]),
 ]
 
-export const look: Creature = { build: jaguar, gait: { style: 'lumber', height: 0.2 }, scale: 0.98, burst: { colour: gold, glow: 2 } }
+export const look: Creature = { build: jaguar, gait: { style: 'lumber', height: 0.2 }, scale: 0.98, burst: { colour: gold, glow: 2 }, rig }
