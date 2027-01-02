@@ -13,7 +13,7 @@ const burst = ({ position, isBelowHalf }: Enemy, points: number, twist: number) 
 
 export const splinter: Boss = {
   description: 'A star of living glass. One beam goes in and splits into colours where you stood, and its bursts grow more points. At half its health three points break off, and its bursts are fewer and wider.',
-  health: 2700, touchDamage: 17, strikeDamage: 43, radius: 1.8, hop: 0.6, shoveability: 0, worth: 0, comfortableDistance: 8, mostAtOnce: 1, flies: true, turns: true,
+  health: 2700, touchDamage: 17, strikeDamage: 36, radius: 1.8, hop: 0.6, shoveability: 0, worth: 0, comfortableDistance: 8, mostAtOnce: 1, flies: true, turns: true,
   phrases: [
     move('prism', (boss, _, note, notes, { aim, target }) => {
       if (note === 0) return [aimed('beam', boss.position, target, distanceBetween(boss.position, target) + beyond, 2.4)]
