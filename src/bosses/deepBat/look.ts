@@ -1,5 +1,7 @@
 import type { Creature } from '../../scene/creatures/creature'
 import { arc, bothSides, part, tube } from '../../scene/creatures/parts'
+import { joint, sided } from '../../scene/creatures/rig/rig'
+import { rig } from './motion'
 import { block, limb, mirror, orb, ringOf, rock, sheet, spike } from '../../scene/creatures/shapes'
 
 const fur = '#8a70d0'
@@ -45,19 +47,23 @@ const head = () => headParts().map((piece) => piece.translate(0, -4.1, -1.05).sc
 
 const deepBat = () => [
   ...bothSides((side) => [
-    ...wing(side),
-    limb(mirror(side, [0.7, 1.9, -0.3]), mirror(side, [1, 0.5, 0.1]), 0.35, 0.2, furShade),
-    ...[-0.25, 0.05, 0.35].map((offset) => spike(mirror(side, [1 + offset * 0.6, 0.5, 0.15]), mirror(side, [1 + offset * 1.4, 0.05, 0.75]), 0.12, bone)),
-    sheet([mirror(side, [0.25, 5.2, 1.9]), mirror(side, [0.55, 7.2, 1.2]), mirror(side, [1.9, 8.9, 0.2]), mirror(side, [2.3, 7.1, 0.9]), mirror(side, [1.85, 5, 1.8])], paleFur),
-    sheet([mirror(side, [0.6, 5.45, 2]), mirror(side, [0.8, 7, 1.4]), mirror(side, [1.75, 8.3, 0.65]), mirror(side, [2, 6.95, 1.2]), mirror(side, [1.6, 5.4, 1.95])], ear, 1.25),
+    ...joint(sided('wing', side), wing(side)),
+    ...joint('feet', [
+      limb(mirror(side, [0.7, 1.9, -0.3]), mirror(side, [1, 0.5, 0.1]), 0.35, 0.2, furShade),
+      ...[-0.25, 0.05, 0.35].map((offset) => spike(mirror(side, [1 + offset * 0.6, 0.5, 0.15]), mirror(side, [1 + offset * 1.4, 0.05, 0.75]), 0.12, bone)),
+    ]),
+    ...joint(sided('ear', side), [
+      sheet([mirror(side, [0.25, 5.2, 1.9]), mirror(side, [0.55, 7.2, 1.2]), mirror(side, [1.9, 8.9, 0.2]), mirror(side, [2.3, 7.1, 0.9]), mirror(side, [1.85, 5, 1.8])], paleFur),
+      sheet([mirror(side, [0.6, 5.45, 2]), mirror(side, [0.8, 7, 1.4]), mirror(side, [1.75, 8.3, 0.65]), mirror(side, [2, 6.95, 1.2]), mirror(side, [1.6, 5.4, 1.95])], ear, 1.25),
+    ]),
   ]),
   rock(1.55, fur, [0, 2.7, -0.3], [0.95, 1.15, 0.9]),
   rock(1, skin, [0, 2.45, 0.6], [0.95, 1.05, 0.7]),
   ...ringOf(9, (angle) => spike([Math.sin(angle) * 0.9, 3.6, Math.cos(angle) * 0.7 + 0.2], [Math.sin(angle) * 1.75, 3.2, Math.cos(angle) * 1.4 + 0.2], 0.4, furShade, 1, 4)),
-  ...head(),
-  ...[0.75, 1.2, 1.65].map((radius, index) => part(arc(radius, 0.08, Math.PI * 0.55, 7), vein, { at: [0, 3.5, 3.1 + index * 0.55 - radius], turn: [Math.PI / 2, -Math.PI * 0.225, 0], glow: 2.2 - index * 0.4 })),
+  ...joint('head', head()),
+  ...joint('voice', [0.75, 1.2, 1.65].map((radius, index) => part(arc(radius, 0.08, Math.PI * 0.55, 7), vein, { at: [0, 3.5, 3.1 + index * 0.55 - radius], turn: [Math.PI / 2, -Math.PI * 0.225, 0], glow: 2.2 - index * 0.4 }))),
   part(tube(0.3, 0.55, 0.9, 6), furShade, { at: [0, 1.4, -0.7], turn: [0.6, 0, 0] }),
   spike([0, 1.3, -1.1], [0, 0.6, -2.4], 0.35, furShade),
 ]
 
-export const look: Creature = { build: deepBat, gait: { style: 'flutter', height: 0.35 }, wings: { root: 1.2, floor: 2, strength: 0.28 }, burst: { colour: vein, glow: 2 } }
+export const look: Creature = { build: deepBat, gait: { style: 'flutter', height: 0.35 }, wings: { root: 1.2, floor: 2, strength: 0.28 }, burst: { colour: vein, glow: 2 }, rig }
