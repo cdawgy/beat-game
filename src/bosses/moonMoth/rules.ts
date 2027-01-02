@@ -24,9 +24,9 @@ export const moonMoth: Boss = {
       const way = bearing(first, arena.position) + (roll - 0.5) * 1.6
       return [allBut(onward(first, way, moonlightStep * (note + 0.5)), moonlightRoom, first, darkness)]
     }),
-    move('sweep', (boss, player, note, _, { arena }) => {
+    move('sweep', (boss, player, note, _, start) => {
       if (note % 2) return [circle('slam', nearby(player, 6), 3.2), circle('slam', nearby(player, 10), 3.2)]
-      const from = nextDashFrom(boss, arena)
+      const from = nextDashFrom(boss, start)
       return [line('dash', from, headingBetween(from, player), 24, 3)]
     }),
     move('twinSpiral', (boss, _, note) => [...starburst(boss.position, 6, note * 0.3), ...starburst(boss.position, 6, -note * 0.3)]),

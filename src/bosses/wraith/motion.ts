@@ -14,7 +14,6 @@ const rush: Motion = {
 const harvest: Motion = {
   swing: 0.16,
   recover: 0.5,
-  faces: 'start',
   impact: { colour: '#7dfcff', glow: 1.3, height: 2.4, width: 0.5, lean: 1.1 },
   keys: ({ shapes: [cut], attack: { target, aim }, side }) => {
     const isRing = cut.shape === 'arc'

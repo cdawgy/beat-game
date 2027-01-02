@@ -84,8 +84,8 @@ export const createRiggedBosses = (skinOf: (creature: Creature) => Material) => 
       const beat = barPosition * 4
       const isTurned = Boolean(boss.hasBroken)
       blend.reset()
-      const { engaged, facing, hop } = playAttack(blend, rig, boss, barPosition, calm)
       const turning = playTurning(blend, rig, boss, barPosition, calm)
+      const { engaged, facing, hop } = playAttack(blend, rig, boss, barPosition, calm, Math.max(0, 1 - turning))
       const striding = Math.max(0, 1 - engaged - turning)
       if (isTurned) blend.lay(rig.turned, 1)
       blend.lay(rig.stride?.(beat, isTurned), striding, calm)
@@ -104,7 +104,7 @@ export const createRiggedBosses = (skinOf: (creature: Creature) => Material) => 
         x += (body.at[0] / body.away - x) * Math.min(1, body.away)
         z += (body.at[2] / body.away - z) * Math.min(1, body.away)
       }
-      figure.position.set(x, groundHeight(x, z) + pose.y + (up + hop) * size, z)
+      figure.position.set(x, groundHeight(x, z) + pose.y + (up + hop * calm) * size, z)
       figure.rotation.set(pose.lean + body.turn[0], pose.facing + body.turn[1], pose.roll + body.turn[2])
       figure.scale.set(pose.width * body.stretch[0] * shown, pose.height * body.stretch[1] * (1.6 - shown * 0.6), pose.length * body.stretch[2] * shown)
       figure.updateMatrix()

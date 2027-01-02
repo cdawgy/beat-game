@@ -130,7 +130,7 @@ export const createStage = (canvas: HTMLCanvasElement) => {
     react(events: BattleEvents) {
       if (events.damageTaken) shake = Math.max(shake, Math.min(1.2, 0.35 + events.damageTaken / 30))
       if (events.landed.some((strike) => strike.effect !== 'shot')) shake = Math.max(shake, 0.35)
-      if (events.bossFell || events.bossArrived || events.bossTurned) shake = 1.4
+      if (events.bossFell || events.bossArrived || events.bossesTurned.length) shake = 1.4
       if (events.blastAt) shake = Math.max(shake, 0.9)
       if (events.gateOpened) shake = Math.max(shake, 0.6)
       if (events.wallBroken) shake = Math.max(shake, 1)

@@ -1,9 +1,11 @@
 import { distanceBetween, headingBetween, type Point } from '../world/maths'
 import type { Landmark } from '../world/realmMap'
-import type { Enemy } from '../world/state'
+import type { BossAttack, Enemy } from '../world/state'
+import type { PhraseStart } from '../world/strikeShapes'
 
 const slack = 1
 const roomAfterDash = 2
+const justLanded = 0.1
 
 export const toward = (from: Point, to: Point, mostLength: number): Point => {
   const heading = headingBetween(from, to)
@@ -21,8 +23,10 @@ export const wellInside = (point: Point, { position, radius }: Landmark, room: n
   return { x: position.x + heading.x * most, z: position.z + heading.z * most }
 }
 
-export const nextDashFrom = ({ position, dash, attack }: Enemy, arena: Landmark): Point => {
-  const called = attack?.notes.flatMap(({ shapes }) => shapes).filter(({ effect }) => effect === 'dash').at(-1)
-  const [from, heading, length] = called ? [called.centre, called.heading, called.length] : dash ? [position, dash.heading, dash.distanceLeft] : [position, null, 0]
+const notesOf = (attack: BossAttack | undefined): BossAttack['notes'] => (attack ? [...notesOf(attack.unfinished), ...attack.notes] : [])
+
+export const nextDashFrom = ({ position, dash, attack }: Enemy, { arena, callBar }: PhraseStart): Point => {
+  const coming = notesOf(attack).filter((note) => note.callBar + 1 > callBar - justLanded).flatMap(({ shapes }) => shapes).findLast(({ effect }) => effect === 'dash')
+  const [from, heading, length] = coming ? [coming.centre, coming.heading, coming.length] : dash ? [position, dash.heading, dash.distanceLeft] : [position, null, 0]
   return heading ? wellInside({ x: from.x + heading.x * length, z: from.z + heading.z * length }, arena, roomAfterDash) : position
 }

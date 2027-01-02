@@ -362,7 +362,7 @@ export const updateBattle = (battle: Battle, player: Player, barPosition: number
   restInShallows(battle, player.position, seconds)
   twistOf(battle)?.advance({ battle, map: mapOf(battle), player, from, to, seconds, events })
   breakBosses(battle, to, events)
-  const damage = landStrikes(battle, player.position, to, seconds, events)
+  const damage = landStrikes(battle, player.position, to, seconds, seconds / Math.max(1e-6, to - from), events)
   if (damage > 0 && canBeHurt(battle)) sufferHit(battle, player.position, damage, events)
   const pain = painOfDeepWater(battle, player.position, from, to, seconds)
   if (pain > 0 && canBeHurt(battle)) sufferDeepWater(battle, player.position, pain, events)

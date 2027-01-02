@@ -3,7 +3,7 @@ import type { Landmark } from './realmMap'
 import type { Enemy, Strike } from './state'
 
 export type Shape = Pick<Strike, 'shape' | 'effect' | 'centre' | 'heading' | 'length' | 'width' | 'mark' | 'hollow' | 'spread' | 'haven' | 'ride'>
-export type PhraseStart = { aim: number; target: Point; roll: number; arena: Landmark; before: Shape[] }
+export type PhraseStart = { aim: number; target: Point; roll: number; arena: Landmark; before: Shape[]; callBar: number }
 export type Phrase = ((boss: Enemy, player: Point, note: number, notes: number, start: PhraseStart) => Shape[]) & { move?: string }
 
 export const move = (name: string, phrase: Phrase): Phrase => Object.assign(phrase, { move: name })

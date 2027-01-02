@@ -18,7 +18,7 @@ const run = (levelId: string, realmIndex: number, isAtBoss: boolean) => {
     battle.health = battle.fullHealth
     if (battle.outcome === 'defeated') battle.outcome = 'undecided'
     settle(battle)
-    hash.update(JSON.stringify([{ ...events, bossTurned: undefined }, player, battle.enemies.map((e: any) => [e.kind, e.position, e.health, e.facing]), battle.enemyShots, battle.pickups, battle.stage, battle.gold]))
+    hash.update(JSON.stringify([{ ...events, bossTurned: undefined, bossesTurned: undefined }, player, battle.enemies.map((e: any) => [e.kind, e.position, e.health, e.facing]), battle.enemyShots, battle.pickups, battle.stage, battle.gold]))
     if (battle.realmIndex !== realmIndex || battle.outcome === 'victorious') break
   }
   return hash.digest('hex').slice(0, 16)

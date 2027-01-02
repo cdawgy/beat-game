@@ -17,7 +17,7 @@ const fight = (levelId: string, realmIndex: number, seed: number, reaction: numb
     if (battle.stage === 'fightingBoss' && !began) began = t
     if (battle.stage === 'fightingBoss' && events.damageTaken) { damage += events.damageTaken; hits++; const byStrike = events.landed.some((s: any) => s.kind && s.effect !== 'shot' && isInside(s, player.position)) || events.damageTaken > (battle.__touch ?? 1e9); if (byStrike) { struck++; struckDamage += events.damageTaken }; const key = byStrike ? (livingBosses(battle)[0] as any)?.attack?.move ?? 'strike' : 'touch'; moves.set(key, (moves.get(key) ?? 0) + 1) }
     if (!turnedAt && (livingBosses(battle)[0] as any)?.turnedAtBar !== undefined) turnedAt = t
-    if (battle.stage === 'bossDefeated' || battle.outcome === 'victorious') return { seconds: t - began, damage, hits, struck, won: true, moves, turnedAfter: turnedAt ? turnedAt - began : 0 }
+    if (battle.stage === 'bossDefeated' || battle.realmIndex !== realmIndex || battle.outcome === 'victorious') return { seconds: t - began, damage, hits, struck, won: true, moves, turnedAfter: turnedAt ? turnedAt - began : 0 }
     if (battle.outcome === 'defeated') { if (isMortal) return { seconds: t - began, damage, hits, struck, won: false, moves, turnedAfter: 0 }; battle.outcome = 'undecided' }
     if (!isMortal) battle.health = battle.fullHealth
     settle(battle)

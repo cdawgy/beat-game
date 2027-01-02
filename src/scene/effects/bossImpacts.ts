@@ -45,11 +45,11 @@ const areaOf = ({ shape, length, width, hollow = 0, spread = Math.PI }: Strike) 
 export const createBossImpacts = (flashLight: FlashLight): EffectPart => {
   const spikes = createInstances(new ConeGeometry(0.5, 1, 4).translate(0, 0.5, 0), new MeshStandardMaterial({ flatShading: true, roughness: 0.6, emissive: '#ffffff', emissiveIntensity: 0.12 }), capacity)
   const pieces = createParticlePool(320)
-  const shock = createDiscs(1)
+  const shock = createDiscs(2)
   const standing: Spike[] = []
   const colours = new Map<string, Color>()
   let shockAge = shockSeconds
-  let shockAt: Point = { x: 0, z: 0 }
+  let shocksAt: Point[] = []
   let shockColour = glowing('#ffffff', 1)
   let lastSeen = new WeakMap<object, Point>()
 
@@ -77,18 +77,20 @@ export const createBossImpacts = (flashLight: FlashLight): EffectPart => {
 
   return {
     objects: [spikes.mesh, pieces.mesh, shock.mesh],
-    react({ landed, bossTurned }: BattleEvents) {
+    react({ landed, bossesTurned }: BattleEvents) {
       for (const strike of landed) {
         const impact = strike.effect === 'shot' ? null : impactOf(strike)
         if (impact) raise(strike, impact)
       }
-      if (!bossTurned) return
-      const { colour, glow } = bossLooks[bossTurned.kind].burst ?? { colour: '#ffffff', glow: 1 }
+      if (!bossesTurned.length) return
       shockAge = 0
-      shockAt = bossTurned.position
-      shockColour = colourOf(colour, glow)
-      flashLight.flash(shockAt.x, shockAt.z, shockColour)
-      burst(pieces, { ...shockAt, y: 4, count: 90, speed: 15, lift: 15, life: 1, size: 0.6, from: shockColour, spread: traits[bossTurned.kind].radius })
+      shocksAt = bossesTurned.map(({ position }) => position)
+      for (const { kind, position } of bossesTurned) {
+        const { colour, glow } = bossLooks[kind].burst ?? { colour: '#ffffff', glow: 1 }
+        shockColour = colourOf(colour, glow)
+        flashLight.flash(position.x, position.z, shockColour)
+        burst(pieces, { ...position, y: 4, count: 90, speed: 15, lift: 15, life: 1, size: 0.6, from: shockColour, spread: traits[kind].radius })
+      }
     },
     update({ battle, seconds }: Frame) {
       const { reducedMotion, flashStrength } = currentSettings()
@@ -116,7 +118,7 @@ export const createBossImpacts = (flashLight: FlashLight): EffectPart => {
       shockAge += seconds
       shock.begin()
       const spent = shockAge / shockSeconds
-      if (spent < 1) shock.add({ ...shockAt, y: 0.3, radius: 2 + shockReach * Math.sqrt(spent), colour: shockColour, edgeAlpha: (1 - spent) * (0.3 + 0.6 * flashStrength), fillAlpha: (1 - spent) * 0.1 * flashStrength, edgeWidth: 0.3 })
+      if (spent < 1) for (const shockAt of shocksAt) shock.add({ ...shockAt, y: 0.3, radius: 2 + shockReach * Math.sqrt(spent), colour: shockColour, edgeAlpha: (1 - spent) * (0.3 + 0.6 * flashStrength), fillAlpha: (1 - spent) * 0.1 * flashStrength, edgeWidth: 0.3 })
       shock.commit()
     },
     clear() {

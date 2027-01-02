@@ -16,7 +16,7 @@ export const main = ([only]: string[]) => {
       const events = updateBattle(battle, player, bar, step)
       for (const s of events.landed) if (s.source?.attack) { landed++; if (!notesOf(s.source.attack).some((n: any) => Math.abs(n.callBar + 1 - s.hitBar) < 1e-6)) wrong++ }
       for (const b of livingBosses(battle) as any[]) { if (b.ride) rides++; if (!Number.isFinite(b.position.x + b.position.z) || Math.hypot(b.position.x - (battle.__a ??= { ...b.position }).x, b.position.z - battle.__a.z) > 90) far++ }
-      if (events.bossTurned) turned++
+      if (events.bossesTurned.length) turned++
       battle.health = battle.fullHealth; if (battle.outcome === 'defeated') battle.outcome = 'undecided'
       settle(battle)
       if (battle.stage === 'bossDefeated' || battle.outcome === 'victorious') break

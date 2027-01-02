@@ -1,6 +1,6 @@
 # Boss signatures: handover
 
-Parked on 2027-01-01 on the branch `boss-signatures`. Nothing is half written. What is missing is the last round of checks.
+Finished on 2027-01-02 for the first three levels. The last round of checks is done, and main is merged in. Nobody has played these fights by hand yet.
 
 ## Work done
 
@@ -49,24 +49,41 @@ Two bots fought 100 seeds of every fight, healed after each hit. All 15 bosses w
 - `revel.ts` in `sketches/checks/` passes. `musicalStatues.ts` reports `a stray was brought back in the hush: 8`; whether it did before this work is not known.
 - Type check and build pass.
 
-## Work to do
+## The last round
 
-1. **Next step:** look at the attacks nobody has looked at yet, with `sheet.mjs` (below). Seen so far: all 15 signatures, all 15 turning points, and the Goblin King's pounce. Drawn but not looked at: the Goblin King's stamp, the Giant's sweep, the Lich's souls, the Dragon's breath and the Wraiths' rush. All other attacks were never drawn, nor any attack after the half-health change.
-2. Draw the Wraiths' harvest again: trees hid most of it. Look at the moonlight, the star, the treads and the mad Queen's encore again, because later notes are drawn fainter since those pictures.
-3. Play the other 12 bosses in the real game with `sketches/checks/browser.mjs`.
-4. Look at one boss of each level with reduced motion on, and with Flash strength at 0. Neither was tried.
-5. Repeat `same.ts`, and finish the frame times with the Mad Queen.
-6. Run `musicalStatues.ts` on the commit before this branch, to settle the stray.
+All 104 sheets, every attack above and below half health, were looked at, and eight more with reduced motion or Flash strength 0. What that found, and what was done:
 
-## Known bugs
+- **Lanes that lied.** The second dash in one attack was marked from where the boss stood before the first. Half of the Wraiths' and the Moth's dashes and three in four of the Barker's missed their mark. Main has this too. Now every dash starts on its mark. These three bosses no longer leave the fight, so it ended 30 to 45% sooner; their health went up and their damage down to match.
+- **Marks.** Both Wraiths share one order, later shots are fainter, and strikes that land together no longer wash out the screen.
+- **The Head Cook** lost one attack for a whole fight below half his health, because his round was as long as the time between hushes. The dumpling now comes twice in a round.
+- **Looks.** The Swan charged tail first, the Queen's gown hid the hero, the Mask struck on a silent note, and the Moth's eyes were open from the start.
+- **Pauses.** A boss keeps every attack a pause has delayed: 0 of 11624 strikes land without a motion.
 
-- After a long pause a strike can land without its motion (the 58 above).
-- The workshop shows the reworked bosses with the old crouch, not with their new motions.
-- The sounds of the turning points have not been heard by anyone.
+| Boss, 24 seeds | Seconds, dodging | Seconds, circling | Damage a minute, dodging |
+|---|---|---|---|
+| Twin Wraiths | 52.3 to 49.8 | 93.4 to 53.3 | 537 to 537 |
+| Moon Moth | 61.0 to 60.8 | 75.3 to 63.9 | 522 to 534 |
+| Barker | 86.8 to 78.1 | 84.7 to 72.4 | 200 to 180 |
+
+Without healing the dodging bot beats the Barker in 22 of 120 fights, and in 23 of 120 on main. These rows replace the ones above.
+
+- All 15 bosses ran in the real game without a console error.
+- 125 runs of everything else give the same hashes as main.
+- Frame time, median: Queen 82 to 81 ms, Bellkeeper's realm 256 to 259 ms. That realm is slow on main too, with software drawing.
+- The stray that `musicalStatues.ts` reports is there on main as well, 17 times in both.
+
+## Left open
+
+- The bosses of levels 4 to 14 are not started.
+- The owner has not judged the fights, and nobody has heard the turning points.
+- Flash strength 0 mutes the landing of a mark but does not remove it.
+- The workshop page does not start, and would show the old crouch.
+- Tall bosses (Moth, Seraph, Barker) can wind up above the top of the screen when they stand far north of the hero.
 
 ## Pitfalls
 
 - The scripts in `checks/` are throwaway. Run them from the root of the project: `node sketches/boss-signatures/checks/run.mjs <tree> fights.ts endlessRevel 3 100` (a last `-1` picks the circling bot). `<tree>` is `.` or an unpacked copy of an older commit with `node_modules` linked in.
+- `lanes.ts` measures how far a dash starts from its mark, `turns.ts` counts each attack in a fight, and `sheet.mjs x jobs <file> x` draws a list of attacks.
 - `SKIP=goblinKing,...` leaves the reworked bosses out of `same.ts`, which takes about 90 seconds.
 - `node sketches/boss-signatures/checks/sheet.mjs out.jpg stairwayToDawn 5 star away=7` draws one attack as a strip. The plan `turn` with `broken=1` draws the half-health change.
 - Touches by the horde outweigh strikes in the damage numbers, so read `struckPerMinute` too.

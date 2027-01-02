@@ -1,5 +1,5 @@
 import { enemies } from '../enemies/enemyList'
-import { callBoss } from './bossCalls'
+import { callBoss, turnBosses } from './bossCalls'
 import { callStrikes, eliteStrength } from './callStrikes'
 import { isCloseShave, rewardShave } from './closeShave'
 import { damageGrowth, isMiniBoss, livingBosses, traits } from './creatures'
@@ -16,6 +16,8 @@ const bodyRadius = 0.55
 const shotSpeed = 21
 const shotSeconds = 2
 const lingerBars = 0.12
+const dashSeconds = 0.32
+const shareOfGap = 0.9
 
 export const callAttacks = (battle: Battle, player: Point, from: number, to: number, events: BattleEvents) => {
   for (let step = Math.floor(from * stepsPerBar) + 1; step <= to * stepsPerBar; step++) {
@@ -23,12 +25,13 @@ export const callAttacks = (battle: Battle, player: Point, from: number, to: num
     const calling = livingBosses(battle)
     const kind = callerInBar(bar, callersNow(battle, player), calling.length > 0)
     if (!kind) continue
+    if (kind === 'boss' && step % stepsPerBar === 0 && twistOf(battle)?.mayCall?.(battle, bar) !== false) turnBosses(calling, bar, events)
     const note = battle.rhythms[kind]?.indexOf(step % stepsPerBar) ?? -1
     if (note < 0) continue
     const callBar = step / stepsPerBar
     if (twistOf(battle)?.mayCall?.(battle, callBar) === false) continue
     if (kind === 'boss') {
-      if (!callBoss(battle, calling, player, note, bar, callBar, events)) continue
+      if (!callBoss(battle, calling, player, note, bar, callBar)) continue
     } else {
       const { reach, strike, strikeAsMiniBoss = strike } = enemies[kind].call
       const ready = battle.enemies
@@ -54,7 +57,12 @@ export const isInside = (strike: Strike, player: Point) => {
   return along > 0 && along < strike.length && across < strike.width / 2 + bodyRadius * 0.4
 }
 
-export const landStrikes = (battle: Battle, player: Point, bar: number, seconds: number, events: BattleEvents) => {
+const dashSecondsOf = (battle: Battle, { source, hitBar }: Strike, secondsPerBar: number) => {
+  const later = battle.strikes.filter((strike) => strike.source === source && strike.effect === 'dash' && strike.hitBar > hitBar + 0.01).map((strike) => strike.hitBar)
+  return Math.min(dashSeconds, (Math.min(...later) - hitBar) * secondsPerBar * shareOfGap)
+}
+
+export const landStrikes = (battle: Battle, player: Point, bar: number, seconds: number, secondsPerBar: number, events: BattleEvents) => {
   let damage = 0
   let isShaved = false
   const map = mapOf(battle)
@@ -66,7 +74,7 @@ export const landStrikes = (battle: Battle, player: Point, bar: number, seconds:
     if (strike.effect === 'shot') battle.enemyShots.push({ position: { ...strike.centre }, heading: strike.heading, damage: strike.damage, secondsLeft: shotSeconds })
     else if (strike.effect === 'dash' && strike.source) {
       if (strike.source.attack) strike.source.position = { ...strike.centre }
-      strike.source.dash = { heading: strike.heading, distanceLeft: strike.length, speed: strike.length / 0.32, width: strike.width }
+      strike.source.dash = { heading: strike.heading, distanceLeft: strike.length, speed: strike.length / (strike.source.attack ? dashSecondsOf(battle, strike, secondsPerBar) : dashSeconds), width: strike.width }
     } else if (isInside(strike, player)) damage = Math.max(damage, strike.damage)
     if (!isInside(strike, player)) isShaved ||= isCloseShave(battle, strike, player)
     if (strike.effect === 'leap' && strike.source) {

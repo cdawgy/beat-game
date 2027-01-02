@@ -133,7 +133,7 @@ export type BattleEvents = {
   drumBeats: DrumBeat[]
   bossArrived: BossKind | null
   bossFell: Point | null
-  bossTurned: { kind: BossKind; position: Point } | null
+  bossesTurned: { kind: BossKind; position: Point }[]
   eliteArrived: CallerRole | null
   smashed: Point[]
   powersGained: PowerId[]
@@ -228,5 +228,5 @@ export type Battle = {
 }
 
 export const createEvents = (): BattleEvents => ({
-  deaths: [], hits: [], landed: [], flames: [], bolts: [], sweeps: [], blasts: [], hasDodged: false, hasRisen: false, cues: [], damageTaken: 0, gemsCollected: [], goldCollected: 0, hasDrunkPotion: false, gateOpened: null, questStepDone: null, questFinished: false, drumBeats: [], bossArrived: null, bossFell: null, bossTurned: null, eliteArrived: null, smashed: [], powersGained: [], blastCalledAtBar: null, blastAt: null, wallBroken: null, captiveStirred: null, heroFreed: null, heroNamed: null, hasEnteredRealm: false, groundCracked: null, groundFell: null, playerFell: null, summitCracked: null, carriedOff: null, twist: [],
+  deaths: [], hits: [], landed: [], flames: [], bolts: [], sweeps: [], blasts: [], hasDodged: false, hasRisen: false, cues: [], damageTaken: 0, gemsCollected: [], goldCollected: 0, hasDrunkPotion: false, gateOpened: null, questStepDone: null, questFinished: false, drumBeats: [], bossArrived: null, bossFell: null, bossesTurned: [], eliteArrived: null, smashed: [], powersGained: [], blastCalledAtBar: null, blastAt: null, wallBroken: null, captiveStirred: null, heroFreed: null, heroNamed: null, hasEnteredRealm: false, groundCracked: null, groundFell: null, playerFell: null, summitCracked: null, carriedOff: null, twist: [],
 })

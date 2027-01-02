@@ -1,6 +1,6 @@
 import { aimed, arc, circle, line, move, onward, riding, starburst, turned } from '../../world/strikeShapes'
 import type { Boss } from '../boss'
-import { wellInside } from '../footwork'
+import { nextDashFrom, wellInside } from '../footwork'
 
 const compass = [0, 1, 2, 3].map((quarter) => (quarter * Math.PI) / 2)
 const trackInside = 5
@@ -25,6 +25,6 @@ export const glitterSwan: Boss = {
     move('spotlight', (_, player, note, notes) => [circle('slam', player, 3.8), ...(note === notes - 1 ? compass.map((angle) => circle('slam', onward(player, angle, 8), 3.5)) : [])]),
   ],
   belowHalf: [
-    move('glide', (boss, player, note, notes) => (note === notes - 1 ? [aimed('dash', boss.position, player, 34, 5)] : [1.57, -1.57].map((aside) => aimed('beam', boss.position, player, 30, 1.6, aside)))),
+    move('glide', (boss, player, note, notes, start) => (note === notes - 1 ? [aimed('dash', nextDashFrom(boss, start), player, 34, 5)] : [1.57, -1.57].map((aside) => aimed('beam', boss.position, player, 30, 1.6, aside)))),
   ],
 }

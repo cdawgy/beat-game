@@ -49,10 +49,27 @@ export type Played = { engaged: number; facing: number | null; hop: number }
 
 const idle: Played = { engaged: 0, facing: null, hop: 0 }
 
-export const playAttack = (blend: Blend, rig: Rig, boss: Enemy, bar: number, calm: number): Played => {
-  const attack = attackPlaying(boss, bar)
-  const motion: Motion | undefined = attack && rig.motions[attack.move]
-  if (!attack || !motion || !attack.notes.length) return idle
+const recovering = ({ attack }: Enemy, playing: BossAttack | undefined, bar: number) => {
+  for (let earlier = attack; earlier; earlier = earlier.unfinished) {
+    const lastNote = earlier.notes.at(-1)
+    if (earlier !== playing && lastNote && bar >= lastNote.callBar + 1 + holdBars) return earlier
+  }
+  return undefined
+}
+
+export const playAttack = (blend: Blend, rig: Rig, boss: Enemy, bar: number, calm: number, room = 1): Played => {
+  const playing = attackPlaying(boss, bar)
+  const played = playing ? playNotes(blend, rig, boss, playing, bar, calm, room) : idle
+  const earlier = recovering(boss, playing, bar)
+  const free = (1 - played.engaged) * room
+  if (!earlier || free <= 0) return played
+  const before = playNotes(blend, rig, boss, earlier, bar, calm, free)
+  return { engaged: played.engaged + before.engaged, facing: played.facing ?? before.facing, hop: played.hop }
+}
+
+const playNotes = (blend: Blend, rig: Rig, boss: Enemy, attack: BossAttack, bar: number, calm: number, room: number): Played => {
+  const motion: Motion | undefined = rig.motions[attack.move]
+  if (!motion || !attack.notes.length) return idle
   const { swing = usualSwing, hop = 0, recover = usualRecovery, faces = 'note', keys } = motion
   const called = attack.notes.filter(({ callBar }) => callBar <= bar + 0.001)
   if (!called.length) return idle
@@ -83,7 +100,7 @@ export const playAttack = (blend: Blend, rig: Rig, boss: Enemy, bar: number, cal
   const next = attack.notes.findIndex((_, note) => hitAt(note) > bar)
   if (next < 0) {
     const spent = clamp((bar - hitAt(last) - holdBars) / recover, 0, 1)
-    const left = 1 - easeBoth(spent)
+    const left = (1 - easeBoth(spent)) * room
     blend.lay(unwound(keysOf(last).strike), left, calm)
     return { engaged: left, facing: left > 0.05 ? aimOf(last) : null, hop: 0 }
   }

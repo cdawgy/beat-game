@@ -12,7 +12,7 @@ import { bearing, nearby, type Phrase, type PhraseStart, type Shape } from './st
 import { twistOf } from './twists/twistList'
 
 const barsUntilAnswer = 1
-const barsOfImpact = 0.05
+const barsToRecover = 0.9
 const barsUntilBreak = 1
 const barsOfTurning = 2
 const beatsPerBar = 4
@@ -26,14 +26,14 @@ const isHalfBeaten = (calling: Enemy[]) => {
 }
 
 const startTurning = (calling: Enemy[], bar: number, events: BattleEvents) => {
-  for (const boss of calling) Object.assign(boss, { isBelowHalf: true, turnedAtBar: bar, rootedUntilBar: bar + barsUntilBreak + 0.5, attack: undefined })
+  for (const boss of calling) Object.assign(boss, { isBelowHalf: true, turnedAtBar: bar, rootedUntilBar: bar + barsUntilBreak + 0.5 })
   for (let beat = 0; beat < beatsPerBar; beat++) events.cues.push({ voice: 'bossCall', bar: bar + beat / beatsPerBar, step: beat * stepsPerBeat })
   events.cues.push({ voice: 'bossAnswer', bar: bar + barsUntilBreak, step: 0 })
 }
 
 const isTurning = ({ turnedAtBar }: Enemy, callBar: number) => turnedAtBar !== undefined && callBar < turnedAtBar + barsOfTurning - 0.001
 
-const startOf = (battle: Battle, calling: Enemy[], boss: Enemy, player: Point, bar: number): Omit<PhraseStart, 'before'> => {
+const startOf = (battle: Battle, calling: Enemy[], boss: Enemy, player: Point, bar: number): Omit<PhraseStart, 'before' | 'callBar'> => {
   const shared = calling.find(({ attack }) => attack?.startBar === bar)?.attack
   const { aim, target, roll } = shared ?? { aim: bearing(boss.position, player), target: { ...player }, roll: Math.random() }
   return { aim, target, roll, arena: mapOf(battle).arena }
@@ -43,19 +43,19 @@ const stillLanding = (attack: BossAttack | undefined, callBar: number): BossAtta
   if (!attack) return undefined
   const unfinished = stillLanding(attack.unfinished, callBar)
   const lastNote = attack.notes.at(-1)
-  return lastNote && lastNote.callBar + barsUntilAnswer + barsOfImpact > callBar ? { ...attack, unfinished } : unfinished
+  return lastNote && lastNote.callBar + barsUntilAnswer + barsToRecover > callBar ? { ...attack, unfinished } : unfinished
 }
 
 const shapesOf = (battle: Battle, calling: Enemy[], boss: Enemy, phrase: Phrase, player: Point, note: number, bar: number, callBar: number): Shape[] => {
   const { length } = battle.rhythms.boss
   const { move } = phrase
-  if (!move) return phrase(boss, player, note, length, { aim: 0, target: player, roll: 0, arena: mapOf(battle).arena, before: [] })
+  if (!move) return phrase(boss, player, note, length, { aim: 0, target: player, roll: 0, arena: mapOf(battle).arena, before: [], callBar })
   const start = startOf(battle, calling, boss, player, bar)
   const isNew = boss.attack?.startBar !== bar
-  if (isNew) rulesOf(boss).beforePhrase?.(boss, player, start)
+  if (isNew) rulesOf(boss).beforePhrase?.(boss, player, { ...start, callBar })
   const { arena, ...kept } = isNew ? { ...start, aim: calling.length > 1 ? start.aim : bearing(boss.position, player) } : start
   const attack = isNew || !boss.attack ? (boss.attack = { move, startBar: bar, ...kept, count: Math.ceil((length - note) / calling.length), notes: [], unfinished: stillLanding(boss.attack, callBar) }) : boss.attack
-  const shapes = phrase(boss, player, note, length, { arena, ...kept, before: attack.notes.at(-1)?.shapes ?? [] })
+  const shapes = phrase(boss, player, note, length, { arena, ...kept, before: attack.notes.at(-1)?.shapes ?? [], callBar })
   const dash = shapes.find(({ effect }) => effect === 'dash')
   attack.notes.push({ callBar, aim: dash ? Math.atan2(dash.heading.x, dash.heading.z) : bearing(boss.position, player), shapes })
   planRide(boss, shapes, callBar + 1)
@@ -63,15 +63,16 @@ const shapesOf = (battle: Battle, calling: Enemy[], boss: Enemy, phrase: Phrase,
   return shapes
 }
 
-export const callBoss = (battle: Battle, calling: Enemy[], player: Point, note: number, bar: number, callBar: number, events: BattleEvents) => {
+export const turnBosses = (calling: Enemy[], bar: number, events: BattleEvents) => {
+  const [boss] = calling
+  if (rulesOf(boss).turns && boss.turnedAtBar === undefined && isHalfBeaten(calling)) startTurning(calling, bar, events)
+}
+
+export const callBoss = (battle: Battle, calling: Enemy[], player: Point, note: number, bar: number, callBar: number) => {
   const boss = calling[note % calling.length]
   const { phrases, belowHalf = [], guards, summons, turns } = rulesOf(boss)
   if (turns) {
     if (isTurning(boss, callBar)) return false
-    if (boss.turnedAtBar === undefined && calling.every(({ attack }) => attack?.startBar !== bar) && isHalfBeaten(calling)) {
-      startTurning(calling, bar, events)
-      return false
-    }
   } else if (note === 0) boss.isBelowHalf = boss.health <= boss.fullHealth / 2
   const round = boss.isBelowHalf ? [...phrases, ...belowHalf] : phrases
   const phrase = round[Math.floor(bar / 2) % round.length]
@@ -89,7 +90,7 @@ export const breakBosses = (battle: Battle, bar: number, events: BattleEvents) =
   for (const boss of livingBosses(battle)) {
     if (boss.turnedAtBar === undefined || boss.hasBroken || bar < boss.turnedAtBar + barsUntilBreak) continue
     boss.hasBroken = true
-    events.bossTurned = { kind: boss.kind, position: { ...boss.position } }
+    events.bossesTurned.push({ kind: boss.kind, position: { ...boss.position } })
   }
 }
 

@@ -338,7 +338,8 @@ Bosses felt alike because their marks on the ground were the same few circles, l
 - **One signature attack nobody else has,** which comes from what the creature is and uses its arena.
 - **A motion for every attack.** Parts of the body wind up during the call, strike on each answer and recover after. The marks say where, the body says what.
 - **One clear change at half its health,** for good. The boss stops for one call and one answer, something breaks on the downbeat, and from then on it fights, moves or looks different. The fight does not get longer or harder for it.
-- **The next note is always the clearest.** When an attack marks several places, the ones that come later are drawn fainter.
+- **The next note is always the clearest.** When an attack marks several places, the ones that come later are drawn fainter. This holds for shots too, and for two bosses that attack together.
+- **A mark never lies.** A boss that dashes twice in one attack starts the second lane where the first one ends.
 - **Anything in the air is hard to hurt.** The Dragon takes a tenth of the damage while it flies.
 
 So far the bosses of the first three levels work this way.
@@ -353,12 +354,12 @@ So far the bosses of the first three levels work this way.
 | The Living Stair | Lays itself out as a stair in which every other step gives way | Its tail breaks off, and the rest is quicker |
 | The Pale Widow | The widow steps off the bow, lands on you and hauls her ship in | The masts come down, and the hulk sails round the harbour |
 | The Bellkeeper | The bell rolls a wave outward in three rings | The bell cracks, the chains fall, and the wave comes inward |
-| The Moon Moth | Its wings cover the moon, and only one wandering spot of moonlight is safe | The eyes on its wings open, and it darts from side to side |
+| The Moon Moth | Its wings cover the moon, and only one wandering spot of moonlight is safe | The eyes on its wings, shut until then, open wide, and it darts from side to side |
 | The Seraph | Its five eyes draw a star across the summit, then the heart burns | A ring breaks away, and the wheel of beams turns the other way |
 | The Barker | Spins a wheel of fortune: every other slice, then the rest | A stilt snaps, and he lands hard at the end of every hop |
 | The Glitter Swan | Skates once round you, then straight through the middle | Its mirrors fly around it, and it begins to glide |
 | The Thousand Masks | Looks both ways at once and turns like a lighthouse | The laughing face falls off, and it turns the other way |
-| The Head Cook | Lobs a dumpling that bounces after you, once on every note | The cauldron slides over his eyes, and he boils over |
+| The Head Cook | Lobs a dumpling that bounces after you, once on every note | The cauldron slides over his eyes, he boils over, and the dumpling comes twice as often |
 | The Mad Queen | Conducts one note from each of the other four, then her own | Her crown falls, her gown opens, and she begs for one more song |
 
 ## Breakables and power-ups
