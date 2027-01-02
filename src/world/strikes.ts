@@ -57,8 +57,11 @@ export const isInside = (strike: Strike, player: Point) => {
   return along > 0 && along < strike.length && across < strike.width / 2 + bodyRadius * 0.4
 }
 
-const dashSecondsOf = (battle: Battle, { source, hitBar }: Strike, secondsPerBar: number) => {
-  const later = battle.strikes.filter((strike) => strike.source === source && strike.effect === 'dash' && strike.hitBar > hitBar + 0.01).map((strike) => strike.hitBar)
+const startsAtEndOf = ({ centre, heading, length }: Strike, { shape, centre: start }: Strike) => shape === 'line' && distanceBetween(start, { x: centre.x + heading.x * length, z: centre.z + heading.z * length }) < 0.5
+
+const dashSecondsOf = (battle: Battle, dash: Strike, secondsPerBar: number) => {
+  const { source, hitBar } = dash
+  const later = battle.strikes.filter((strike) => strike.source === source && (strike.effect === 'dash' || startsAtEndOf(dash, strike)) && strike.hitBar > hitBar + 0.01).map((strike) => strike.hitBar)
   return Math.min(dashSeconds, (Math.min(...later) - hitBar) * secondsPerBar * shareOfGap)
 }
 

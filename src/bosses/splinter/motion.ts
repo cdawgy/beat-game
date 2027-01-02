@@ -53,13 +53,14 @@ const fourPoints: Motion = {
   },
 }
 
-const burstOrDrop = (inward: number, outward: number): Motion['keys'] => ({ note, side, shapes: [first] }) => {
+const burstOrDrop = (inward: number, outward: number): Motion['keys'] => ({ note, side, isTurned, shapes: [first] }) => {
   const roll = note * 0.35 * side
   if (first.shape === 'circle') {
-    const aimedDown: Keys = { point3: { turn: folded(Math.PI, 0.25), stretch: [1.7, 1.9, 1], glow: 0.2 } }
+    const aimedDown = (forward: number, stretch: Triple, glow: number): Keys =>
+      Object.fromEntries((isTurned ? [2, 4] : [3]).map((index) => [`point${index}`, { turn: folded(angleOf('point', index), forward), stretch, glow }]))
     return {
-      ready: together(spikes('point', 0.5, 0.5), spikes('thorn', 0.5, 0.5), aimedDown, halo(0.75, roll, 0), { root: { shift: [0, 1.5, 0] } }),
-      strike: together(spikes('point', -0.35, 0.8), spikes('thorn', -0.35, 0.7), { point3: { turn: folded(Math.PI, 0.5), stretch: [2, 2.3, 1], glow: 0.3 } }, halo(1.4, roll, 0.2), { root: { shift: [0, -1.4, 0.4], stretch: [1.1, 0.88, 1.1] } }),
+      ready: together(spikes('point', 0.5, 0.5), spikes('thorn', 0.5, 0.5), aimedDown(0.25, [1.7, 1.9, 1], 0.2), halo(0.75, roll, 0), { root: { shift: [0, 1.5, 0] } }),
+      strike: together(spikes('point', -0.35, 0.8), spikes('thorn', -0.35, 0.7), aimedDown(0.5, [2, 2.3, 1], 0.3), halo(1.4, roll, 0.2), { root: { shift: [0, -1.4, 0.4], stretch: [1.1, 0.88, 1.1] } }),
     }
   }
   return {

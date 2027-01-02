@@ -5,7 +5,7 @@ import type { Boss } from '../boss'
 
 const starRadius = 2.8
 const joinWidth = 2
-const leastJoin = 0.5
+const leastJoin = 2.5
 const longestNoteGap = 0.9
 
 const struck = new WeakMap<Enemy, { callBar: number; places: Point[] }>()

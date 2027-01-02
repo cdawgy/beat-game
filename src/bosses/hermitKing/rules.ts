@@ -1,7 +1,7 @@
 import { distanceBetween, headingBetween } from '../../world/maths'
 import { bearing, circle, line, move, onward, turned, type Shape } from '../../world/strikeShapes'
 import type { Boss } from '../boss'
-import { nextDashFrom } from '../footwork'
+import { nextDashFrom, toward } from '../footwork'
 
 const sidelong = 0.45
 const clawReach = 4.6
@@ -11,12 +11,13 @@ const stillWithin = 1
 const usualDistance = 5
 const circlingPace = 0.5
 const walkingShare = 0.45
+const mostHurry = 2
 
 const endOf = ({ shape, centre, heading, length }: Shape) => (shape === 'line' ? { x: centre.x + heading.x * length, z: centre.z + heading.z * length } : centre)
 
 export const hermitKing: Boss = {
   description: 'A crab who wears a whole tower. Brings his claws down on the beat, drags one through the sand after you and charges at you sideways. At half his health the top of the tower falls, and he sidles round you.',
-  health: 1300, touchDamage: 12, strikeDamage: 22, radius: 2.4, hop: walkingShare, shoveability: 0, worth: 0, comfortableDistance: usualDistance, mostAtOnce: 1, turns: true,
+  health: 1300, touchDamage: 10, strikeDamage: 22, radius: 2.4, hop: walkingShare, shoveability: 0, worth: 0, comfortableDistance: usualDistance, mostAtOnce: 1, turns: true,
   phrases: [
     move('clawSlam', (_, player) => [circle('slam', player, 4)]),
     move('doubleClaw', (boss, player, note) => {
@@ -39,6 +40,6 @@ export const hermitKing: Boss = {
     if (!isBelowHalf) return null
     const length = stride * walkingShare * circlingPace
     const around = onward(player, bearing(player, position) + length / usualDistance, Math.max(usualDistance, distanceBetween(player, position) - length))
-    return { x: around.x - position.x, z: around.z - position.z }
+    return toward(position, around, length * mostHurry)
   },
 }

@@ -17,8 +17,7 @@ const clampShut: Motion = {
   faces: 'start',
   impact: { height: 3.4, width: 0.8, lean: 0.25 },
   keys: ({ note, isLast, isTurned, shapes: [plate], attack: { aim } }) => {
-    const isEndOn = plate.width > plate.length
-    const axis = Math.atan2(plate.heading.x, plate.heading.z) + (isEndOn ? 0 : -quarter)
+    const axis = Math.atan2(plate.heading.x, plate.heading.z) + (isTurned ? 0 : -quarter)
     const yaw = Math.abs(Math.sin(wrapped(axis - aim))) < 0.5 ? quarter : 0
     const out = isLast ? shut : steps[Math.min(note, steps.length - 1)]
     if (isTurned) {

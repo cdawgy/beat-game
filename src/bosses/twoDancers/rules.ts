@@ -37,9 +37,9 @@ export const twoDancers: Boss = {
       return [line('dash', from, headingBetween(from, player), rushLength, 2.4), ...starburst(from, 6, note * 0.5)]
     }),
     move('wheel', (boss, _, note, notes, { aim, target, arena, before }) => {
-      if (!before.length) ends.set(boss, note % 2)
+      if (!before.length) ends.set(boss, 1 - (note % 2))
       const angle = aim + (note * Math.PI) / notes
-      const end = onward(target, angle + (ends.get(boss) ?? note % 2) * Math.PI, armsLength)
+      const end = onward(target, angle + (ends.get(boss) ?? 1 - (note % 2)) * Math.PI, armsLength)
       return [riding(line('beam', onward(target, angle, -wheelLength / 2), turned(angle), wheelLength, wheelWidth), wellInside(end, arena, roomToDance))]
     }),
   ],

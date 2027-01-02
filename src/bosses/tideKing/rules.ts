@@ -4,7 +4,7 @@ import type { Boss } from '../boss'
 
 const firstShore = 22
 const lastShore = 8
-const lastGround = 8
+const lastGround = 7
 
 export const tideKing: Boss = {
   description: 'The sea, crowned and come to collect. Slams that follow you, bursts of spray and one great beam, with shrimp at his heels, and then he calls the sea in over the whole hall and strikes the last dry ground. At half his health his crown falls, and he floods only your half.',

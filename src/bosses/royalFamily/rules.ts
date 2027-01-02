@@ -4,7 +4,7 @@ import { circle, move, starburst, type Shape } from '../../world/strikeShapes'
 import type { Boss } from '../boss'
 import { toward, wellInside } from '../footwork'
 
-const longestLead = 10
+const longestLead = 20
 const longestNoteGap = 0.9
 const roomAtWall = 2
 const shortestLead = 4
@@ -21,11 +21,12 @@ const pastThePlayer = (from: Point, player: Point, reach: number): Point => {
   return { x: player.x + heading.x * reach, z: player.z + heading.z * reach }
 }
 
-const leadSince = (arena: Landmark, player: Point, note: number, notes: number, callBar: number): Point => {
+const leadSince = (arena: Landmark, player: Point, note: number, callBar: number): Point => {
   const before = lastSeen.get(arena)
   lastSeen.set(arena, { callBar, hero: { ...player } })
   if (!note || !before || callBar <= before.callBar || callBar - before.callBar > longestNoteGap) return { x: 0, z: 0 }
-  const moved = { x: (player.x - before.hero.x) * notes, z: (player.z - before.hero.z) * notes }
+  const bars = callBar - before.callBar
+  const moved = { x: (player.x - before.hero.x) / bars, z: (player.z - before.hero.z) / bars }
   return toward({ x: 0, z: 0 }, moved, longestLead)
 }
 
@@ -35,8 +36,8 @@ export const royalFamily: Boss = {
   phrases: [
     move('leapfrog', (boss, player) => [circle('leap', pastThePlayer(boss.position, player, 6), 3.8)]),
     move('curtsey', (boss, player, note) => (note % 2 ? [circle('slam', player, 3.4), ...starburst(boss.position, 7, note * 0.4)] : [circle('leap', player, 3.8)])),
-    move('cutsIn', (boss, player, note, notes, { arena, callBar }) => {
-      const lead = leadSince(arena, player, note, notes, callBar)
+    move('cutsIn', (boss, player, note, _, { arena, callBar }) => {
+      const lead = leadSince(arena, player, note, callBar)
       if (note % 2 === 0) return [circle('leap', player, 3.8)]
       const goesTo = Math.hypot(lead.x, lead.z) < shortestLead ? pastThePlayer(boss.position, player, landsBehind) : { x: player.x + lead.x, z: player.z + lead.z }
       const ahead = circle('leap', wellInside(goesTo, arena, roomAtWall), 3.8)
