@@ -2,9 +2,9 @@ import { createBattle, createBot, createPlayer, currentRealm, livingBosses, move
 import { waitOutPause } from 'SRC/world/battle'
 import { everyLevel } from 'SRC/world/levels'
 const notesOf = (attack: any): any[] => (attack ? [...attack.notes, ...notesOf(attack.unfinished)] : [])
-export const main = ([only]: string[]) => {
+export const main = ([only, oneRealm]: string[]) => {
   let landed = 0, wrong = 0, far = 0, turned = 0, rides = 0
-  for (const level of (everyLevel as any[]).slice(0, 3).filter(({ id }) => !only || id === only)) for (let realm = 0; realm < 5; realm++) for (let seed = 0; seed < 4; seed++) {
+  for (const level of (everyLevel as any[]).filter(({ id }) => !only || id === only)) for (let realm = 0; realm < 5; realm++) if (!oneRealm || realm === Number(oneRealm) - 1) for (let seed = 0; seed < 4; seed++) {
     seedRandom(seed * 31 + realm)
     const player = createPlayer(); let bar = 0.3
     const battle: any = createBattle(bar, player, { levelId: level.id, realmIndex: realm, isAtBoss: true, seed: `PAUSE${seed}` } as any)

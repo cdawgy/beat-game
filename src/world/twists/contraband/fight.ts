@@ -4,7 +4,7 @@ import { clamp, distanceBetween, type Point } from '../../maths'
 import { currentRealm } from '../../progress'
 import type { Battle, BattleEvents, Strike } from '../../state'
 import { isInside } from '../../strikes'
-import { onward } from '../../strikeShapes'
+import { bearing, onward } from '../../strikeShapes'
 import type { TwistMoment } from '../twist'
 import { rulesOfBoss } from './bossRules'
 import { fightHours } from './cycle'
@@ -30,7 +30,17 @@ export const lightEdgeLamp = (battle: Battle, state: ContrabandState) => {
   state.lamps = [lamp]
 }
 
-const landingOf = ({ shape, centre, heading, length, width }: Strike, player: Point): Point => {
+const landingInArc = ({ centre, heading, width, hollow = 0, spread = Math.PI, haven = centre }: Strike, player: Point): Point => {
+  if (haven !== centre) return onward(haven, bearing(haven, player), Math.max(distanceBetween(haven, player), hollow + 1))
+  const ahead = Math.atan2(heading.x, heading.z)
+  const turn = bearing(centre, player) - ahead
+  const aside = clamp(Math.atan2(Math.sin(turn), Math.cos(turn)), -spread * 0.9, spread * 0.9)
+  return onward(centre, ahead + aside, clamp(distanceBetween(centre, player), hollow + (width - hollow) * 0.2, hollow + (width - hollow) * 0.8))
+}
+
+const landingOf = (strike: Strike, player: Point): Point => {
+  const { shape, centre, heading, length, width } = strike
+  if (shape === 'arc') return landingInArc(strike, player)
   if (shape === 'circle') return onward(centre, Math.atan2(player.x - centre.x, player.z - centre.z), Math.min(distanceBetween(centre, player), width * 0.8))
   const along = clamp((player.x - centre.x) * heading.x + (player.z - centre.z) * heading.z, 3, length)
   return { x: centre.x + heading.x * along, z: centre.z + heading.z * along }

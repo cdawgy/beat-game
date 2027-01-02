@@ -1,8 +1,8 @@
 import { createBattle, createBot, createPlayer, currentRealm, livingBosses, movePlayer, seedRandom, settle, step, updateBattle } from './common'
 import { everyLevel } from 'SRC/world/levels'
 // How often each boss calls each of its attacks in one fight and with how many notes, above and below half its health.
-export const main = ([only]: string[]) => {
-  for (const level of (everyLevel as any[]).slice(0, 3).filter(({ id }) => !only || id === only)) for (let realm = 0; realm < 5; realm++) {
+export const main = ([only, oneRealm]: string[]) => {
+  for (const level of (everyLevel as any[]).filter(({ id }) => !only || id === only)) for (let realm = 0; realm < 5; realm++) if (!oneRealm || realm === Number(oneRealm) - 1) {
     for (const share of [0.9, 0.45]) {
       for (let seed = 0; seed < 4; seed++) {
         const calls = new Map<string, number[]>()

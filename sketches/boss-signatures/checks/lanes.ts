@@ -1,8 +1,8 @@
 import { createBattle, createBot, createPlayer, currentRealm, mapOf, movePlayer, seedRandom, settle, step, updateBattle } from './common'
 import { everyLevel } from 'SRC/world/levels'
 // How far a boss stands from the start of its lane when it sets off on a dash.
-export const main = ([only]: string[]) => {
-  for (const level of (everyLevel as any[]).slice(0, 3).filter(({ id }) => !only || id === only)) for (let realm = 0; realm < 5; realm++) {
+export const main = ([only, oneRealm]: string[]) => {
+  for (const level of (everyLevel as any[]).filter(({ id }) => !only || id === only)) for (let realm = 0; realm < 5; realm++) if (!oneRealm || realm === Number(oneRealm) - 1) {
     const gaps: number[] = []
     for (let seed = 0; seed < 4; seed++) {
       seedRandom(seed * 31 + realm)

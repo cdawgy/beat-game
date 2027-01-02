@@ -1,8 +1,9 @@
 import type { BossKind } from '../../../bosses/bossList'
 import { isBoss } from '../../creatures'
 import { mapOf } from '../../mapOf'
+import { distanceOutside } from '../../strikeShapes'
 import type { TwistMoment } from '../twist'
-import { colours, patchesWithin } from './sheet'
+import { centreOfPatch, colours, patchesWithin } from './sheet'
 import { isGreen, type RegrowthState } from './state'
 
 const damageShare = { onAsh: 0.6, onGreen: 1.3 }
@@ -29,9 +30,11 @@ export const enterFight = ({ battle }: TwistMoment, state: RegrowthState) => {
 }
 
 const scarGround = ({ battle, to }: TwistMoment, state: RegrowthState) => {
-  for (const { hasLanded, hitBar, shape, source, centre, width } of battle.strikes) {
-    if (hasLanded || hitBar > to || shape !== 'circle' || !source || !isBoss(source) || source.health <= 0) continue
-    turnToAsh(state, patchesWithin(centre, Math.max(width, leastScar)))
+  for (const strike of battle.strikes) {
+    const { hasLanded, hitBar, shape, source, centre, width } = strike
+    if (hasLanded || hitBar > to || shape === 'line' || !source || !isBoss(source) || source.health <= 0) continue
+    const scarred = patchesWithin(centre, Math.max(width, leastScar))
+    turnToAsh(state, shape === 'arc' ? scarred.filter((patch) => distanceOutside(strike, centreOfPatch(patch)) <= 0) : scarred)
   }
 }
 

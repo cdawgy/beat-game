@@ -15,11 +15,11 @@ const thinned = <T>(shapes: T[]) => shapes.filter((_, index) => index % Math.cei
 
 const hearBoss = (state: EchoState, { battle }: TwistMoment) => {
   const heardBefore = state.heardBossBar
-  for (const { source, callBar, damage, shape, effect, centre, heading, length, width } of battle.strikes) {
+  for (const { source, callBar, damage, shape, effect, centre, heading, length, width, hollow, spread, haven } of battle.strikes) {
     if (!source || !isBoss(source) || callBar <= heardBefore || !isRepeated(callBar)) continue
     let call = state.bossCalls.find((each) => each.callBar === callBar)
     if (!call) state.bossCalls.push((call = { callBar, damage: damage * damageShare, from: { ...source.position }, shapes: [] }))
-    call.shapes.push({ shape, effect, centre: { ...centre }, heading: { ...heading }, length, width })
+    call.shapes.push({ shape, effect, centre: { ...centre }, heading: { ...heading }, length, width, hollow, spread, haven })
     state.heardBossBar = Math.max(state.heardBossBar, callBar)
   }
 }
