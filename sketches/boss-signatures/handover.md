@@ -1,10 +1,10 @@
 # Boss signatures: handover
 
-Finished on 2027-01-02 for the first three levels. The last round of checks is done, and main is merged in. Nobody has played these fights by hand yet.
+Finished on 2027-01-02: first the 15 bosses of levels 1 to 3, then the 55 of levels 4 to 14 (second part of this file). Nobody has played these fights by hand yet.
 
 ## Work done
 
-All 15 bosses of the first three levels are reworked: The Dragon's Road, The Stairway to Dawn and The Endless Revel. Each has one signature attack, a motion for every attack and one lasting change at half its health. The table is under "Bosses" in `DESIGN.md`, and how to write one is under "Add a boss" in `README.md`. The bosses of all later levels are not started and play as before.
+All 15 bosses of the first three levels are reworked: The Dragon's Road, The Stairway to Dawn and The Endless Revel. Each has one signature attack, a motion for every attack and one lasting change at half its health. The table is under "Bosses" in `DESIGN.md`, and how to write one is under "Add a boss" in `README.md`.
 
 **Why they felt the same.** Every attack was a circle, a line or a burst of shots, called on the hook and answered a bar later. Each boss was one solid mesh, so it had one body motion for everything: squash by 30%, shake, spring back (stretch for a dash). Wounds changed nothing for the ten bosses of levels 1 and 2. The Revel bosses gained one more phrase of the same shapes.
 
@@ -75,7 +75,6 @@ Without healing the dodging bot beats the Barker in 18 of 120 fights, and in 23 
 
 ## Left open
 
-- The bosses of levels 4 to 14 are not started.
 - The owner has not judged the fights, and nobody has heard the turning points.
 - Flash strength 0 mutes the landing of a mark but does not remove it.
 - The workshop page does not start, and would show the old crouch.
@@ -93,3 +92,41 @@ Without healing the dodging bot beats the Barker in 18 of 120 fights, and in 23 
 ## Uncommitted files
 
 None.
+
+# Levels 4 to 14
+
+Finished on 2027-01-02: the 55 bosses of all later levels have the same treatment. `design-4-to-14.md` is the design, with the reasons and the likeness check. The table of what was built is in `DESIGN.md`.
+
+## What changed in shared code
+
+- **Level rules** (`contraband`, `regrowth`, `bossEcho`, the gale's `rims`, `ringDance`) now handle rings and pieces of rings as well as circles and lines.
+- **Second models**: `risen` (a boss that stands up, the Silent King and the Old North Wind) and `twin` (a boss of two bodies, the Two Dancers) in `look.ts`, each with its own `rig`.
+- **`nextDashFrom`** follows the last lane to where the boss really stops: at the wall, or along the closed entrance. Before, about 40 of 2500 dashes began more than 3 units from the boss; now 3 do. `lanes.ts` could not show this, because it looked after the boss had been put on its mark. It now looks one step earlier.
+- **A dash is over** before a beam or burst that starts where it ends.
+
+## Results
+
+The dodging bot and the circling bot each fought every boss 12 times, healed after each hit, and won all of them but at most one. Without healing, 40 fights each, the wins are within 6 of the live game for every boss.
+
+- **Length**: within 20% of the live game for 54 of 55. The Old North Wind takes 55 seconds instead of 97, on purpose: the old fight was long because he spent most of its second half outside the arena, out of reach.
+- **Damage to the dodging bot** moved by more than 35% for nine bosses: less from the Stone Condor, Silent King, Caravan, Splinter, Lamp Eater and Shepherd of Shades; more from the Old North Wind, Rose Mantis and Last Watchman. These are 12 fights each, so a boss can move 20 to 30% by chance.
+- **Large changes in the numbers**: health of the Card Sharp 2700 to 5400, the White Elk 1100 to 2100, the Deep Bat 7000 to 8500 and the Old North Wind 24000 to 30000. They used to carry themselves out of reach. Touch damage of the Wolf Mother 16 to 6, the Aurora Whale 18 to 8 and the Wild Upright 16 to 10.
+- **Pictures**: every attack was drawn and looked at by its builder, and every signature again by someone else.
+- **Reviews**: three independent reviews of all 55. What they found and what was fixed is in the commit messages.
+
+## Left open
+
+- Nobody has played these fights by hand or heard them. Reduced motion and Flash strength 0 were only read in the code for these levels, not drawn.
+- **A dash hurts outside its lane**: the body reaches about 1.3 to 2 units past the drawn edge (`strikes.ts`, `reach`). It always did, for every boss. Either the lane should be drawn wider or the reach made smaller; that changes every fight.
+- The horde can push a boss that has called an attack by up to 2 to 4 units (`keepEnemiesApart`), so a mark "from the boss" may start beside him. Also old.
+- The rhythm changes every 8 bars, and the first note of an attack can then come twice or not at all.
+- A hero who never moves is missed by the Wolf Mother's crescents and the Silent Float's procession.
+- Crowded screens: the Locust King's plague, the Bandleader's spots, the Stone Chorus's hum. Bright bosses: the Star King, the Obsidian Jaguar, Your Echo.
+- The Wolf Mother's howl and bite and the Termite Mother's brood have notes that sound but mark nothing, as before.
+- With reduced motion the Aurora Whale may jump at the break instead of rolling over.
+
+## The last check
+
+On the merged code: type check and build pass. All 70 bosses: every strike has its motion and none lands out of place. Travel through every realm of levels 4 to 14, and 12 of the 15 first bosses, play exactly as before; the Twin Wraiths, the Moon Moth and the Barker differ by a few percent, because their dashes now start where they stand. All 55 new bosses ran in the real game without an error.
+
+Five checks in `sketches/checks/` (`midnight`, `neve`, `revel`, `smugglers`, `stoneCarnival`) no longer load: they call `canBreakWall`, which went away when each hidden hero got their own rescue. With a stand-in for it they give the same answers before and after this work. They need rewriting for the new rescues.
