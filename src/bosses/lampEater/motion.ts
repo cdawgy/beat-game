@@ -44,8 +44,8 @@ const lure: Motion = {
   recover: 0.8,
   faces: 'start',
   impact: { colour: '#ffd060', glow: 1.6, height: 3, width: 0.8 },
-  keys: ({ note, isTurned, shapes: [mark], attack: { target } }) => {
-    const lamp = note ? mark.centre : target
+  keys: ({ note, isTurned, shapes: [mark] }) => {
+    const lamp = mark.centre
     const light = (glow: number, reach: number) => (isTurned ? tongue(reach, glow) : stalkOut(lamp, glow))
     if (!note)
       return {

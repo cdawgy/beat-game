@@ -52,7 +52,7 @@ const leapFromTheWall: Motion = {
   impact: { height: 3.4, width: 1 },
   keys: ({ side }) => ({
     ready: together(arms(0.8, 0.35), sticks(0.5), oneLeg(-1, -0.3), oneLeg(1, -0.3), { cloak: { turn: [0.1, 0, 0] }, root: { turn: [0.35, side * 0.15, 0], stretch: [1.15, 0.75, 1.15] }, head: { turn: [-0.35, 0, 0] } }),
-    strike: together(arms(-0.9, 1.35), sticks(0.2), oneLeg(-1, 0.15), oneLeg(1, 0.15), { cloak: { turn: [0.9, 0, 0] }, root: { turn: [0.12, 0, 0], stretch: [1.2, 0.85, 1.2] }, ice: { glow: 1.2 } }),
+    strike: together(arms(-0.9, 1.35), sticks(0.2), oneLeg(-1, 0.15), oneLeg(1, 0.15), { cloak: { turn: [0.3, 0, 0] }, root: { turn: [0.12, 0, 0], stretch: [1.2, 0.85, 1.2] }, ice: { glow: 1.2 } }),
   }),
 }
 
