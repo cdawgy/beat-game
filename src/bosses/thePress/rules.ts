@@ -1,20 +1,32 @@
-import { circle } from '../../world/strikeShapes'
-import type { Point } from '../../world/maths'
+import { circle, line, move, onward } from '../../world/strikeShapes'
 import type { Boss } from '../boss'
 
-const places = [-6.75, -2.25, 2.25, 6.75]
-const slamRadius = 3
-const gaps = [8, 5.5, 3, 3]
+const gaps = [8, 5.5, 3]
+const plateLength = 18
+const plateWidth = 5
+const shutWidth = 6
 
-const plates = (player: Point, gap: number, isUpright: boolean) =>
-  [-gap, gap].flatMap((side) => places.map((along) => circle('slam', { x: player.x + (isUpright ? side : along), z: player.z + (isUpright ? along : side) }, slamRadius)))
+const clamp = (turn: number) =>
+  move('clamp', (boss, _, note, notes, { aim, target }) => {
+    const axis = aim + turn
+    const isShut = note >= notes - 1
+    const gap = gaps[Math.min(note, gaps.length - 1)]
+    const width = isShut ? shutWidth : plateWidth
+    if (!boss.isBelowHalf) {
+      const along = axis + Math.PI / 2
+      const plate = (aside: number) => line('beam', onward(onward(target, axis, aside), along, -plateLength / 2), { x: Math.sin(along), z: Math.cos(along) }, plateLength, width)
+      return isShut ? [plate(0)] : [plate(-gap), plate(gap)]
+    }
+    const endOn = (side: number, reach: number) => line('beam', onward(target, axis, side * reach), { x: -side * Math.sin(axis), z: -side * Math.cos(axis) }, width, plateLength)
+    return isShut ? [endOn(1, width / 2)] : [endOn(-1, gap + width / 2), endOn(1, gap + width / 2)]
+  })
 
 export const thePress: Boss = {
-  description: 'Two great plates that walk. Their rows of slams close on you, so leave by the open ends.',
-  health: 12500, touchDamage: 19, strikeDamage: 27, radius: 3, hop: 0.3, shoveability: 0, worth: 0, comfortableDistance: 5, mostAtOnce: 1,
+  description: 'Two great plates that walk. They clamp shut on you a step at a time, so leave by the open ends. At half its health the plates swing up over its head and it presses from above.',
+  health: 12500, touchDamage: 19, strikeDamage: 27, radius: 3, hop: 0.3, shoveability: 0, worth: 0, comfortableDistance: 5, mostAtOnce: 1, turns: true,
   phrases: [
-    (_, player, note) => plates(player, gaps[note % gaps.length], false),
-    (_, player, note) => plates(player, gaps[note % gaps.length], true),
-    (boss, player, note) => (note % 2 ? [circle('slam', boss.position, 8)] : [circle('slam', player, 4.5)]),
+    clamp(0),
+    clamp(Math.PI / 2),
+    move('stampAndSlam', (boss, player, note) => (note % 2 ? [circle('slam', boss.position, 8)] : [circle('slam', player, 4.5)])),
   ],
 }
