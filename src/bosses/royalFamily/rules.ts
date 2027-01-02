@@ -7,6 +7,8 @@ import { toward, wellInside } from '../footwork'
 const longestLead = 10
 const longestNoteGap = 0.9
 const roomAtWall = 2
+const shortestLead = 4
+const landsBehind = 6
 const handHold = 6
 const handReach = 5
 const claspPace = 3
@@ -29,14 +31,15 @@ const leadSince = (arena: Landmark, player: Point, note: number, notes: number, 
 
 export const royalFamily: Boss = {
   description: 'Two crowned dancers. They swap places by leaping, one lands where you stand and the other where you are going. At half their health their burning capes fall away and they take hands.',
-  health: 6250, touchDamage: 19, strikeDamage: 27, radius: 1.5, hop: 0.8, shoveability: 0, worth: 0, comfortableDistance: 8, mostAtOnce: 2, turns: true,
+  health: 6250, touchDamage: 22, strikeDamage: 30, radius: 1.5, hop: 0.8, shoveability: 0, worth: 0, comfortableDistance: 8, mostAtOnce: 2, turns: true,
   phrases: [
     move('leapfrog', (boss, player) => [circle('leap', pastThePlayer(boss.position, player, 6), 3.8)]),
     move('curtsey', (boss, player, note) => (note % 2 ? [circle('slam', player, 3.4), ...starburst(boss.position, 7, note * 0.4)] : [circle('leap', player, 3.8)])),
-    move('cutsIn', (_, player, note, notes, { arena, callBar }) => {
+    move('cutsIn', (boss, player, note, notes, { arena, callBar }) => {
       const lead = leadSince(arena, player, note, notes, callBar)
       if (note % 2 === 0) return [circle('leap', player, 3.8)]
-      const ahead = circle('leap', wellInside({ x: player.x + lead.x, z: player.z + lead.z }, arena, roomAtWall), 3.8)
+      const goesTo = Math.hypot(lead.x, lead.z) < shortestLead ? pastThePlayer(boss.position, player, landsBehind) : { x: player.x + lead.x, z: player.z + lead.z }
+      const ahead = circle('leap', wellInside(goesTo, arena, roomAtWall), 3.8)
       watchers.add(ahead)
       return [ahead]
     }),
