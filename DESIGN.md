@@ -342,7 +342,7 @@ Bosses felt alike because their marks on the ground were the same few circles, l
 - **A mark never lies.** A boss that dashes twice in one attack starts the second lane where the first one ends.
 - **Anything in the air is hard to hurt.** The Dragon takes a tenth of the damage while it flies.
 
-So far the bosses of the first three levels work this way.
+All 70 bosses work this way.
 
 | Boss | Signature attack | At half its health |
 |---|---|---|
@@ -361,6 +361,61 @@ So far the bosses of the first three levels work this way.
 | The Thousand Masks | Looks both ways at once and turns like a lighthouse | The laughing face falls off, and it turns the other way |
 | The Head Cook | Lobs a dumpling that bounces after you, once on every note | The cauldron slides over his eyes, he boils over, and the dumpling comes twice as often |
 | The Mad Queen | Conducts one note from each of the other four, then her own | Her crown falls, her gown opens, and she begs for one more song |
+| The Walking Stack | One cone of sound that opens wider on every note | Its top box falls off and keeps blasting from the ground |
+| The Moss Tortoise | Pulls in, spins, rolls at you and bounces off the wall | The village slides off its back, and it starts to charge |
+| The Deep Bat | Its wings close on you like clapping hands, outside first | Its ears fold flat, it drops low and swoops |
+| The Cannon Rooster | Turns his back and fires his tail; every shot kicks him a step away | His big barrel bursts off, and the rest fires confetti |
+| The Collector | His scales tip to the side you stand on, then weigh the middle | A pan breaks off, the songs roll out, and he comes to take them |
+| The Grand Marshal | Strolls with the crowd pressing in: stay in step beside him | His parasol is torn away, and he strolls at you |
+| The Card Sharp | Lays four cards round you and turns them in a shuffled order | His deck scatters, he folds himself thin and dashes |
+| The Wild Upright | Slides sideways across you, biting the ground before its keys | Its lid flies off, and it leaves the rails |
+| The Smoke Cat | Runs through you, and its smoke burns the way back | Its collar snaps, it swells into loose smoke and lashes its tail |
+| The Bandleader | Sweeps two red spots across the stage | The shadows of his band walk off, and he duels you alone |
+| The Dust Elephant | Ears to the sides, trunk in front, then the foot | The dust blows off his bones, and you can stand against his legs |
+| The Hornbill Judge | Points again and again; every beam stays, then the gavel | His wig falls off, and he hops down and pecks |
+| The Termite Mother | Her soldiers march out in a widening square | Her litter breaks, and she fights from the floor where she lies |
+| The Locust King | One cloud bursts, and every part bursts again | Half his locusts leave him, and what is left bows |
+| The Withered One | Three roots come in from the wall and meet where you stood | Its dead crown breaks off, it pulls up its roots and comes |
+| The Stone Condor | Glides over you, its swept wings a chevron on the ground | A wing cracks and folds, and it hops where it glided |
+| The Toll Bull | Charges into the wall and sticks there by the horns | A horn stays in the wall: he stops short and stamps |
+| The Silent Float | Marches its two rows down a street that turns a corner | The nails fly out, the mouth falls open, and it runs away |
+| The Obsidian Jaguar | Lands, bursts into shards, and the shards come back | Its tail shatters for good and the gold cracks blaze |
+| The Silent King | Counts the days round his calendar, and ends the year in the middle | He stands up; the calendar stays on the throne and is counted there |
+| The White Elk | His antlers grow along the floor and close round you | An antler snaps and hangs: that side reaches half as far |
+| The Cold Smith | Draws a blade out longer with every blow, then quenches it | His hammer head flies off, and he blasts with his bellows |
+| The Wolf Mother | Snaps at your heels, so the only way is toward her, then bites | She goes on three legs, stops leaping and howls |
+| The Aurora Whale | Lays one long wave of light across the ice | Her horn breaks off, she rolls belly up and breaches |
+| The Old North Wind | Lays a hand of frost on the ground: palm, fingers, fist | He straightens and looks up, and leaves his ice behind |
+| The Hermit King | Brings a claw down, then drags it through the sand after you | The top of his tower falls, and he sidles round you |
+| The Eel Bride | Ties the knot: a loop each side of you, then pulls it tight | Her veil tears off, and her slams become lunges |
+| The Dead Crew's Captain | Swings across on a rope and cuts where he passes | His peg leg snaps: he cannot leap, so he shoots |
+| The Choir of Shells | The sound winds out of the shell in a spiral | One mouth cracks and falls silent |
+| The Tide King | Calls the sea in over the whole hall, then strikes the last dry ground | His crown falls in the water, and he floods only your half |
+| The Caravan | Throws its load behind you and charges you into it | The top of its tower slides off, and its flanks only kick |
+| The Two Dancers | Take hold across you and turn, with you at the hub | The blade snaps and the cape is torn off, and both rush |
+| The Rose Mantis | Reaps two crescents at arm's length: stand against her | Her petals fall, and her leaps become lunges |
+| The Swallowed God | Lights lines through the shrine that do not turn with the floor | His head rolls off, and his steps wander |
+| The World Serpent | A length of its back rises under you, along the turning floor | Its horns break off, its hood stays spread, and its head strikes |
+| The Stone Chorus | Each stone sings to the next, and the notes draw a triangle | Their caps break off, and they stand round you |
+| The Splinter | One beam goes in and splits into three where you stood | Three points break off, and its bursts are fewer and wider |
+| The Vain Queen | The blow comes nearer from two mirrors, and the last one is real | Her hand mirror breaks, and she turns her back for good |
+| The Ringing Colossus | Left fist, right fist, then his own head, which tolls | He takes his head off and swings it, and his rings open where it lands |
+| Your Echo | Runs the way you ran, one note behind | The weapons fall from its back, and it stays on you |
+| The Siege Beast | The throwing arm in front, then the weight behind | The arm snaps off, and the boar tosses and kicks |
+| The Puppet Master | Lowers the cross of his strings on you, a plus and then a cross | The strings snap, the puppets drop, and he slaps with both palms |
+| The Star Smith | Hammers stars into the floor and joins them up | His beard burns away, and his hot iron finds you exactly |
+| The Royal Family | One lands where you stand, the other where you are going | Their capes burn off, and the second stays close to the first |
+| The Star King | Four stars of his own fall around him, two near and then two far | Half his crown breaks off, and he walks at you |
+| The Old Locomotive | Shunts onto the row of runes you stand in and runs it | Its chimney snaps off, and the steam comes out in one ring |
+| The Regulator | Plays a bar of his own on the runes, column by column | His pendulum drops off, and he loses time |
+| The Block Dragon | Throws its blocks in shapes of four squares | Its wings tumble apart, and the shapes have three |
+| The Press | Two plates close on you in three steps and shut | The plates swing up like a lid, and it presses end on |
+| The Engine | Two cogwheels on the floor turn against each other | Three pistons break off, and it limps round the middle |
+| The Lamp Eater | Sets its lamp down in the dark, and bites what comes to it | The lamp breaks off, and it swallows the light |
+| The Shepherd of Shades | Hooks you with his crook and pulls | The hook snaps off, and it is only a staff |
+| The Lullaby | Sings a ring that spares you only if you lie still | What she was rocking falls, and she sings round herself |
+| The Last Watchman | A web of cracks grows from his feet, spokes and rings | His drum splits and falls, and he beats the ground |
+| The Night | The dark closes in stages until only the four fires are left | Its eye opens, and its crown of dead stars drops away |
 
 ## Breakables and power-ups
 
