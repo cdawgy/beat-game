@@ -52,7 +52,7 @@ const inPage = async ({ levelId, realmIndex, plan, options }) => {
   for (let i = 0; i < 6000 && !found; i++) {
     const boss = livingBosses(battle)[0]
     settleAt(boss)
-    if (!boss.attack || bar - boss.attack.startBar > 1.99) place(away, Number(options.aside ?? 0))
+    if (!boss.attack || bar - boss.attack.startBar > 1.85) place(away, Number(options.aside ?? 0))
     step(frame, false)
     if (turnWatch) { if (boss.turnedAtBar !== undefined) found = boss }
     else if (boss.attack?.move === plan && bar - boss.attack.startBar < 0.5 && (!options.broken || boss.hasBroken)) found = boss
