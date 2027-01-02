@@ -57,15 +57,16 @@ All 104 sheets, every attack above and below half health, were looked at, and ei
 - **Marks.** Both Wraiths share one order, later shots are fainter, and strikes that land together no longer wash out the screen.
 - **The Head Cook** lost one attack for a whole fight below half his health, because his round was as long as the time between hushes. The dumpling now comes twice in a round.
 - **Looks.** The Swan charged tail first, the Queen's gown hid the hero, the Mask struck on a silent note, and the Moth's eyes were open from the start.
-- **Pauses.** A boss keeps every attack a pause has delayed: 0 of 11624 strikes land without a motion.
+- **Pauses.** A boss keeps every attack a pause has delayed: 0 of 11487 strikes land without a motion.
+- **Found by a code review of the whole branch.** Parts snapped back to rest when a new attack was called (the Seraph's eyes jumped 44 units in one frame), a dash was cut off when the next followed within two steps, the change at half health could start late with its sounds piled up, the second Wraith faced away from the hero in the harvest, and only one Wraith showed the break. All five are fixed.
 
 | Boss, 24 seeds | Seconds, dodging | Seconds, circling | Damage a minute, dodging |
 |---|---|---|---|
-| Twin Wraiths | 52.3 to 49.8 | 93.4 to 53.3 | 537 to 537 |
-| Moon Moth | 61.0 to 60.8 | 75.3 to 63.9 | 522 to 534 |
-| Barker | 86.8 to 78.1 | 84.7 to 72.4 | 200 to 180 |
+| Twin Wraiths | 52.3 to 50.0 | 93.4 to 53.0 | 537 to 525 |
+| Moon Moth | 61.0 to 60.9 | 75.3 to 64.0 | 522 to 541 |
+| Barker | 86.8 to 82.8 | 84.7 to 73.8 | 200 to 165 |
 
-Without healing the dodging bot beats the Barker in 22 of 120 fights, and in 23 of 120 on main. These rows replace the ones above.
+Without healing the dodging bot beats the Barker in 18 of 120 fights, and in 23 of 120 on main. These rows replace the ones above.
 
 - All 15 bosses ran in the real game without a console error.
 - 125 runs of everything else give the same hashes as main.
@@ -78,6 +79,7 @@ Without healing the dodging bot beats the Barker in 22 of 120 fights, and in 23 
 - The owner has not judged the fights, and nobody has heard the turning points.
 - Flash strength 0 mutes the landing of a mark but does not remove it.
 - The workshop page does not start, and would show the old crouch.
+- Suspected in the review, not confirmed: a shed piece may hang in the air if the summit under it falls; the rhythm change every 8 bars can give a phrase one note too many or too few; the Queen's waltz goes up to 4.6 units past the wall when the hero hugs it.
 - Tall bosses (Moth, Seraph, Barker) can wind up above the top of the screen when they stand far north of the hero.
 
 ## Pitfalls

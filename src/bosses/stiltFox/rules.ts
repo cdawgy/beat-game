@@ -15,7 +15,7 @@ const stamp = move('stamp', (boss, player, note, notes, start) => {
 
 export const stiltFox: Boss = {
   description: 'Stamps across you on his stilts, throws his hat and cane, and spins the wheel of fortune: every other slice loses, and on the next note the others do. At half his health a stilt snaps, and he comes down hard at the end of every hop.',
-  health: 1900, touchDamage: 15, strikeDamage: 21, radius: 1.6, hop: 0.7, shoveability: 0, worth: 0, comfortableDistance: 6, mostAtOnce: 1, turns: true,
+  health: 1900, touchDamage: 14, strikeDamage: 19, radius: 1.6, hop: 0.7, shoveability: 0, worth: 0, comfortableDistance: 6, mostAtOnce: 1, turns: true,
   phrases: [
     stamp,
     move('wheel', (boss, _, note, __, { aim }) => [0, 2, 4].map((slice) => wedge(boss.position, aim + (slice + (note % 2)) * sliceTurn, sliceTurn / 2, wheelReach))),
