@@ -1,11 +1,27 @@
-import { bearing, circle, onward, starburst } from '../../world/strikeShapes'
+import { distanceBetween } from '../../world/maths'
+import { bearing, circle, move, onward, riding, ring, starburst } from '../../world/strikeShapes'
 import type { Boss } from '../boss'
+import { wellInside } from '../footwork'
+
+const stride = 3.5
+const crowdHollow = 6.5
+const crowdReach = 15
+const nearMiddle = 6
+const roomAtWall = 4
+const passingBy = 5
 
 export const grandMarshal: Boss = {
-  description: 'Walks a line of footfalls at you, then spins his parasol.',
-  health: 1100, touchDamage: 15, strikeDamage: 22, radius: 1.8, hop: 0.6, shoveability: 0, worth: 0, comfortableDistance: 8, mostAtOnce: 1,
+  description: 'Strolls with the crowd pressing in round him, so stay in step beside him, and spins his parasol. At half his health the parasol is torn away and he strolls at you.',
+  health: 900, touchDamage: 15, strikeDamage: 22, radius: 1.8, hop: 0.6, shoveability: 0, worth: 0, comfortableDistance: 8, mostAtOnce: 1, turns: true,
   phrases: [
-    (boss, player, note) => [circle('slam', onward(boss.position, bearing(boss.position, player), (note + 1) * 6), 4)],
-    (boss, _, note, notes) => (note === notes - 1 ? [circle('slam', boss.position, 8)] : starburst(boss.position, 7, note * 0.45)),
+    move('secondLine', (boss, _, __, ___, { aim, target, arena, before }) => {
+      const from = before[0]?.ride?.[0] ?? boss.position
+      const way = boss.isBelowHalf
+        ? bearing(boss.position, onward(target, aim + Math.PI / 2, passingBy))
+        : distanceBetween(boss.position, arena.position) < nearMiddle ? aim : bearing(boss.position, arena.position)
+      const next = wellInside(onward(from, way, stride), arena, roomAtWall)
+      return [riding(ring(next, crowdHollow, crowdReach), next)]
+    }),
+    move('parasol', (boss, _, note, notes) => (note === notes - 1 ? [circle('slam', boss.position, 8)] : starburst(boss.position, boss.isBelowHalf ? 5 : 7, note * 0.45))),
   ],
 }

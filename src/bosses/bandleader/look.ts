@@ -1,6 +1,8 @@
 import type { Creature } from '../../scene/creatures/creature'
 import { arc, bothSides, cone, part, tube, type Triple } from '../../scene/creatures/parts'
+import { joint, sided } from '../../scene/creatures/rig/rig'
 import { block, limb, mirror, orb, rock, sheet, spike } from '../../scene/creatures/shapes'
+import { rig } from './motion'
 
 const black = '#5c4a8c'
 const satin = '#9280c4'
@@ -35,10 +37,9 @@ const bandleader = () => [
     sheet([mirror(side, [0.15, 3, -0.45]), mirror(side, [1, 2.9, -0.4]), mirror(side, [1.4, 0.6, -0.8]), mirror(side, [0.8, 1, -0.9]), mirror(side, [0.25, 0.4, -0.85])], satin),
     sheet([mirror(side, [0.35, 5, 0.7]), mirror(side, [1.05, 4.9, 0.55]), mirror(side, [0.3, 3.2, 0.82])], satin, 1.2),
     rock(0.55, black, mirror(side, [1.25, 4.9, 0]), [1.2, 0.75, 1]),
-    ...arm(side, [1.35, 4.95, 0.1], [2.6, 5.4, 0.5], [3.1, 6.6, 1], [3.7, 8.2, 1.3]),
-    ...arm(side, [1.15, 4.2, 0.2], [2.5, 3.2, 0.6], [3.35, 3.5, 1.4], [4.9, 3.9, 2.1]),
-    ...player(side, 2.5, 2.9, -2.1),
-    ...player(side, 4, 1.9, -1.4),
+    ...joint(sided('armUpper', side), arm(side, [1.35, 4.95, 0.1], [2.6, 5.4, 0.5], [3.1, 6.6, 1], [3.7, 8.2, 1.3])),
+    ...joint(sided('armLower', side), arm(side, [1.15, 4.2, 0.2], [2.5, 3.2, 0.6], [3.35, 3.5, 1.4], [4.9, 3.9, 2.1])),
+    ...joint(sided('band', side), [...player(side, 2.5, 2.9, -2.1), ...player(side, 4, 1.9, -1.4)]),
   ]),
   part(tube(1.35, 0.85, 2.4, 8), black, { at: [0, 4, 0], stretch: [1, 1, 0.68] }),
   part(tube(0.85, 0.95, 0.5, 8), satin, { at: [0, 2.7, 0], stretch: [1, 1, 0.75] }),
@@ -47,11 +48,13 @@ const bandleader = () => [
   ...bothSides((side) => [spike([0, 5.1, 0.98], mirror(side, [0.55, 5.28, 0.95]), 0.24, white, 1.5)]),
   orb(0.16, gold, [0, 5.1, 1.08], [1, 1, 1], 2.4),
   part(tube(0.36, 0.42, 0.45, 8), face, { at: [0, 5.45, 0.05] }),
-  orb(0.95, face, [0, 6.35, 0.1], [0.88, 1.1, 0.9], 1.15),
-  orb(0.98, '#3a3060', [0, 6.75, -0.2], [0.95, 0.8, 0.95]),
-  spike([0, 7.1, 0.5], [0.9, 7.45, 0.65], 0.34, '#3a3060'),
-  part(arc(1.5, 0.09, Math.PI * 2, 14), gold, { at: [0, 6.5, -0.7], glow: 2 }),
-  ...[-2, -1, 0, 1, 2].map((step) => spike([step * 0.6, 6.9, -0.75], [step * 1.15, 8.6 - Math.abs(step) * 0.4, -0.9], 0.16, gold, 1.8)),
+  ...joint('head', [
+    orb(0.95, face, [0, 6.35, 0.1], [0.88, 1.1, 0.9], 1.15),
+    orb(0.98, '#3a3060', [0, 6.75, -0.2], [0.95, 0.8, 0.95]),
+    spike([0, 7.1, 0.5], [0.9, 7.45, 0.65], 0.34, '#3a3060'),
+    part(arc(1.5, 0.09, Math.PI * 2, 14), gold, { at: [0, 6.5, -0.7], glow: 2 }),
+    ...[-2, -1, 0, 1, 2].map((step) => spike([step * 0.6, 6.9, -0.75], [step * 1.15, 8.6 - Math.abs(step) * 0.4, -0.9], 0.16, gold, 1.8)),
+  ]),
 ]
 
-export const look: Creature = { build: bandleader, gait: { style: 'hover', height: 0.35, elevation: 0.4 }, scale: 1.05, burst: { colour: gold, glow: 2 } }
+export const look: Creature = { build: bandleader, gait: { style: 'hover', height: 0.35, elevation: 0.4 }, scale: 1.05, burst: { colour: gold, glow: 2 }, rig }
