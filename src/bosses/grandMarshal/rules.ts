@@ -1,5 +1,5 @@
 import { distanceBetween } from '../../world/maths'
-import { bearing, circle, move, onward, riding, ring, starburst } from '../../world/strikeShapes'
+import { allBut, bearing, circle, move, onward, riding, starburst } from '../../world/strikeShapes'
 import type { Boss } from '../boss'
 import { wellInside } from '../footwork'
 
@@ -20,7 +20,7 @@ export const grandMarshal: Boss = {
         ? bearing(boss.position, onward(target, aim + Math.PI / 2, passingBy))
         : distanceBetween(boss.position, arena.position) < nearMiddle ? aim : bearing(boss.position, arena.position)
       const next = wellInside(onward(from, way, stride), arena, roomAtWall)
-      return [riding(ring(next, crowdHollow, crowdReach), next)]
+      return [riding(allBut(next, crowdHollow, next, crowdReach), next)]
     }),
     move('parasol', (boss, _, note, notes) => (note === notes - 1 ? [circle('slam', boss.position, 8)] : starburst(boss.position, boss.isBelowHalf ? 5 : 7, note * 0.45))),
   ],

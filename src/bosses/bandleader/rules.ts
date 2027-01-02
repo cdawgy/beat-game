@@ -2,7 +2,7 @@ import { aimed, bearing, circle, line, move, onward, starburst, turned } from '.
 import type { Boss } from '../boss'
 
 const places = [-15, -9, -3, 3, 9, 15]
-const spots = [0, 1, 2]
+const spots = [0, 1]
 const spotStart = 13
 const spotTravel = 26
 const spotRadius = 4
@@ -11,7 +11,7 @@ export const spotBearing = (aim: number, spot: number) => aim + (spot * Math.PI)
 export const spotDistance = (spot: number, note: number, notes: number) => spotStart - (spotTravel * (note + spot / spots.length)) / Math.max(1, notes - 1)
 
 export const bandleader: Boss = {
-  description: 'Fills a fan of beams on the downbeat, sweeps three red spots across the stage, calls in waves of trumpets and breaks on the drums. At half his health the shadows of his band walk off, and he duels you alone.',
+  description: 'Fills a fan of beams on the downbeat, sweeps two red spots across the stage, calls in waves of trumpets and breaks on the drums. At half his health the shadows of his band walk off, and he duels you alone.',
   health: 24000, touchDamage: 24, strikeDamage: 32, radius: 2.2, hop: 0.45, shoveability: 0, worth: 0, comfortableDistance: 8, mostAtOnce: 1, turns: true,
   phrases: [
     move('downbeat', (boss, _, note, __, { aim }) => {
