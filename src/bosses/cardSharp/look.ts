@@ -1,6 +1,8 @@
 import type { Creature } from '../../scene/creatures/creature'
 import { bothSides, part, tube, type Triple } from '../../scene/creatures/parts'
+import { joint, sided } from '../../scene/creatures/rig/rig'
 import { block, limb, mirror, orb, sheet, spike } from '../../scene/creatures/shapes'
+import { rig } from './motion'
 
 const ivory = '#e8e0cc'
 const gold = '#ffd76a'
@@ -21,8 +23,10 @@ const deck = () =>
   })
 
 const shuffle = () =>
-  [1.7, 2.15, 2.65, 3.14, 3.63, 4.13, 4.58].flatMap((angle, index) =>
-    card(0.75, 1.1, [Math.sin(angle) * 2.3, 2.6 + Math.sin(angle * 3) * 0.35, Math.cos(angle) * 2.3], [0, angle, index % 2 ? 0.3 : -0.2], index % 2 ? pink : ivory, index % 2 ? ivory : ink, 0.1))
+  [1.7, 2.15, 2.65, 3.14, 3.63, 4.13, 4.58].flatMap((angle, index) => {
+    const parts = card(0.75, 1.1, [Math.sin(angle) * 2.3, 2.6 + Math.sin(angle * 3) * 0.35, Math.cos(angle) * 2.3], [0, angle, index % 2 ? 0.3 : -0.2], index % 2 ? pink : ivory, index % 2 ? ivory : ink, 0.1)
+    return index % 2 ? parts : joint(`card${index / 2}`, parts)
+  })
 
 const fan = (side: number) => [0, 1, 2, 3, 4].flatMap((index) => {
   const angle = -0.5 + index * 0.34
@@ -54,10 +58,10 @@ const cardSharp = () => [
     limb(mirror(side, [2.82, 4.08, 0.45]), mirror(side, [3.02, 4.13, 0.57]), 0.5, 0.5, gold, 1.3),
     orb(0.3, ivory, mirror(side, [3.15, 4.15, 0.65]), [1, 1, 1], 1.2),
     ...card(0.95, 0.4, mirror(side, [1.15, 5.3, -0.05]), [0, 0, side * -0.25], ivory, pink, 0.7),
-    ...fan(side),
+    ...joint(sided('fan', side), fan(side)),
   ]),
   ...coat(),
-  ...deck(),
+  ...joint('deck', deck()),
   ...shuffle(),
   ...card(1.15, 1.35, [0, 5.95, 0.05], [0, 0, 0], ivory, ivory, 0.7),
   block([0.3, 0.12, 0.12], '#fff6c0', [-0.25, 6.08, 0.42], [0, 0, -0.3], 3.6),
@@ -65,12 +69,16 @@ const cardSharp = () => [
   block([0.55, 0.09, 0.1], pink, [0, 5.6, 0.42], [0, 0, 0.12], 2.4),
   block([0.3, 0.3, 0.2], pink, [-0.2, 5.15, 0.55], [0, 0, 0.8], 1.8),
   block([0.3, 0.3, 0.2], pink, [0.2, 5.15, 0.55], [0, 0, -0.8], 1.8),
-  part(tube(1, 1, 0.16, 10), ink, { at: [0, 6.85, -0.4], turn: [-0.3, 0, 0.08] }),
-  part(tube(0.68, 0.62, 1.3, 10), ink, { at: [-0.05, 7.5, -0.6], turn: [-0.3, 0, 0.08] }),
-  part(tube(0.66, 0.66, 0.26, 10), gold, { at: [0, 7.08, -0.47], turn: [-0.3, 0, 0.08], glow: 1.6 }),
-  ...card(0.45, 0.65, [0.75, 7.55, -0.2], [0, 0.4, -0.55], ivory, pink, 0.1),
-  limb([-3.15, 4.15, 0.65], [-3.3, 2.2, 0.75], 0.08, 0.08, gold, 1.4),
-  orb(0.26, gold, [-3.32, 2.02, 0.75], [1, 1, 1], 2.6),
+  ...joint('hat', [
+    part(tube(1, 1, 0.16, 10), ink, { at: [0, 6.85, -0.4], turn: [-0.3, 0, 0.08] }),
+    part(tube(0.68, 0.62, 1.3, 10), ink, { at: [-0.05, 7.5, -0.6], turn: [-0.3, 0, 0.08] }),
+    part(tube(0.66, 0.66, 0.26, 10), gold, { at: [0, 7.08, -0.47], turn: [-0.3, 0, 0.08], glow: 1.6 }),
+    ...card(0.45, 0.65, [0.75, 7.55, -0.2], [0, 0.4, -0.55], ivory, pink, 0.1),
+  ]),
+  ...joint('cane', [
+    limb([-3.15, 4.15, 0.65], [-3.3, 2.2, 0.75], 0.08, 0.08, gold, 1.4),
+    orb(0.26, gold, [-3.32, 2.02, 0.75], [1, 1, 1], 2.6),
+  ]),
 ]
 
-export const look: Creature = { build: cardSharp, gait: { style: 'hover', height: 0.35, elevation: 0.3 }, scale: 1.05, burst: { colour: ivory, glow: 1.6 } }
+export const look: Creature = { build: cardSharp, gait: { style: 'hover', height: 0.35, elevation: 0.3 }, scale: 1.05, burst: { colour: ivory, glow: 1.6 }, rig }
