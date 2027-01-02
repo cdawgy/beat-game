@@ -1,5 +1,5 @@
 import { Color, Group, Object3D, type Material } from 'three'
-import { bossKinds, type BossKind } from '../../../bosses/bossList'
+import type { BossKind } from '../../../bosses/bossList'
 import { currentSettings } from '../../../profile/profile'
 import { traits } from '../../../world/creatures'
 import type { Enemy } from '../../../world/state'
@@ -19,13 +19,16 @@ const turnsPerSecond = 9
 const appearSeconds = 0.28
 const farthestStep = 4
 
+type Form = 'first' | 'twin' | 'risen'
 type Troupe = { creature: Creature; rig: Rig; herd: RiggedHerd; blend: Blend }
 
 const turnBetween = (from: number, to: number) => Math.atan2(Math.sin(to - from), Math.cos(to - from))
 
 export const createRiggedBosses = (skinOf: (creature: Creature) => Material) => {
   const group = new Group()
-  const troupes = new Map<BossKind, Troupe>()
+  const troupes = new Map<string, Troupe>()
+  const isSecond = new WeakMap<Enemy, boolean>()
+  let twinsSeen = 0
   const facings = new WeakMap<Enemy, number>()
   const shedOf = new WeakMap<Enemy, Shedding>()
   const appearing = new WeakMap<Enemy, { x: number; z: number; age: number }>()
@@ -33,15 +36,29 @@ export const createRiggedBosses = (skinOf: (creature: Creature) => Material) => 
   figure.rotation.order = 'YXZ'
   const pose = createPose()
 
-  const troupeOf = (kind: BossKind) => {
-    const creature = bossLooks[kind]
-    const { rig } = creature
-    if (!rig) return undefined
-    const known = troupes.get(kind)
+  const modelOf = (kind: BossKind, form: Form) => {
+    const first = bossLooks[kind]
+    return form === 'twin' ? first.twin : form === 'risen' ? first.risen?.look : first
+  }
+
+  const formOf = (boss: Enemy & { kind: BossKind }): Form => {
+    const { twin, risen } = bossLooks[boss.kind]
+    if (risen?.look.rig && boss.hasBroken) return 'risen'
+    if (!twin?.rig) return 'first'
+    if (!isSecond.has(boss)) isSecond.set(boss, twinsSeen++ % 2 === 1)
+    return isSecond.get(boss) ? 'twin' : 'first'
+  }
+
+  const troupeOf = (kind: BossKind, form: Form) => {
+    const creature = modelOf(kind, form)
+    const rig = creature?.rig
+    if (!creature || !rig) return undefined
+    const key = `${kind}.${form}`
+    const known = troupes.get(key)
     if (known) return known
     const herd = createRiggedHerd(creature, rig, skinOf(creature), traits[kind].mostAtOnce)
     const troupe = { creature, rig, herd, blend: createBlend([root, ...Object.keys(rig.joints), 'trunk']) }
-    troupes.set(kind, troupe)
+    troupes.set(key, troupe)
     group.add(herd.group)
     return troupe
   }
@@ -74,9 +91,10 @@ export const createRiggedBosses = (skinOf: (creature: Creature) => Material) => 
   return {
     group,
     isRigged: (kind: BossKind) => Boolean(bossLooks[kind].rig),
-    prepare: troupeOf,
+    facingOf: (boss: Enemy) => facings.get(boss) ?? boss.facing,
+    prepare: (kind: BossKind) => void (['first', 'twin', 'risen'] as const).forEach((form) => troupeOf(kind, form)),
     place(boss: Enemy & { kind: BossKind }, { barPosition, seconds }: Frame, tint: Color, flash: number) {
-      const troupe = troupeOf(boss.kind)
+      const troupe = troupeOf(boss.kind, formOf(boss))
       if (!troupe) return
       const { creature, rig, herd, blend } = troupe
       const { reducedMotion, flashStrength } = currentSettings()
@@ -113,13 +131,11 @@ export const createRiggedBosses = (skinOf: (creature: Creature) => Material) => 
     begin: () => troupes.forEach(({ herd }) => herd.clear()),
     commit: () => troupes.forEach(({ herd }) => herd.commit()),
     free() {
-      for (const kind of bossKinds) {
-        const troupe = troupes.get(kind)
-        if (!troupe) continue
-        group.remove(troupe.herd.group)
-        troupe.herd.dispose()
-        troupes.delete(kind)
-      }
+      troupes.forEach(({ herd }) => {
+        group.remove(herd.group)
+        herd.dispose()
+      })
+      troupes.clear()
     },
   }
 }

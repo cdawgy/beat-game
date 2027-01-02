@@ -107,7 +107,7 @@ export const createHorde = () => {
     const species = speciesFor(`${boss.kind}-seat`, leftBehind, 1)
     const herd = seat?.herd.species() === species ? seat.herd : createHerd(species, skinOf(leftBehind), 1)
     figure.position.set(boss.position.x, groundHeight(boss.position.x, boss.position.z), boss.position.z)
-    figure.rotation.set(0, boss.facing, 0)
+    figure.rotation.set(0, riggedBosses.facingOf(boss), 0)
     figure.scale.setScalar(1)
     figure.updateMatrix()
     group.add(herd.mesh)
@@ -162,7 +162,11 @@ export const createHorde = () => {
   }
 
   const place = (enemy: Enemy, frame: Frame) => {
-    if (isBoss(enemy) && riggedBosses.isRigged(enemy.kind)) return riggedBosses.place(enemy, frame, tintOf(enemy), flashOf(enemy))
+    if (isBoss(enemy) && riggedBosses.isRigged(enemy.kind)) {
+      const { risen } = bossLooks[enemy.kind]
+      if (risen && enemy.hasBroken && seat?.boss !== enemy) leaveSeat(enemy, risen, frame.battle)
+      return riggedBosses.place(enemy, frame, tintOf(enemy), flashOf(enemy))
+    }
     const { battle, barPosition, elapsed, beatPulse } = frame
     if (!herds.has(enemy.kind)) settle(enemy.kind, currentRealm(battle).id)
     const herd = herdOf(enemy)

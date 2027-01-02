@@ -64,7 +64,7 @@ const ringBoss = ({ battle, to, events }: TwistMoment, state: RingDanceState, bo
   boss.health -= damage
   boss.secondsFlashing = 0.3
   boss.rootedUntilBar = to + barsStopped
-  boss.dash = null
+  Object.assign(boss, { dash: null, attack: undefined, ride: undefined, isAloft: false })
   battle.strikes = battle.strikes.filter(({ source, hasLanded }) => hasLanded || source !== boss)
   events.hits.push({ position: { ...boss.position }, damage, isCritical: true })
   events.twist.push({ kind: 'stopped', position: { ...boss.position } })
